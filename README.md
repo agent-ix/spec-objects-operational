@@ -93,4 +93,4 @@ Install from local PyPI:
 pip install --index-url http://pypi.ix/root/dev/+simple/ spec_objects_operational
 ```
 
-CI requires the `GCP_SERVICE_ACCOUNT_KEY` secret and the `GCP_REGION`, `GCP_PROJECT_NAME`, and `GCP_PYPI` variables for Artifact Registry publishing. Versioning is dynamic from the Git tag.
+CI requires the `GCP_PYPI_KEY` secret and the `GCP_REGION`, `GCP_PROJECT_NAME`, and `GCP_PYPI` variables for Artifact Registry publishing. Versioning is dynamic from the Git tag.
