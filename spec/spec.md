@@ -3,7 +3,7 @@ type: master-requirements
 name: spec-objects-operational
 org: agent-ix
 component_type: filament-object-module
-implementation_language: python
+implementation_language: typespec
 tags:
   - filament
   - operational
@@ -108,8 +108,10 @@ one authoritative definition of what the module activates against
 
 ### System Description
 
-`spec-objects-operational` is a Python package that publishes a Filament Module
-manifest declaring nine tier-2 ObjectTypes for operational modelling. The
+`spec-objects-operational` is a data-only npm package that publishes a Filament
+Module manifest declaring nine tier-2 ObjectTypes for operational modelling,
+with JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core` and
+authoring skeletons. It ships no runtime code. The
 manifest is activated against `filament-core-service` over its HTTP API, which
 registers the declared archetypes, object types, grammars, and artifact types.
 
@@ -132,7 +134,7 @@ schema; FR-005 makes the skeletons executable fixtures; FR-006 keeps a declarati
 the activation and Quoin-install boundaries; the third external boundary, the
 Quire engine (loader, extraction, record surface), has no IT artifact of its
 own — the FR-003 and FR-005 test harness is this module's Quire contract test,
-and the wheel version is pinned once in FR-005 Inputs. The Test Matrix in
+and the Quire CLI version is pinned once in `tools/package.json` (FR-005 Inputs). The Test Matrix in
 `tests.md` records every criterion's test case.
 
 ## References

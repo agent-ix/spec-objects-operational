@@ -48,6 +48,24 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-operati
 | Incident | `incident` | A post-incident record with a required `## Timeline` of timestamped (UTC), ordered, factual events. |
 | Deployment | `deployment` | A deployment topology rendered as a required `## Topology` mermaid diagram of replicas, services, and dependencies. |
 
+## Contract assets
+
+- `typespec/main.tsp` is the only definition of the types: each declaration
+  record and its support models, built on `@agent-ix/semantic-core` without
+  redeclaring its grammar items.
+- `spec_objects_operational/schemas/` holds the JSON Schemas the official
+  `@typespec/json-schema` emitter writes from it through
+  `scripts/generate-schemas.mjs` (`make schemas`). Never edit them by hand;
+  `make schemas-check` fails when they drift from the source.
+- `spec_objects_operational/manifest.yaml` is written by hand: the semantic
+  block, nine exported object types, their allowed links, Markdown extraction
+  and the `configuration-scope` lint rule.
+- `spec_objects_operational/skeletons/` holds one starter artifact per object
+  type, plus `sysml` fence alternates for configuration, SLI and deployment.
+
+The npm package ships only the manifest, schemas, skeletons, README and
+LICENSE; `scripts/stage-npm.mjs` stages them at pack time.
+
 ## How this module is used
 
 ### With quoin (recommended)
@@ -73,24 +91,30 @@ See https://github.com/agent-ix/quire-cli#usage-instructions.
 
 ## Development
 
-Python 3.13+ package (`spec_objects_operational`, flat layout) managed with Poetry. CI runs on GitHub Actions and publishes to Google Artifact Registry (PyPI-compatible) on `tag v*.*.*`.
+The tooling is the official TypeSpec compiler for the types and Rust for the
+tests. There is no Python.
 
 ```bash
-make install          # install dependencies in Poetry venv
-make test             # run pytest
-make lint             # ruff + black check
-make format           # ruff + black format
-make build            # build wheel and sdist under dist/
-make update-lock      # update poetry.lock
-make use-local p=<name>     # switch dep to local pypi.ix
-make use-upstream p=<name>  # switch dep back to upstream
-make local-publish    # build and publish to local pypi.ix
+make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
+make schemas        # emit spec_objects_operational/schemas/ from typespec/main.tsp
+make modules        # npm ci in tools/: the pinned Quire CLI
+make test           # cargo test: Quire over tests/fixtures and the skeletons
+make lint           # schemas-check, cargo fmt --check, clippy
 ```
 
-Install from local PyPI:
+`cargo test` runs three suites. `corpus` validates the synthetic operational
+corpus in `tests/fixtures/valid/` with `quire validate --okf --strict` and
+expects no findings; each case in `tests/fixtures/invalid/<case>/` replaces or
+adds one file and must raise every diagnostic its `expected-diagnostic.txt`
+names. `records` checks what `quire extract --semantic` reads from the valid
+corpus (resolved types, availability per type, the table and `sysml` forms,
+the measurement and occurrence rows, documents without the optional sections)
+and that `quire lint` applies the `configuration-scope` rule. `skeletons`
+validates each shipped skeleton against this module. The corpus writes its
+invariants as `filament` clauses, because strict validation refuses `ocl`
+clauses Quire carries unchecked. The Cargo package is test-only: it is never
+published and is not in the npm package.
 
-```bash
-pip install --index-url http://pypi.ix/root/dev/+simple/ spec_objects_operational
-```
-
-CI requires the `GCP_PYPI_KEY` secret and the `GCP_REGION`, `GCP_PROJECT_NAME`, and `GCP_PYPI` variables for Artifact Registry publishing. Versioning is dynamic from the Git tag.
+To add a rule, add the record to `valid/` if it needs one, then one
+`invalid/<case>/` holding only the changed file and the diagnostic it must
+raise.

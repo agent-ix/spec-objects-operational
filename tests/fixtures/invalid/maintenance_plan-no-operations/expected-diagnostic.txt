@@ -1,0 +1,2 @@
+semantic.record-invalid
+operations: [] has less than 1 item

@@ -1,0 +1,2 @@
+semantic.invalid-type-token
+type token "Integer{count}" is not an Identifier

@@ -42,7 +42,7 @@ lexicon entry keeps its meaning.
 - The `configuration-scope` advisory lint rule SHALL stay in place with the same allowed values and `warning` severity, because it is the only check on the Scope column of the untyped table and remains advisory under quire-rs FR-036.
 - The `lexicon` block SHALL author every definition as a quoted scalar, so that a definition containing a comma is stored whole.
 - The manifest SHALL restore the three definitions `agent-ix/spec-objects-operational#5` records as truncated (`container`, `deployment`, `build`) to the wording that issue names.
-- A refused schema drops that object type alone, while a manifest key the loader cannot parse (an unknown `semantic` key) drops every object type of the module, so a consumer sees the module as absent. Both refusals are silent — no diagnostic names the offending key, or path — which `agent-ix/quire-rs#221` record as engine defects; the naming half of FR-003-AC-6 is blocked on them and is verified as an explicit expected failure rather than dropped.
+- A refused schema drops that object type alone, while a manifest key the loader cannot parse (an unknown `semantic` key) drops every object type of the module, so a consumer sees the module as absent. The Quire wheel refused both silently — no diagnostic named the offending key, or path — which `agent-ix/quire-rs#221` records as an engine defect. (Amended 2026-12-20: the Quire CLI pinned in `tools/package.json` refuses an unknown `semantic` key with `semantic.unknown-key` naming the key, so FR-003-AC-6 is verified in full and is no longer an expected failure.)
 - The manifest SHALL install through `quoin module install path:<module dir>` with no `semantic.*` error diagnostic.
 - When the install has completed, `quoin module` SHALL list `spec-objects-operational`.
 - If Quoin or Quire rejects the manifest, then this module SHALL correct its own manifest or schemas rather than relax the contract keys or the `$id` rules to make a consumer accept them.
@@ -60,7 +60,7 @@ lexicon entry keeps its meaning.
 |----|----------|--------------|
 | FR-003-AC-1 | The loaded `semantic` block equals the eight admitted keys with the values above, and `exports` equals the nine object-type names. | Test |
 | FR-003-AC-3 | The `id`, `title` and `type` frontmatter locators and each object type's defining locators are `required: true`. | Test |
-| FR-003-AC-4 | `quire.Registry.load_from([module dir])` lists all nine archetypes and `validate_document` on each skeleton reports no `semantic.*` load failure. | Test |
+| FR-003-AC-4 | The Quire CLI loads all nine archetypes from the module directory: each type validates and extracts in the strict test corpus, and `quire validate` on each skeleton against the module reports no `semantic.*` load failure. | Test |
 | FR-003-AC-5 | `quoin module install path:<module dir>` exits zero and `quoin module` lists `spec-objects-operational`; the previously installed entry is restored afterwards. | Demonstration |
 | FR-003-AC-6 | A manifest copy whose `semantic` block gains a key `foo` is refused by Quire's loader naming `foo`. | Test |
 | FR-003-AC-7 | Every lexicon definition is a single whole scalar with no truncation-minted key, and the three definitions `agent-ix/spec-objects-operational#5` names carry their restored wording. | Test |

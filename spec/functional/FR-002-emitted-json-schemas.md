@@ -43,7 +43,7 @@ fails the build.
 
 ## Behavior
 
-- `make install` SHALL install the TypeSpec toolchain with `npm ci` alongside the Python dependencies, so `make lint` — which runs `make schemas-check` — has the compiler and emitter it needs; without it the drift gate fails for a missing toolchain rather than for drift.
+- `make install` SHALL install the TypeSpec toolchain with `npm ci`, so `make lint` — which runs `make schemas-check` — has the compiler and emitter it needs; without it the drift gate fails for a missing toolchain rather than for drift.
 - `make schemas` SHALL run `node scripts/generate-schemas.mjs`.
 - The generator SHALL compile `typespec/` with `tsp compile`, keep only the emitted files whose `$id` starts with the module base, and discard the re-emitted semantic-core files.
 - If the emitter leaves any `$id` or `$ref` relative, then the generator SHALL rewrite it to `<base><file>` (module models) or `https://schemas.agent-ix.org/semantic-core/<declared version>/<file>` (semantic-core models), where `<declared version>` is the exact `@agent-ix/semantic-core` version pinned in `package.json`.
@@ -58,7 +58,7 @@ fails the build.
 - If any emitted file differs from the committed output, a committed file under `spec_objects_operational/schemas/` is stale (it has no emitted counterpart in this run), then the check SHALL exit non-zero naming each such file.
 - If nothing differs, then the check SHALL exit zero.
 - The generator SHALL write files under `spec_objects_operational/schemas/` only.
-- The Python package SHALL include `spec_objects_operational/schemas/*.json` in the wheel and sdist.
+- The npm package SHALL ship only `manifest.yaml`, `schemas/`, `skeletons/`, `README.md` and `LICENSE` (its `files` list). The Python wheel and sdist were retired on 2026-12-20 with the module's Python tooling; the npm package is the only distribution.
 - The repository SHALL mark `*.json`, `*.tsp`, `*.yaml` and `*.md` as `eol=lf` in `.gitattributes`, so a checkout with `autocrlf` cannot change the bytes of a schema, a source, the manifest, or a skeleton.
 - `scripts/stage-npm.mjs` SHALL copy `schemas/` beside `manifest.yaml` at pack time, so the npm tarball ships the schemas the manifest references.
 - `scripts/stage-npm.mjs --clean` SHALL run at `postpack` and remove the three staged paths it created at the repository root (`manifest.yaml`, `schemas/`, `skeletons/`), because a `manifest.yaml` left at the root makes every Filament tool discover the repository itself as a second module and an unrelated `quire validate` then fails with "no archetype registered".
@@ -80,7 +80,7 @@ fails the build.
 | FR-002-AC-2 | Every shipped schema declares the 2020-12 `$schema` and the `$id` `https://schemas.agent-ix.org/agent-ix/spec-objects-operational/<Model>.json` matching its file name. | Test |
 | FR-002-AC-3 | Every `$ref` across the shipped schemas resolves to a shipped sibling or to semantic-core; a `$ref` to any other host is absent. | Test |
 | FR-002-AC-4 | `make schemas-check` on the committed tree exits zero; after one byte of any shipped schema is changed, it exits non-zero naming that file. | Test |
-| FR-002-AC-6 | The wheel built by `make build` contains `spec_objects_operational/schemas/<Model>.json` for every exported model. | Test |
+| FR-002-AC-6 | Retired (2026-12-20): the Python wheel was removed with the module's Python tooling. FR-002-AC-7 states what the npm package ships. | Inspection |
 | FR-002-AC-7 | The npm tarball produced by `npm pack` contains `manifest.yaml` and a sibling `schemas/<Model>.json` for every exported model, so a manifest-relative `schema:` path resolves inside the tarball. | Test |
 | FR-002-AC-9 | `make schemas-check` on a committed tree carrying an extra `spec_objects_operational/schemas/Stale.json` with no emitted counterpart exits non-zero naming that file, and writes nothing. | Test |
 | FR-002-AC-10 | A generator run over a scratch copy of the tree writes only under `spec_objects_operational/schemas/`: every other tracked file is byte-identical afterwards. | Test |

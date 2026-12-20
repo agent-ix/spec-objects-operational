@@ -1,0 +1,2 @@
+semantic.record-invalid
+"name":"good_event_status_ceiling"
