@@ -1,1 +1,0 @@
-"""Operational module test package."""

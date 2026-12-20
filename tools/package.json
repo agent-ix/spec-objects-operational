@@ -1,0 +1,8 @@
+{
+  "name": "spec-objects-operational-test-tools",
+  "private": true,
+  "description": "Test-only tools: the Quire CLI the fixture corpus is validated with. Never packed.",
+  "devDependencies": {
+    "@agent-ix/quire-cli": "0.57.0"
+  }
+}
