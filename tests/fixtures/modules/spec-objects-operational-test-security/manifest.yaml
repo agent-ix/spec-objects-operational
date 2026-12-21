@@ -1,10 +1,10 @@
 manifest_version: 1.0.0
-name: spec-objects-security
+name: spec-objects-operational-test-security
 version: 0.2.0
 description: Minimal declared vulnerability type for relationship validation tests.
 semantic:
   contract_version: 1.0.0
-  package: agent-ix/spec-objects-security
+  package: agent-ix/spec-objects-operational-test-security
   exports: [vulnerability]
   imports: {}
   targets: [json-schema, markdown]

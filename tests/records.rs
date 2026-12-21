@@ -9,7 +9,10 @@ use serde_json::{Value, json};
 use std::fs;
 use std::process::Command;
 
-use support::{copy_tree, extract_semantic, fixtures, members, module_args, quire, root, scratch};
+use support::{
+    copy_tree, corpus_findings, extract_semantic, fixtures, members, module_args, quire, root,
+    scratch, validate,
+};
 
 /// The corpus's own package: a type cell that names a declaration resolves here.
 const TYPE_PREFIX: &str = "ix://example-org/example-kb/type/";
@@ -81,6 +84,31 @@ fn extracted_document(path: &std::path::Path) -> Value {
     serde_json::from_slice(&output.stdout).expect("quire extract prints JSON")
 }
 
+fn vulnerability_test_module_args() -> Vec<String> {
+    let args = module_args();
+    let mut filtered = Vec::new();
+    for pair in args.chunks_exact(2) {
+        let path = std::path::Path::new(&pair[1]);
+        let is_installed_security =
+            fs::read_to_string(path.join("manifest.yaml")).is_ok_and(|manifest| {
+                manifest
+                    .lines()
+                    .any(|line| line == "name: spec-objects-security")
+            });
+        if !is_installed_security {
+            filtered.extend(pair.iter().cloned());
+        }
+    }
+    filtered.push("--module".to_string());
+    filtered.push(
+        root()
+            .join("tests/fixtures/modules/spec-objects-operational-test-security")
+            .display()
+            .to_string(),
+    );
+    filtered
+}
+
 /// Implements: FR-005-AC-3, FR-003-AC-4.
 #[test]
 fn every_declaration_extracts_clean_with_resolved_types() {
@@ -149,6 +177,65 @@ fn incident_notice_and_recovery_rows_are_extracted_in_order() {
     );
 }
 
+#[trace("FR-007-AC-1")]
+#[test]
+fn introductory_prose_before_incident_tables_is_valid() {
+    let valid = fixtures().join("valid");
+    let dir = scratch("incident-introductory-prose");
+    copy_tree(&valid, &dir);
+    let incident = dir.join("spec/incident.md");
+    let source = fs::read_to_string(&incident).expect("incident fixture");
+    let changed = source.replace(
+        "## Notices\n\n| Recipient",
+        "## Notices\n\nThe following records show who was notified.\n\n| Recipient",
+    );
+    assert_ne!(changed, source, "fixture has a Notices table");
+    fs::write(&incident, changed).expect("write introductory prose");
+    let outcome = validate(&dir);
+    let findings = corpus_findings(&outcome.lines, &dir);
+    let _ = fs::remove_dir_all(&dir);
+    assert!(
+        outcome.success && findings.is_empty(),
+        "introductory prose before a valid table should pass:\n{}",
+        findings.join("\n")
+    );
+}
+
+#[trace("FR-007-AC-6")]
+#[test]
+fn fenced_examples_do_not_satisfy_incident_table_sections() {
+    let valid = fixtures().join("valid");
+    let source = fs::read_to_string(valid.join("spec/incident.md")).expect("incident fixture");
+
+    for (heading, example) in [
+        (
+            "Notices",
+            "| Recipient | Kind | Due | Sent | Reference |\n|---|---|---|---|---|\n| Example | customer | today | today | Example |",
+        ),
+        (
+            "Recovery",
+            "| Step | Done At | Check | Result |\n|---|---|---|---|\n| Example | today | Example | passed |",
+        ),
+    ] {
+        let dir = scratch(&format!("incident-fenced-example-{heading}"));
+        copy_tree(&valid, &dir);
+        let incident = dir.join("spec/incident.md");
+        let changed = source
+            .split_once("\n## Notices\n")
+            .map(|(prefix, _)| format!("{prefix}\n## {heading}\n\n```markdown\n{example}\n```\n"))
+            .expect("fixture has Notices section");
+        fs::write(&incident, changed).expect("write fenced table example");
+        let outcome = validate(&dir);
+        let findings = corpus_findings(&outcome.lines, &dir);
+        let _ = fs::remove_dir_all(&dir);
+        assert!(
+            !outcome.success && !findings.is_empty(),
+            "fenced example in {heading} should be refused:\n{}",
+            findings.join("\n")
+        );
+    }
+}
+
 #[trace("FR-007-AC-4")]
 #[test]
 fn incident_can_reference_a_vulnerability() {
@@ -169,13 +256,11 @@ fn incident_can_reference_a_vulnerability() {
         "---\nid: VUL-001\ntitle: UnrotatedRefreshToken\ntype: vulnerability\nobject: vulnerability\n---\n# [VUL-001] UnrotatedRefreshToken\n",
     )
     .expect("write vulnerability target artifact");
-    let module = root().join("tests/fixtures/modules/spec-objects-security");
+    let module_args = vulnerability_test_module_args();
     let mut command = Command::new(quire());
     command
         .args(["validate", "--okf", "--strict"])
-        .args(module_args())
-        .arg("--module")
-        .arg(&module);
+        .args(&module_args);
     for (repo, member) in members() {
         command
             .arg("--repo")
@@ -213,7 +298,7 @@ fn incident_can_reference_a_vulnerability() {
     fs::write(denied_module.join("manifest.yaml"), changed_manifest)
         .expect("write negative-control module");
     let mut denied = Command::new(quire());
-    let mut denied_module_args = module_args();
+    let mut denied_module_args = module_args;
     let operational_path = root()
         .join("spec_objects_operational")
         .display()
@@ -226,9 +311,7 @@ fn incident_can_reference_a_vulnerability() {
     *own_module_arg = denied_module.display().to_string();
     denied
         .args(["validate", "--okf", "--strict"])
-        .args(denied_module_args)
-        .arg("--module")
-        .arg(&module);
+        .args(denied_module_args);
     for (repo, member) in members() {
         denied
             .arg("--repo")
