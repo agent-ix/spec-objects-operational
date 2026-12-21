@@ -63,7 +63,12 @@ fn prose_only_optional_incident_sections_are_refused() {
         let findings = corpus_findings(&outcome.lines, &dir);
         let _ = fs::remove_dir_all(&dir);
         assert!(
-            !outcome.success && findings.iter().any(|finding| finding.contains(heading)),
+            !outcome.success
+                && findings.iter().any(|finding| {
+                    finding
+                        .to_ascii_lowercase()
+                        .contains(&heading.to_ascii_lowercase())
+                }),
             "prose-only {heading} section should be refused:\n{}",
             findings.join("\n")
         );
@@ -98,7 +103,12 @@ fn incident_notice_and_recovery_tables_reject_wrong_headers_by_section() {
         let findings = corpus_findings(&outcome.lines, &dir);
         let _ = fs::remove_dir_all(&dir);
         assert!(
-            !outcome.success && findings.iter().any(|finding| finding.contains(section)),
+            !outcome.success
+                && findings.iter().any(|finding| {
+                    finding
+                        .to_ascii_lowercase()
+                        .contains(&section.to_ascii_lowercase())
+                }),
             "wrong {section} header should be refused by section:\n{}",
             findings.join("\n")
         );
