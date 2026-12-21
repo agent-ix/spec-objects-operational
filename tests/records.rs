@@ -115,20 +115,32 @@ fn incident_notice_and_recovery_rows_are_extracted_in_order() {
     assert_eq!(notices.len(), 2, "all notice rows are extracted: {notices}");
     assert_eq!(
         notices[0].as_str(),
-        Some("Affected customers\tcustomer\t2026-01-14T15:12Z\t2026-01-14T10:05Z\tStatus page post")
+        Some(
+            "Affected customers\tcustomer\t2026-01-14T15:12Z\t2026-01-14T10:05Z\tStatus page post"
+        )
     );
     assert_eq!(
         notices[1].as_str(),
-        Some("Internal leadership\tinternal\t2026-01-14T10:12Z\t2026-01-14T09:40Z\tIncident channel")
+        Some(
+            "Internal leadership\tinternal\t2026-01-14T10:12Z\t2026-01-14T09:40Z\tIncident channel"
+        )
     );
-    assert_eq!(recovery.len(), 2, "all recovery rows are extracted: {recovery}");
+    assert_eq!(
+        recovery.len(),
+        2,
+        "all recovery rows are extracted: {recovery}"
+    );
     assert_eq!(
         recovery[0].as_str(),
-        Some("Revert the configuration change and reload\t2026-01-14T09:33Z\tSuccess ratio above target for 15 minutes\tpassed")
+        Some(
+            "Revert the configuration change and reload\t2026-01-14T09:33Z\tSuccess ratio above target for 15 minutes\tpassed"
+        )
     );
     assert_eq!(
         recovery[1].as_str(),
-        Some("Re-run the uploads that failed\t2026-01-14T11:00Z\tUpload error count back to zero\tpassed")
+        Some(
+            "Re-run the uploads that failed\t2026-01-14T11:00Z\tUpload error count back to zero\tpassed"
+        )
     );
 }
 
@@ -137,8 +149,8 @@ fn incident_notice_and_recovery_rows_are_extracted_in_order() {
 fn incident_can_reference_a_vulnerability() {
     let dir = scratch("incident-vulnerability-reference");
     let path = dir.join("incident.md");
-    let source = fs::read_to_string(fixtures().join("valid/spec/incident.md"))
-        .expect("incident fixture");
+    let source =
+        fs::read_to_string(fixtures().join("valid/spec/incident.md")).expect("incident fixture");
     let changed = source.replacen(
         "object: incident\n",
         "object: incident\nrelationships:\n  - type: references\n    target: VUL-001\n",
@@ -153,7 +165,9 @@ fn incident_can_reference_a_vulnerability() {
     assert!(
         edges.iter().any(|edge| {
             edge["type"] == "references"
-                && edge["target"].as_str().is_some_and(|target| target.contains("VUL-001"))
+                && edge["target"]
+                    .as_str()
+                    .is_some_and(|target| target.contains("VUL-001"))
         }),
         "expected one references edge to VUL-001, got {edges}"
     );
