@@ -4,8 +4,8 @@
 
 mod support;
 
-use serde_json::{Value, json};
 use ix_trace_rs::trace;
+use serde_json::{Value, json};
 use std::fs;
 use std::process::Command;
 
@@ -113,7 +113,11 @@ fn incident_notice_and_recovery_rows_are_extracted_in_order() {
     let notices = record["notices"].as_array().expect("notice rows");
     let recovery = record["recovery"].as_array().expect("recovery rows");
 
-    assert_eq!(notices.len(), 2, "all notice rows are extracted: {notices:?}");
+    assert_eq!(
+        notices.len(),
+        2,
+        "all notice rows are extracted: {notices:?}"
+    );
     assert_eq!(
         notices[0].as_str(),
         Some(
