@@ -4,6 +4,7 @@
 
 mod support;
 
+use ix_trace_rs::trace;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -89,7 +90,7 @@ fn the_configuration_scope_lint_rule_flags_a_scope_outside_its_vocabulary() {
     );
 }
 
-/// Trace: FR-007-AC-3.
+#[trace("FR-007-AC-3")]
 #[test]
 fn the_incident_lint_rules_flag_a_notice_kind_and_a_recovery_result() {
     let corpus = fixtures().join("valid/spec/incident.md");

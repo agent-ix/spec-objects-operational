@@ -9,12 +9,13 @@
 
 mod support;
 
+use ix_trace_rs::trace;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use support::{copy_tree, corpus_findings, files, fixtures, scratch, validate};
 
-/// Trace: FR-007-AC-1.
+#[trace("FR-007-AC-1")]
 #[test]
 fn incident_notice_and_recovery_tables_are_optional_as_complete_sections() {
     let valid = fixtures().join("valid");
@@ -44,7 +45,7 @@ fn incident_notice_and_recovery_tables_are_optional_as_complete_sections() {
     );
 }
 
-/// Trace: FR-007-AC-1.
+#[trace("FR-007-AC-1")]
 #[test]
 fn prose_only_optional_incident_sections_are_refused() {
     let valid = fixtures().join("valid");
@@ -75,7 +76,7 @@ fn prose_only_optional_incident_sections_are_refused() {
     }
 }
 
-/// Trace: FR-007-AC-2.
+#[trace("FR-007-AC-2")]
 #[test]
 fn incident_notice_and_recovery_tables_reject_wrong_headers_by_section() {
     let valid = fixtures().join("valid");

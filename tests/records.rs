@@ -5,6 +5,7 @@
 mod support;
 
 use serde_json::{Value, json};
+use ix_trace_rs::trace;
 use std::fs;
 use std::process::Command;
 
@@ -104,7 +105,7 @@ fn every_declaration_extracts_clean_with_resolved_types() {
     }
 }
 
-/// Trace: FR-007-AC-5.
+#[trace("FR-007-AC-5")]
 #[test]
 fn incident_notice_and_recovery_rows_are_extracted_in_order() {
     let extracted = extracted_document(&fixtures().join("valid/spec/incident.md"));
@@ -144,7 +145,7 @@ fn incident_notice_and_recovery_rows_are_extracted_in_order() {
     );
 }
 
-/// Trace: FR-007-AC-4.
+#[trace("FR-007-AC-4")]
 #[test]
 fn incident_can_reference_a_vulnerability() {
     let dir = scratch("incident-vulnerability-reference");
