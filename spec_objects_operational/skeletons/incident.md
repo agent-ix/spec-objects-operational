@@ -20,7 +20,15 @@ object: incident
      - "## Invariants" (H2): one `### <clauseId>` per clause, each owning one
        `ocl` fence.
      - "## Timeline" (H2) is REQUIRED; its body is extracted as `timeline`.
-     - Timeline entries are timestamped (UTC), factual, and ordered. -->
+     - Timeline entries are timestamped (UTC), factual, and ordered.
+     - "## Notices" (H2) is optional: one row per notice, header exactly
+       `Recipient | Kind | Due | Sent | Reference`; Kind is regulator,
+       authority, customer, supplier, internal or other (lint warning).
+       The module records the times and never judges whether a notice was
+       late.
+     - "## Recovery" (H2) is optional: one row per recovery step, header
+       exactly `Step | Done At | Check | Result`; Result is passed, failed
+       or pending (lint warning). -->
 # [INC-001] ArtifactStoreOutage
 
 A bad configuration reload dropped artifact-store availability to 97.4% for
@@ -70,3 +78,17 @@ inv SeverityOneBreachesAnObjective:
 - 09:50 UTC — Success ratio back above target; alert resolves.
 - 10:30 UTC — Follow-up filed to validate upload-size changes against
   in-flight upload sizes before reload.
+
+## Notices
+
+| Recipient | Kind | Due | Sent | Reference |
+|---|---|---|---|---|
+| Affected customers | customer | 2026-01-14T15:12Z | 2026-01-14T10:05Z | Status page post |
+| Internal leadership | internal | 2026-01-14T10:12Z | 2026-01-14T09:40Z | Incident channel |
+
+## Recovery
+
+| Step | Done At | Check | Result |
+|---|---|---|---|
+| Revert the configuration change and reload | 2026-01-14T09:33Z | Success ratio above target for 15 minutes | passed |
+| Re-run the uploads that failed | 2026-01-14T11:00Z | Upload error count back to zero | passed |

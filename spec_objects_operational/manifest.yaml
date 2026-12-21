@@ -34,6 +34,18 @@ artifact_types: []
 # by `quire lint`; never blocks validation/extraction/sync.
 lint_rules:
 - type: table_column_values
+  id: incident-notice-kind
+  section: Notices
+  column: Kind
+  allowed: [regulator, authority, customer, supplier, internal, other]
+  severity: warning
+- type: table_column_values
+  id: incident-recovery-result
+  section: Recovery
+  column: Result
+  allowed: [passed, failed, pending]
+  severity: warning
+- type: table_column_values
   id: configuration-scope
   section: Configuration
   column: Scope
@@ -264,7 +276,7 @@ object_types:
     correlates: [alert]
     breaches: [slo]
     triggers: [runbook]
-    references: [deployment, hazard, soup_record]
+    references: [deployment, hazard, soup_record, vulnerability]
   data_schema:
     schema: schemas/Incident.json
   body_extraction:
@@ -277,6 +289,33 @@ object_types:
           from: section_body
           after_heading: Timeline
           required: true
+        # PLAT-2400: who was told, by when it was due and when it was
+        # sent; and the recovery steps taken with the check on each. Both
+        # optional, so existing incidents stay valid. The module records
+        # times; it never decides whether a notice was late.
+        notices:
+          from: table_row
+          under_section: Notices
+          required: false
+          assert:
+            columns:
+            - Recipient
+            - Kind
+            - Due
+            - Sent
+            - Reference
+            min_rows: 1
+        recovery:
+          from: table_row
+          under_section: Recovery
+          required: false
+          assert:
+            columns:
+            - Step
+            - Done At
+            - Check
+            - Result
+            min_rows: 1
         # Issue #6, FR-005: the typed `## Properties`
         # table (`Field | Type | Multiplicity | Constraints`) or its
         # `sysml` fence alternate. `required: false` so existing

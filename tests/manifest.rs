@@ -88,3 +88,37 @@ fn the_configuration_scope_lint_rule_flags_a_scope_outside_its_vocabulary() {
         "{findings}"
     );
 }
+
+/// Implements: FR-007-AC-3.
+#[test]
+fn the_incident_lint_rules_flag_a_notice_kind_and_a_recovery_result() {
+    let corpus = fixtures().join("valid/spec/incident.md");
+    let clean = lint(&corpus);
+    assert!(
+        !clean.contains("incident-notice-kind") && !clean.contains("incident-recovery-result"),
+        "{clean}"
+    );
+
+    let text = fs::read_to_string(&corpus).expect("incident.md");
+    let changed = text
+        .replacen(
+            "| Affected customers | customer |",
+            "| Affected customers | press |",
+            1,
+        )
+        .replacen("for 15 minutes | passed |", "for 15 minutes | done |", 1);
+    assert_ne!(changed, text);
+    let dir = scratch("lint-incident");
+    let bad = dir.join("incident.md");
+    fs::write(&bad, changed).expect("write");
+    let findings = lint(&bad);
+    let _ = fs::remove_dir_all(&dir);
+    assert!(
+        findings.contains("warning: incident-notice-kind: section 'Notices' column 'Kind'")
+            && findings.contains("value 'press' is not one of")
+            && findings
+                .contains("warning: incident-recovery-result: section 'Recovery' column 'Result'")
+            && findings.contains("value 'done' is not one of [passed, failed, pending]"),
+        "{findings}"
+    );
+}

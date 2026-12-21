@@ -66,3 +66,17 @@ self.severity = 'sev1' implies present(self.breached_objective)
 - 09:50 UTC — Success ratio back above target; alert resolves.
 - 10:30 UTC — Follow-up filed to validate upload-size changes against
   in-flight upload sizes before reload.
+
+## Notices
+
+| Recipient | Kind | Due | Sent | Reference |
+|---|---|---|---|---|
+| Affected customers | customer | 2026-01-14T15:12Z | 2026-01-14T10:05Z | Status page post |
+| Internal leadership | internal | 2026-01-14T10:12Z | 2026-01-14T09:40Z | Incident channel |
+
+## Recovery
+
+| Step | Done At | Check | Result |
+|---|---|---|---|
+| Revert the configuration change and reload | 2026-01-14T09:33Z | Success ratio above target for 15 minutes | passed |
+| Re-run the uploads that failed | 2026-01-14T11:00Z | Upload error count back to zero | passed |
