@@ -222,7 +222,9 @@ fn incident_tables_without_outer_pipes_remain_valid() {
             }
         })
         .collect::<Vec<_>>()
-        .join("\n");
+        .join("\n")
+        .replace("---|---|---|---|---", "--- | --- | --- | --- | ---")
+        .replace("---|---|---|---", "--- | --- | --- | ---");
     fs::write(
         &incident,
         format!("{before}\n## Notices\n{sections_without_outer_pipes}"),
@@ -264,6 +266,11 @@ fn fenced_examples_do_not_satisfy_incident_table_sections() {
             "indented-code-without-outer-pipes",
             "Notices",
             "    Recipient | Kind | Due | Sent | Reference\n    ---|---|---|---|---\n    Example | customer | today | today | Example",
+        ),
+        (
+            "tab-indented-code",
+            "Notices",
+            "\tRecipient | Kind | Due | Sent | Reference\n\t---|---|---|---|---\n\tExample | customer | today | today | Example",
         ),
     ] {
         let dir = scratch(&format!("incident-example-{label}"));
