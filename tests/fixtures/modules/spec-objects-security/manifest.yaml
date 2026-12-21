@@ -1,0 +1,53 @@
+manifest_version: 1.0.0
+name: spec-objects-security
+version: 0.2.0
+description: Minimal declared vulnerability type for relationship validation tests.
+semantic:
+  contract_version: 1.0.0
+  package: agent-ix/spec-objects-security
+  exports: [vulnerability]
+  imports: {}
+  targets: [json-schema, markdown]
+  mappings: [typed-table]
+  compatibility_posture: additive
+  legacy_forms: warning
+roles:
+  configurable: {description: Test registry role.}
+  deployable: {description: Test registry role.}
+  measurable: {description: Test registry role.}
+  hazard: {description: Test registry role.}
+  soup_record: {description: Test registry role.}
+  data_schema: {description: Test registry role.}
+edge_types:
+  escalates_to: {description: Test registry edge., category: structural}
+  references: {description: Test registry edge., category: structural}
+  configures: {description: Test registry edge., category: structural}
+  depends_on: {description: Test registry edge., category: structural}
+  deploys: {description: Test registry edge., category: structural}
+  breaches: {description: Test registry edge., category: structural}
+  correlates: {description: Test registry edge., category: structural}
+  triggers: {description: Test registry edge., category: structural}
+  manages: {description: Test registry edge., category: structural}
+  migrates: {description: Test registry edge., category: structural}
+  measures: {description: Test registry edge., category: structural}
+  constrains: {description: Test registry edge., category: structural}
+  remediates: {description: Test registry edge., category: structural}
+object_types:
+- name: vulnerability
+  allowed_links:
+    references: [vulnerability]
+  body_extraction:
+    yield_pattern:
+      match:
+        id:
+          from: frontmatter_field
+          path: [id]
+          required: true
+        title:
+          from: frontmatter_field
+          path: [title]
+          required: true
+        type:
+          from: frontmatter_field
+          path: [type]
+          required: true

@@ -48,6 +48,7 @@ least one data row. Existing incidents without either section remain valid
 | FR-007-AC-3 | A notice kind or recovery result outside its vocabulary raises its lint warning, and the shipped incident raises neither. | Test |
 | FR-007-AC-4 | An incident referencing a vulnerability emits one `references` edge to that vulnerability. | Test |
 | FR-007-AC-5 | Quire extraction retains every notice and recovery row in authored order. | Test |
+| FR-007-AC-6 | A present Notices or Recovery section without a Markdown table is refused, including when it contains only prose or a fenced table example. | Test |
 
 ## Dependencies
 

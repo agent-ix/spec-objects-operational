@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use std::fs;
 use std::process::Command;
 
-use support::{extract_semantic, fixtures, module_args, quire, scratch};
+use support::{copy_tree, extract_semantic, fixtures, members, module_args, quire, root, scratch};
 
 /// The corpus's own package: a type cell that names a declaration resolves here.
 const TYPE_PREFIX: &str = "ix://example-org/example-kb/type/";
@@ -153,7 +153,8 @@ fn incident_notice_and_recovery_rows_are_extracted_in_order() {
 #[test]
 fn incident_can_reference_a_vulnerability() {
     let dir = scratch("incident-vulnerability-reference");
-    let path = dir.join("incident.md");
+    let path = dir.join("spec/incident.md");
+    copy_tree(&fixtures().join("valid"), &dir);
     let source =
         fs::read_to_string(fixtures().join("valid/spec/incident.md")).expect("incident fixture");
     let changed = source.replacen(
@@ -163,19 +164,83 @@ fn incident_can_reference_a_vulnerability() {
     );
     assert_ne!(changed, source);
     fs::write(&path, changed).expect("write incident with vulnerability link");
+    fs::write(
+        dir.join("spec/vulnerability.md"),
+        "---\nid: VUL-001\ntitle: UnrotatedRefreshToken\ntype: vulnerability\nobject: vulnerability\n---\n# [VUL-001] UnrotatedRefreshToken\n",
+    )
+    .expect("write vulnerability target artifact");
+    let module = root().join("tests/fixtures/modules/spec-objects-security");
+    let mut command = Command::new(quire());
+    command
+        .args(["validate", "--okf", "--strict"])
+        .args(module_args())
+        .arg("--module")
+        .arg(&module);
+    for (repo, member) in members() {
+        command
+            .arg("--repo")
+            .arg(format!("{repo}={}", dir.join(member).display()));
+    }
+    let validated = command.output().expect("validate vulnerability reference");
+    assert!(
+        validated.status.success(),
+        "incident and typed vulnerability should validate:\n{}",
+        String::from_utf8_lossy(&validated.stderr)
+    );
     let extracted = extracted_document(&path);
-    let _ = fs::remove_dir_all(&dir);
 
     let edges = extracted["edges"].as_array().expect("edges");
     assert!(
-        edges.iter().any(|edge| {
-            edge["type"] == "references"
-                && edge["target"]
-                    .as_str()
-                    .is_some_and(|target| target.contains("VUL-001"))
-        }),
+        edges
+            .iter()
+            .any(|edge| { edge["type"] == "references" && edge["target"] == "VUL-001" }),
         "expected one references edge to VUL-001, got {edges:?}"
     );
+    let original_manifest =
+        fs::read_to_string(root().join("spec_objects_operational/manifest.yaml"))
+            .expect("operational manifest");
+    let denied_module = scratch("incident-vulnerability-reference-disallowed");
+    copy_tree(&root().join("spec_objects_operational"), &denied_module);
+    let changed_manifest = original_manifest.replacen(
+        "    references: [deployment, hazard, soup_record, vulnerability]",
+        "    references: [deployment, hazard, soup_record]",
+        1,
+    );
+    assert_ne!(
+        changed_manifest, original_manifest,
+        "incident allowed_links entry"
+    );
+    fs::write(denied_module.join("manifest.yaml"), changed_manifest)
+        .expect("write negative-control module");
+    let mut denied = Command::new(quire());
+    let mut denied_module_args = module_args();
+    let operational_path = root()
+        .join("spec_objects_operational")
+        .display()
+        .to_string();
+    let own_module_arg = denied_module_args
+        .iter_mut()
+        .rev()
+        .find(|argument| **argument == operational_path)
+        .expect("module args end with operational module");
+    *own_module_arg = denied_module.display().to_string();
+    denied
+        .args(["validate", "--okf", "--strict"])
+        .args(denied_module_args)
+        .arg("--module")
+        .arg(&module);
+    for (repo, member) in members() {
+        denied
+            .arg("--repo")
+            .arg(format!("{repo}={}", dir.join(member).display()));
+    }
+    let rejected = denied.output().expect("validate disallowed relationship");
+    assert!(
+        !rejected.status.success(),
+        "validation should reject a link when vulnerability is removed from allowed_links"
+    );
+    let _ = fs::remove_dir_all(&denied_module);
+    let _ = fs::remove_dir_all(&dir);
 }
 
 /// The availability state of one kind of declaration in a complete document.
