@@ -313,7 +313,7 @@ object_types:
           after_heading: Notices
           required: false
           assert:
-            matches: '(?sm)\A(?:(?:[^`~]|```[^\n]*\n.*?```|~~~[^\n]*\n.*?~~~))*?\s*\|?\s*Recipient\s*\|\s*Kind\s*\|\s*Due\s*\|\s*Sent\s*\|\s*Reference\s*\|?\s*\r?\n\s*\|?\s*[-: ]+\|\s*[-: ]+\|\s*[-: ]+\|\s*[-: ]+\|\s*[-: ]+\s*\|?\s*\r?\n\s*\|?[^\r\n]+\|?'
+            matches: '(?sm)\A(?:[ \t]*\r?\n| {0,3}(?:[^ \t`~\n]|`[^`\n]+`|``[^`\n]+``)(?:[^`~\n]|`[^`\n]+`|``[^`\n]+``|~[^~\n]|~~[^~\n])*\r?\n| {0,3}```[^`\n]*\n(?:[^\n]*\n)*? {0,3}```[ \t]*\r?\n| {0,3}````[^`\n]*\n(?:[^\n]*\n)*? {0,3}````[ \t]*\r?\n| {0,3}~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~[ \t]*\r?\n| {0,3}~~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~~[ \t]*\r?\n)*?[ \t]{0,3}\|?\s*Recipient\s*\|\s*Kind\s*\|\s*Due\s*\|\s*Sent\s*\|\s*Reference\s*\|?[ \t]*\r?\n[ \t]{0,3}\|?\s*[-: ]+\|\s*[-: ]+\|\s*[-: ]+\|\s*[-: ]+\|\s*[-: ]+\s*\|?[ \t]*\r?\n[ \t]{0,3}\|?[^\r\n]+\|?'
         recovery:
           from: table_row
           under_section: Recovery
@@ -331,7 +331,7 @@ object_types:
           after_heading: Recovery
           required: false
           assert:
-            matches: '(?sm)\A(?:(?:[^`~]|```[^\n]*\n.*?```|~~~[^\n]*\n.*?~~~))*?\s*\|?\s*Step\s*\|\s*Done At\s*\|\s*Check\s*\|\s*Result\s*\|?\s*\r?\n\s*\|?\s*[-: ]+\|\s*[-: ]+\|\s*[-: ]+\|\s*[-: ]+\s*\|?\s*\r?\n\s*\|?[^\r\n]+\|?'
+            matches: '(?sm)\A(?:[ \t]*\r?\n| {0,3}(?:[^ \t`~\n]|`[^`\n]+`|``[^`\n]+``)(?:[^`~\n]|`[^`\n]+`|``[^`\n]+``|~[^~\n]|~~[^~\n])*\r?\n| {0,3}```[^`\n]*\n(?:[^\n]*\n)*? {0,3}```[ \t]*\r?\n| {0,3}````[^`\n]*\n(?:[^\n]*\n)*? {0,3}````[ \t]*\r?\n| {0,3}~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~[ \t]*\r?\n| {0,3}~~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~~[ \t]*\r?\n)*?[ \t]{0,3}\|?\s*Step\s*\|\s*Done At\s*\|\s*Check\s*\|\s*Result\s*\|?[ \t]*\r?\n[ \t]{0,3}\|?\s*[-: ]+\|\s*[-: ]+\|\s*[-: ]+\|\s*[-: ]+\s*\|?[ \t]*\r?\n[ \t]{0,3}\|?[^\r\n]+\|?'
         # Issue #6, FR-005: the typed `## Properties`
         # table (`Field | Type | Multiplicity | Constraints`) or its
         # `sysml` fence alternate. `required: false` so existing

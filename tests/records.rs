@@ -187,7 +187,7 @@ fn introductory_prose_before_incident_tables_is_valid() {
     let source = fs::read_to_string(&incident).expect("incident fixture");
     let changed = source.replace(
         "## Notices\n\n| Recipient",
-        "## Notices\n\nThe following records show who was notified.\n\n| Recipient",
+        "## Notices\n\nThe `notice_id` records show who was notified.\n\n| Recipient",
     );
     assert_ne!(changed, source, "fixture has a Notices table");
     fs::write(&incident, changed).expect("write introductory prose");
@@ -201,36 +201,80 @@ fn introductory_prose_before_incident_tables_is_valid() {
     );
 }
 
+#[trace("FR-007-AC-1")]
+#[test]
+fn incident_tables_without_outer_pipes_remain_valid() {
+    let valid = fixtures().join("valid");
+    let dir = scratch("incident-tables-without-outer-pipes");
+    copy_tree(&valid, &dir);
+    let incident = dir.join("spec/incident.md");
+    let source = fs::read_to_string(&incident).expect("incident fixture");
+    let (before, sections) = source
+        .split_once("\n## Notices\n")
+        .expect("fixture has Notices section");
+    let sections_without_outer_pipes = sections
+        .lines()
+        .map(|line| {
+            if line.starts_with('|') && line.ends_with('|') {
+                line[1..line.len() - 1].trim().to_string()
+            } else {
+                line.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    fs::write(
+        &incident,
+        format!("{before}\n## Notices\n{sections_without_outer_pipes}"),
+    )
+    .expect("write tables without outer pipes");
+    let outcome = validate(&dir);
+    let findings = corpus_findings(&outcome.lines, &dir);
+    let _ = fs::remove_dir_all(&dir);
+    assert!(
+        outcome.success && findings.is_empty(),
+        "tables without outer pipes should validate:\n{}",
+        findings.join("\n")
+    );
+}
+
 #[trace("FR-007-AC-6")]
 #[test]
 fn fenced_examples_do_not_satisfy_incident_table_sections() {
     let valid = fixtures().join("valid");
     let source = fs::read_to_string(valid.join("spec/incident.md")).expect("incident fixture");
 
-    for (heading, example) in [
+    for (label, heading, example) in [
         (
+            "backtick-fence",
             "Notices",
-            "| Recipient | Kind | Due | Sent | Reference |\n|---|---|---|---|---|\n| Example | customer | today | today | Example |",
+            "```markdown\n| Recipient | Kind | Due | Sent | Reference |\n|---|---|---|---|---|\n| Example | customer | today | today | Example |\n```",
         ),
         (
+            "four-backtick-fence-with-inline-triple",
             "Recovery",
-            "| Step | Done At | Check | Result |\n|---|---|---|---|\n| Example | today | Example | passed |",
+            "````markdown\nAn inline marker ``` appears in this example.\n| Step | Done At | Check | Result |\n|---|---|---|---|\n| Example | today | Example | passed |\n````",
+        ),
+        (
+            "indented-code",
+            "Notices",
+            "    | Recipient | Kind | Due | Sent | Reference |\n    |---|---|---|---|---|\n    | Example | customer | today | today | Example |",
         ),
     ] {
-        let dir = scratch(&format!("incident-fenced-example-{heading}"));
+        let dir = scratch(&format!("incident-example-{label}"));
         copy_tree(&valid, &dir);
         let incident = dir.join("spec/incident.md");
         let changed = source
             .split_once("\n## Notices\n")
-            .map(|(prefix, _)| format!("{prefix}\n## {heading}\n\n```markdown\n{example}\n```\n"))
+            .map(|(prefix, _)| format!("{prefix}\n## {heading}\n\n{example}\n"))
             .expect("fixture has Notices section");
-        fs::write(&incident, changed).expect("write fenced table example");
+        fs::write(&incident, changed).expect("write non-table example");
         let outcome = validate(&dir);
         let findings = corpus_findings(&outcome.lines, &dir);
         let _ = fs::remove_dir_all(&dir);
         assert!(
             !outcome.success && !findings.is_empty(),
-            "fenced example in {heading} should be refused:\n{}",
+            "{label} example in {heading} should be refused:\n{}",
             findings.join("\n")
         );
     }
