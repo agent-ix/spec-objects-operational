@@ -260,6 +260,11 @@ fn fenced_examples_do_not_satisfy_incident_table_sections() {
             "Notices",
             "    | Recipient | Kind | Due | Sent | Reference |\n    |---|---|---|---|---|\n    | Example | customer | today | today | Example |",
         ),
+        (
+            "indented-code-without-outer-pipes",
+            "Notices",
+            "    Recipient | Kind | Due | Sent | Reference\n    ---|---|---|---|---\n    Example | customer | today | today | Example",
+        ),
     ] {
         let dir = scratch(&format!("incident-example-{label}"));
         copy_tree(&valid, &dir);
