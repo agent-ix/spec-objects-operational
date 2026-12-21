@@ -14,6 +14,97 @@ use std::path::{Path, PathBuf};
 
 use support::{copy_tree, corpus_findings, files, fixtures, scratch, validate};
 
+/// Trace: FR-007-AC-1.
+#[test]
+fn incident_notice_and_recovery_tables_are_optional_as_complete_sections() {
+    let valid = fixtures().join("valid");
+    let with_tables = validate(&valid);
+    assert!(
+        with_tables.success,
+        "incident with both tables should validate:\n{}",
+        with_tables.lines.join("\n")
+    );
+
+    let dir = scratch("incident-without-optional-tables");
+    copy_tree(&valid, &dir);
+    let incident = dir.join("spec/incident.md");
+    let source = fs::read_to_string(&incident).expect("incident fixture");
+    let without_tables = source
+        .split_once("\n## Notices\n")
+        .map(|(prefix, _)| format!("{prefix}\n"))
+        .expect("fixture has Notices section");
+    fs::write(&incident, without_tables).expect("write incident without optional tables");
+    let outcome = validate(&dir);
+    let findings = corpus_findings(&outcome.lines, &dir);
+    let _ = fs::remove_dir_all(&dir);
+    assert!(
+        outcome.success && findings.is_empty(),
+        "incident without either optional table should validate:\n{}",
+        findings.join("\n")
+    );
+}
+
+/// Trace: FR-007-AC-1.
+#[test]
+fn prose_only_optional_incident_sections_are_refused() {
+    let valid = fixtures().join("valid");
+    let source = fs::read_to_string(valid.join("spec/incident.md")).expect("incident fixture");
+
+    for heading in ["Notices", "Recovery"] {
+        let dir = scratch(&format!("incident-prose-only-{heading}"));
+        copy_tree(&valid, &dir);
+        let incident = dir.join("spec/incident.md");
+        let without_tables = source
+            .split_once("\n## Notices\n")
+            .map(|(prefix, _)| format!("{prefix}\n## {heading}\n\nNo records have been added.\n"))
+            .expect("fixture has Notices section");
+        fs::write(&incident, without_tables).expect("write prose-only incident section");
+        let outcome = validate(&dir);
+        let findings = corpus_findings(&outcome.lines, &dir);
+        let _ = fs::remove_dir_all(&dir);
+        assert!(
+            !outcome.success && findings.iter().any(|finding| finding.contains(heading)),
+            "prose-only {heading} section should be refused:\n{}",
+            findings.join("\n")
+        );
+    }
+}
+
+/// Trace: FR-007-AC-2.
+#[test]
+fn incident_notice_and_recovery_tables_reject_wrong_headers_by_section() {
+    let valid = fixtures().join("valid");
+    let source = fs::read_to_string(valid.join("spec/incident.md")).expect("incident fixture");
+
+    for (section, old, new) in [
+        (
+            "Notices",
+            "| Recipient | Kind | Due | Sent | Reference |",
+            "| Recipient | Kind | Due | Sent | Ticket |",
+        ),
+        (
+            "Recovery",
+            "| Step | Done At | Check | Result |",
+            "| Step | Done At | Check | Status |",
+        ),
+    ] {
+        let dir = scratch(&format!("incident-wrong-{section}-header"));
+        copy_tree(&valid, &dir);
+        let incident = dir.join("spec/incident.md");
+        let changed = source.replacen(old, new, 1);
+        assert_ne!(changed, source, "fixture has {section} header");
+        fs::write(&incident, changed).expect("write invalid table header");
+        let outcome = validate(&dir);
+        let findings = corpus_findings(&outcome.lines, &dir);
+        let _ = fs::remove_dir_all(&dir);
+        assert!(
+            !outcome.success && findings.iter().any(|finding| finding.contains(section)),
+            "wrong {section} header should be refused by section:\n{}",
+            findings.join("\n")
+        );
+    }
+}
+
 #[test]
 fn valid_corpus_passes_strict_validation() {
     let valid = fixtures().join("valid");

@@ -7,15 +7,18 @@ relationships:
     type: "implements"
   - target: "ix://agent-ix/spec-objects-operational/FR-006"
     type: "depends_on"
+  - target: "ix://agent-ix/spec-objects-operational/FR-003"
+    type: "depends_on"
 ---
 # FR-007: Record an incident's notices and recovery steps
 
 ## Description
 
-An incident SHALL be able to record who was notified about it, when each
-notice was due and when it was sent, and the recovery steps taken with the
-check made on each, so that incident response and recovery reports can list
-them. Both sections are optional, so existing incidents stay valid
+The operational module SHALL accept and retain every notice and recovery step
+recorded for an incident, including the authored values and their order, so
+incident response and recovery reports can list them. An incident may omit
+either section; when a section is present it SHALL contain a table with at
+least one data row. Existing incidents without either section remain valid
 ([FR-006](./FR-006-optional-sections-optional-keys.md)).
 
 ## Behavior
@@ -40,6 +43,12 @@ them. Both sections are optional, so existing incidents stay valid
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-007-AC-1 | An incident with a Notices table and a Recovery table validates under strict Quire validation, and so does one with neither. | Test |
+| FR-007-AC-1 | An incident with both tables validates under strict Quire validation, and an incident with neither table also validates. | Test |
 | FR-007-AC-2 | A Notices or Recovery table whose header differs from the stated columns is refused, naming the section. | Test |
 | FR-007-AC-3 | A notice kind or recovery result outside its vocabulary raises its lint warning, and the shipped incident raises neither. | Test |
+| FR-007-AC-4 | An incident referencing a vulnerability emits one `references` edge to that vulnerability. | Test |
+| FR-007-AC-5 | Quire extraction retains every notice and recovery row in authored order. | Test |
+
+## Dependencies
+
+- **Upstream**: [FR-003](./FR-003-semantic-manifest-contract.md) for the manifest extraction contract; [FR-006](./FR-006-optional-sections-optional-keys.md) for optional sections

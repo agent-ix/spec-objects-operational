@@ -35,12 +35,14 @@ artifact_types: []
 lint_rules:
 - type: table_column_values
   id: incident-notice-kind
+  archetypes: [incident]
   section: Notices
   column: Kind
   allowed: [regulator, authority, customer, supplier, internal, other]
   severity: warning
 - type: table_column_values
   id: incident-recovery-result
+  archetypes: [incident]
   section: Recovery
   column: Result
   allowed: [passed, failed, pending]
@@ -296,6 +298,7 @@ object_types:
         notices:
           from: table_row
           under_section: Notices
+          multiple: true
           required: false
           assert:
             columns:
@@ -305,9 +308,16 @@ object_types:
             - Sent
             - Reference
             min_rows: 1
+        notices_table_section:
+          from: section_body
+          after_heading: Notices
+          required: false
+          assert:
+            matches: '(?s)\|\s*Recipient\s*\|\s*Kind\s*\|\s*Due\s*\|\s*Sent\s*\|\s*Reference\s*\|.*\n\s*\|[-:| ]+\|\s*\n\s*\|[^\n]+'
         recovery:
           from: table_row
           under_section: Recovery
+          multiple: true
           required: false
           assert:
             columns:
@@ -316,6 +326,12 @@ object_types:
             - Check
             - Result
             min_rows: 1
+        recovery_table_section:
+          from: section_body
+          after_heading: Recovery
+          required: false
+          assert:
+            matches: '(?s)\|\s*Step\s*\|\s*Done At\s*\|\s*Check\s*\|\s*Result\s*\|.*\n\s*\|[-:| ]+\|\s*\n\s*\|[^\n]+'
         # Issue #6, FR-005: the typed `## Properties`
         # table (`Field | Type | Multiplicity | Constraints`) or its
         # `sysml` fence alternate. `required: false` so existing
