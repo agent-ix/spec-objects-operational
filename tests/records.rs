@@ -4,8 +4,15 @@
 
 mod support;
 
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
-use support::{extract_semantic, fixtures};
+use std::fs;
+use std::process::Command;
+
+use support::{
+    copy_tree, corpus_findings, extract_semantic, fixtures, members, module_args, quire, root,
+    scratch, validate,
+};
 
 /// The corpus's own package: a type cell that names a declaration resolves here.
 const TYPE_PREFIX: &str = "ix://example-org/example-kb/type/";
@@ -62,6 +69,46 @@ fn targets_timestamp(field: &Value) -> bool {
     field["type"]["target"] == json!({ "kind": "KernelScalar", "value": "Timestamp" })
 }
 
+fn extracted_document(path: &std::path::Path) -> Value {
+    let output = Command::new(quire())
+        .args(["extract"])
+        .arg(path)
+        .args(module_args())
+        .output()
+        .expect("run quire extract");
+    assert!(
+        output.status.success(),
+        "quire extract failed:\n{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).expect("quire extract prints JSON")
+}
+
+fn vulnerability_test_module_args() -> Vec<String> {
+    let args = module_args();
+    let mut filtered = Vec::new();
+    for pair in args.chunks_exact(2) {
+        let path = std::path::Path::new(&pair[1]);
+        let is_installed_security =
+            fs::read_to_string(path.join("manifest.yaml")).is_ok_and(|manifest| {
+                manifest
+                    .lines()
+                    .any(|line| line == "name: spec-objects-security")
+            });
+        if !is_installed_security {
+            filtered.extend(pair.iter().cloned());
+        }
+    }
+    filtered.push("--module".to_string());
+    filtered.push(
+        root()
+            .join("tests/fixtures/modules/spec-objects-operational-test-security")
+            .display()
+            .to_string(),
+    );
+    filtered
+}
+
 /// Implements: FR-005-AC-3, FR-003-AC-4.
 #[test]
 fn every_declaration_extracts_clean_with_resolved_types() {
@@ -84,6 +131,255 @@ fn every_declaration_extracts_clean_with_resolved_types() {
             }
         }
     }
+}
+
+#[trace("FR-007-AC-5")]
+#[test]
+fn incident_notice_and_recovery_rows_are_extracted_in_order() {
+    let extracted = extracted_document(&fixtures().join("valid/spec/incident.md"));
+    let record = &extracted["extraction"]["records"][0];
+    let notices = record["notices"].as_array().expect("notice rows");
+    let recovery = record["recovery"].as_array().expect("recovery rows");
+
+    assert_eq!(
+        notices.len(),
+        2,
+        "all notice rows are extracted: {notices:?}"
+    );
+    assert_eq!(
+        notices[0].as_str(),
+        Some(
+            "Affected customers\tcustomer\t2026-01-14T15:12Z\t2026-01-14T10:05Z\tStatus page post"
+        )
+    );
+    assert_eq!(
+        notices[1].as_str(),
+        Some(
+            "Internal leadership\tinternal\t2026-01-14T10:12Z\t2026-01-14T09:40Z\tIncident channel"
+        )
+    );
+    assert_eq!(
+        recovery.len(),
+        2,
+        "all recovery rows are extracted: {recovery:?}"
+    );
+    assert_eq!(
+        recovery[0].as_str(),
+        Some(
+            "Revert the configuration change and reload\t2026-01-14T09:33Z\tSuccess ratio above target for 15 minutes\tpassed"
+        )
+    );
+    assert_eq!(
+        recovery[1].as_str(),
+        Some(
+            "Re-run the uploads that failed\t2026-01-14T11:00Z\tUpload error count back to zero\tpassed"
+        )
+    );
+}
+
+#[trace("FR-007-AC-1")]
+#[test]
+fn introductory_prose_before_incident_tables_is_valid() {
+    let valid = fixtures().join("valid");
+    let dir = scratch("incident-introductory-prose");
+    copy_tree(&valid, &dir);
+    let incident = dir.join("spec/incident.md");
+    let source = fs::read_to_string(&incident).expect("incident fixture");
+    let changed = source.replace(
+        "## Notices\n\n| Recipient",
+        "## Notices\n\nThe `notice_id` records show who was notified.\n\n| Recipient",
+    );
+    assert_ne!(changed, source, "fixture has a Notices table");
+    fs::write(&incident, changed).expect("write introductory prose");
+    let outcome = validate(&dir);
+    let findings = corpus_findings(&outcome.lines, &dir);
+    let _ = fs::remove_dir_all(&dir);
+    assert!(
+        outcome.success && findings.is_empty(),
+        "introductory prose before a valid table should pass:\n{}",
+        findings.join("\n")
+    );
+}
+
+#[trace("FR-007-AC-1")]
+#[test]
+fn incident_tables_without_outer_pipes_remain_valid() {
+    let valid = fixtures().join("valid");
+    let dir = scratch("incident-tables-without-outer-pipes");
+    copy_tree(&valid, &dir);
+    let incident = dir.join("spec/incident.md");
+    let source = fs::read_to_string(&incident).expect("incident fixture");
+    let (before, sections) = source
+        .split_once("\n## Notices\n")
+        .expect("fixture has Notices section");
+    let sections_without_outer_pipes = sections
+        .lines()
+        .map(|line| {
+            if line.starts_with('|') && line.ends_with('|') {
+                line[1..line.len() - 1].trim().to_string()
+            } else {
+                line.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+        .replace("---|---|---|---|---", "--- | --- | --- | --- | ---")
+        .replace("---|---|---|---", "--- | --- | --- | ---");
+    fs::write(
+        &incident,
+        format!("{before}\n## Notices\n{sections_without_outer_pipes}"),
+    )
+    .expect("write tables without outer pipes");
+    let outcome = validate(&dir);
+    let findings = corpus_findings(&outcome.lines, &dir);
+    let _ = fs::remove_dir_all(&dir);
+    assert!(
+        outcome.success && findings.is_empty(),
+        "tables without outer pipes should validate:\n{}",
+        findings.join("\n")
+    );
+}
+
+#[trace("FR-007-AC-6")]
+#[test]
+fn fenced_examples_do_not_satisfy_incident_table_sections() {
+    let valid = fixtures().join("valid");
+    let source = fs::read_to_string(valid.join("spec/incident.md")).expect("incident fixture");
+
+    for (label, heading, example) in [
+        (
+            "backtick-fence",
+            "Notices",
+            "```markdown\n| Recipient | Kind | Due | Sent | Reference |\n|---|---|---|---|---|\n| Example | customer | today | today | Example |\n```",
+        ),
+        (
+            "four-backtick-fence-with-inline-triple",
+            "Recovery",
+            "````markdown\nAn inline marker ``` appears in this example.\n| Step | Done At | Check | Result |\n|---|---|---|---|\n| Example | today | Example | passed |\n````",
+        ),
+        (
+            "indented-code",
+            "Notices",
+            "    | Recipient | Kind | Due | Sent | Reference |\n    |---|---|---|---|---|\n    | Example | customer | today | today | Example |",
+        ),
+        (
+            "indented-code-without-outer-pipes",
+            "Notices",
+            "    Recipient | Kind | Due | Sent | Reference\n    ---|---|---|---|---\n    Example | customer | today | today | Example",
+        ),
+        (
+            "tab-indented-code",
+            "Notices",
+            "\tRecipient | Kind | Due | Sent | Reference\n\t---|---|---|---|---\n\tExample | customer | today | today | Example",
+        ),
+    ] {
+        let dir = scratch(&format!("incident-example-{label}"));
+        copy_tree(&valid, &dir);
+        let incident = dir.join("spec/incident.md");
+        let changed = source
+            .split_once("\n## Notices\n")
+            .map(|(prefix, _)| format!("{prefix}\n## {heading}\n\n{example}\n"))
+            .expect("fixture has Notices section");
+        fs::write(&incident, changed).expect("write non-table example");
+        let outcome = validate(&dir);
+        let findings = corpus_findings(&outcome.lines, &dir);
+        let _ = fs::remove_dir_all(&dir);
+        assert!(
+            !outcome.success && !findings.is_empty(),
+            "{label} example in {heading} should be refused:\n{}",
+            findings.join("\n")
+        );
+    }
+}
+
+#[trace("FR-007-AC-4")]
+#[test]
+fn incident_can_reference_a_vulnerability() {
+    let dir = scratch("incident-vulnerability-reference");
+    let path = dir.join("spec/incident.md");
+    copy_tree(&fixtures().join("valid"), &dir);
+    let source =
+        fs::read_to_string(fixtures().join("valid/spec/incident.md")).expect("incident fixture");
+    let changed = source.replacen(
+        "object: incident\n",
+        "object: incident\nrelationships:\n  - type: references\n    target: VUL-001\n",
+        1,
+    );
+    assert_ne!(changed, source);
+    fs::write(&path, changed).expect("write incident with vulnerability link");
+    fs::write(
+        dir.join("spec/vulnerability.md"),
+        "---\nid: VUL-001\ntitle: UnrotatedRefreshToken\ntype: vulnerability\nobject: vulnerability\n---\n# [VUL-001] UnrotatedRefreshToken\n",
+    )
+    .expect("write vulnerability target artifact");
+    let module_args = vulnerability_test_module_args();
+    let mut command = Command::new(quire());
+    command
+        .args(["validate", "--okf", "--strict"])
+        .args(&module_args);
+    for (repo, member) in members() {
+        command
+            .arg("--repo")
+            .arg(format!("{repo}={}", dir.join(member).display()));
+    }
+    let validated = command.output().expect("validate vulnerability reference");
+    assert!(
+        validated.status.success(),
+        "incident and typed vulnerability should validate:\n{}",
+        String::from_utf8_lossy(&validated.stderr)
+    );
+    let extracted = extracted_document(&path);
+
+    let edges = extracted["edges"].as_array().expect("edges");
+    assert!(
+        edges
+            .iter()
+            .any(|edge| { edge["type"] == "references" && edge["target"] == "VUL-001" }),
+        "expected one references edge to VUL-001, got {edges:?}"
+    );
+    let original_manifest =
+        fs::read_to_string(root().join("spec_objects_operational/manifest.yaml"))
+            .expect("operational manifest");
+    let denied_module = scratch("incident-vulnerability-reference-disallowed");
+    copy_tree(&root().join("spec_objects_operational"), &denied_module);
+    let changed_manifest = original_manifest.replacen(
+        "    references: [deployment, hazard, soup_record, vulnerability]",
+        "    references: [deployment, hazard, soup_record]",
+        1,
+    );
+    assert_ne!(
+        changed_manifest, original_manifest,
+        "incident allowed_links entry"
+    );
+    fs::write(denied_module.join("manifest.yaml"), changed_manifest)
+        .expect("write negative-control module");
+    let mut denied = Command::new(quire());
+    let mut denied_module_args = module_args;
+    let operational_path = root()
+        .join("spec_objects_operational")
+        .display()
+        .to_string();
+    let own_module_arg = denied_module_args
+        .iter_mut()
+        .rev()
+        .find(|argument| **argument == operational_path)
+        .expect("module args end with operational module");
+    *own_module_arg = denied_module.display().to_string();
+    denied
+        .args(["validate", "--okf", "--strict"])
+        .args(denied_module_args);
+    for (repo, member) in members() {
+        denied
+            .arg("--repo")
+            .arg(format!("{repo}={}", dir.join(member).display()));
+    }
+    let rejected = denied.output().expect("validate disallowed relationship");
+    assert!(
+        !rejected.status.success(),
+        "validation should reject a link when vulnerability is removed from allowed_links"
+    );
+    let _ = fs::remove_dir_all(&denied_module);
+    let _ = fs::remove_dir_all(&dir);
 }
 
 /// The availability state of one kind of declaration in a complete document.

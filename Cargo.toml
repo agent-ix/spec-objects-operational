@@ -12,6 +12,7 @@ autoexamples = false
 autobenches = false
 
 [dev-dependencies]
+ix-trace-rs = { git = "https://github.com/agent-ix/ix-trace-rs", rev = "e29cc07f70394ff018884d12406c1e150bded5f4" }
 serde_json = "1"
 
 [[test]]

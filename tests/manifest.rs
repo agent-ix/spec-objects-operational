@@ -4,6 +4,7 @@
 
 mod support;
 
+use ix_trace_rs::trace;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -86,5 +87,55 @@ fn the_configuration_scope_lint_rule_flags_a_scope_outside_its_vocabulary() {
         findings.contains("warning: configuration-scope: section 'Configuration' column 'Scope'")
             && findings.contains("value 'boot' is not one of [creation, runtime, session]"),
         "{findings}"
+    );
+}
+
+#[trace("FR-007-AC-3")]
+#[test]
+fn the_incident_lint_rules_flag_a_notice_kind_and_a_recovery_result() {
+    let corpus = fixtures().join("valid/spec/incident.md");
+    let clean = lint(&corpus);
+    assert!(
+        !clean.contains("incident-notice-kind") && !clean.contains("incident-recovery-result"),
+        "{clean}"
+    );
+
+    let text = fs::read_to_string(&corpus).expect("incident.md");
+    let changed = text
+        .replacen(
+            "| Affected customers | customer |",
+            "| Affected customers | press |",
+            1,
+        )
+        .replacen("for 15 minutes | passed |", "for 15 minutes | done |", 1);
+    assert_ne!(changed, text);
+    let dir = scratch("lint-incident");
+    let bad = dir.join("incident.md");
+    fs::write(&bad, changed).expect("write");
+    let findings = lint(&bad);
+    let _ = fs::remove_dir_all(&dir);
+    assert!(
+        findings.contains("warning: incident-notice-kind: section 'Notices' column 'Kind'")
+            && findings.contains("value 'press' is not one of")
+            && findings
+                .contains("warning: incident-recovery-result: section 'Recovery' column 'Result'")
+            && findings.contains("value 'done' is not one of [passed, failed, pending]"),
+        "{findings}"
+    );
+
+    let configuration = fixtures().join("valid/spec/configuration.md");
+    let text = fs::read_to_string(&configuration).expect("configuration.md");
+    let changed = format!(
+        "{text}\n## Notices\n\n| Recipient | Kind | Due | Sent | Reference |\n|---|---|---|---|---|\n| Customer | press | soon | now | test |\n\n## Recovery\n\n| Step | Done At | Check | Result |\n|---|---|---|---|\n| Test | now | check | done |\n"
+    );
+    let dir = scratch("lint-other-archetype");
+    let other = dir.join("configuration.md");
+    fs::write(&other, changed).expect("write configuration with incident sections");
+    let findings = lint(&other);
+    let _ = fs::remove_dir_all(&dir);
+    assert!(
+        !findings.contains("incident-notice-kind")
+            && !findings.contains("incident-recovery-result"),
+        "incident vocabulary rules must not lint other archetypes:\n{findings}"
     );
 }

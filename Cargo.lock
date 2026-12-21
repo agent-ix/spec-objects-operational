@@ -9,6 +9,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
+name = "ix-trace-rs"
+version = "0.1.2"
+source = "git+https://github.com/agent-ix/ix-trace-rs?rev=e29cc07f70394ff018884d12406c1e150bded5f4#e29cc07f70394ff018884d12406c1e150bded5f4"
+
+[[package]]
 name = "memchr"
 version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -78,6 +83,7 @@ dependencies = [
 name = "spec-objects-operational-tests"
 version = "0.0.0"
 dependencies = [
+ "ix-trace-rs",
  "serde_json",
 ]
 
