@@ -35,7 +35,7 @@ and compare filed notices without making the person's applicability decision.
   Kind is `regulator`, `authority`, `customer`, `supplier`, `internal` or
   `other`; the `incident-notice-kind` lint rule warns on any other value.
 - The optional frontmatter value `reporting_clock_schema` SHALL be the exact
-  string `quoin.reporting-clock/v1` when present. The optional `## Reporting
+  string `reporting-clock/v1` when present. The optional `## Reporting
   clock` table uses the header `Field | Value` and records these case-sensitive
   fields: `Regime`, `Applicability decided by`, `Aware at`, `Notification sent
   at`, `Fix available at`, `Handled at`, `Trust service`, `New information

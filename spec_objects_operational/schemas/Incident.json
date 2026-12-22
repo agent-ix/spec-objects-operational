@@ -15,7 +15,7 @@
     },
     "reporting_clock_schema": {
       "type": "string",
-      "pattern": "^quoin\\.reporting-clock/v1$"
+      "pattern": "^reporting-clock/v1$"
     },
     "evidence": {
       "type": "array",

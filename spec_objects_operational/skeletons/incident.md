@@ -14,9 +14,8 @@ object: incident
        `identity` row (WHICH incident) and at least one `Timestamp` row
        (WHEN it was).
      - Incident is also the only type that declares `evidence`, the single
-       canonical reference into the agent-ix/quoin#267 operational evidence
-       record family. It references those records; it never copies a field
-       of one.
+       canonical reference into the operational evidence record family. It
+       references those records; it never copies a field of one.
      - "## Invariants" (H2): one `### <clauseId>` per clause, each owning one
        `ocl` fence.
      - "## Timeline" (H2) is REQUIRED; its body is extracted as `timeline`.
@@ -29,7 +28,7 @@ object: incident
        (lint warning). The module records values and never judges whether a
        notice was late.
      - Optional frontmatter `reporting_clock_schema` is exactly
-       `quoin.reporting-clock/v1`. Its optional "## Reporting clock" section
+       `reporting-clock/v1`. Its optional "## Reporting clock" section
        is a `Field | Value` table for Regime, Applicability decided by, Aware
        at, Notification sent at, Fix available at, Handled at, Trust service,
        New information at and Determined at. The module preserves values but

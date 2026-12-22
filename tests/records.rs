@@ -5,7 +5,7 @@
 mod support;
 
 use ix_trace_rs::trace;
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::fs;
 use std::process::Command;
 
@@ -186,7 +186,7 @@ fn reporting_clock_rows_and_repeated_notice_stages_are_extracted_in_order() {
     let record = &extracted["extraction"]["records"][0];
     assert_eq!(
         record["reporting_clock_schema"].as_str(),
-        Some("quoin.reporting-clock/v1")
+        Some("reporting-clock/v1")
     );
 
     let notices = record["notices"].as_array().expect("notice rows");
