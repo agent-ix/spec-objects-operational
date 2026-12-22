@@ -496,7 +496,7 @@ model Deployment {
  * Schema admits one `contains` per array.
  *
  * `Incident` is also the only model that declares `evidence`, which is what
- * makes the `agent-ix/quoin#267` mapping canonical: exactly one key on exactly
+ * makes the operational evidence mapping canonical: exactly one key on exactly
  * one type, referencing that family's records by `SemanticId` and copying none
  * of their fields.
  */
@@ -509,7 +509,7 @@ model Incident {
   @contains(IdentityField)
   fields?: FieldDecl[];
 
-  @pattern("^quoin\\.reporting-clock/v1$")
+  @pattern("^reporting-clock/v1$")
   reporting_clock_schema?: string;
 
   evidence?: EvidenceRef[];

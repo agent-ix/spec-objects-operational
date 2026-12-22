@@ -3,7 +3,7 @@ id: INC-7
 title: "Qualification network reportable incident"
 type: incident
 object: incident
-reporting_clock_schema: quoin.reporting-clock/v1
+reporting_clock_schema: reporting-clock/v1
 ---
 # [INC-7] Qualification network reportable incident
 

@@ -5,7 +5,7 @@
 mod support;
 
 use ix_trace_rs::trace;
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::fs;
 use std::process::Command;
 
@@ -186,7 +186,7 @@ fn reporting_clock_rows_and_repeated_notice_stages_are_extracted_in_order() {
     let record = &extracted["extraction"]["records"][0];
     assert_eq!(
         record["reporting_clock_schema"].as_str(),
-        Some("quoin.reporting-clock/v1")
+        Some("reporting-clock/v1")
     );
 
     let notices = record["notices"].as_array().expect("notice rows");
@@ -291,6 +291,32 @@ fn reporting_clock_rows_and_repeated_notice_stages_are_extracted_in_order() {
         "the awareness fact remains independently present: {facts:?}"
     );
     let _ = fs::remove_dir_all(&dir);
+}
+
+#[trace("FR-007-AC-7")]
+#[test]
+fn obsolete_reporting_clock_schema_fails_with_field_diagnostic() {
+    let valid = fixtures().join("valid");
+    let invalid = fixtures().join("invalid/incident-obsolete-reporting-clock");
+    let dir = scratch("incident-obsolete-reporting-clock");
+    copy_tree(&valid, &dir);
+    copy_tree(&invalid, &dir);
+
+    let outcome = validate(&dir);
+    let findings = corpus_findings(&outcome.lines, &dir);
+    let _ = fs::remove_dir_all(&dir);
+
+    assert!(
+        !outcome.success,
+        "obsolete marker should fail strict validation"
+    );
+    assert!(
+        findings
+            .iter()
+            .any(|line| line.contains("reporting_clock_schema")),
+        "strict validation should name reporting_clock_schema:\n{}",
+        findings.join("\n")
+    );
 }
 
 #[trace("FR-007-AC-1")]
