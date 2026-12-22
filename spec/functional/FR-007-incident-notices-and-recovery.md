@@ -43,11 +43,11 @@ and compare filed notices without making the person's applicability decision.
   decision. `Determined at` records the person's determination time for
   CIP-008 reportable incidents and attempts. Time values are UTC instants;
   `none` is permitted for an optional fact, and `New information at` may hold
-  a comma-separated list of UTC instants. The module preserves all rows in
-  order. Duplicate rows for a recognized field are ambiguous input and SHALL
-  not be interpreted by choosing the last row. Missing decision, decision
-  maker or awareness values remain valid record input for the clock to report
-  as unresolved.
+  a comma-separated list of UTC instants. The module preserves every row in
+  order, including repeated recognized fields. A consumer SHALL treat
+  duplicate recognized fields as ambiguous and SHALL NOT choose the last row.
+  Missing decision, decision maker or awareness values remain valid record
+  input for the clock to report as unresolved.
 - A reporting-clock version marker does not make `## Notices` required. Its
   absence means no notices have been filed. A legacy five-column table remains
   valid, although a consumer that matches by stage cannot associate its rows
@@ -75,7 +75,7 @@ and compare filed notices without making the person's applicability decision.
 | FR-007-AC-5 | Quire extraction retains every notice and recovery row in authored order for both supported Notices headers. | Test |
 | FR-007-AC-6 | A present Notices or Recovery section without a Markdown table is refused, including when it contains only prose or a fenced table example. | Test |
 | FR-007-AC-7 | A strict-valid clock-v1 Incident carries the exact schema marker and Reporting clock fields, and Quire extraction preserves two same-recipient notice rows with distinct Stage values in authored order. Repeated Stage values remain separate rows. | Test |
-| FR-007-AC-8 | A missing Reporting clock fact remains absent in extraction, `none` and comma-separated UTC values remain unchanged, and duplicate recognized Field rows are surfaced as ambiguous input rather than resolving to the last row. | Test |
+| FR-007-AC-8 | Quire extraction preserves missing Reporting clock facts as absent, retains `none` and comma-separated UTC values unchanged, and retains duplicate recognized Field rows in authored order for the consumer to flag as ambiguous. | Test |
 
 ## Dependencies
 
