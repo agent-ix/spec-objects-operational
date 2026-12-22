@@ -21,12 +21,37 @@ either section; when a section is present it SHALL contain a table with at
 least one data row. Existing incidents without either section remain valid
 ([FR-006](./FR-006-optional-sections-optional-keys.md)).
 
+An incident may also carry a versioned reporting-clock input. The module
+records the values a person supplies so a reporting clock can derive deadlines
+and compare filed notices without making the person's applicability decision.
+
 ## Behavior
 
-- `## Notices`: one row per notice, header exactly
-  `Recipient | Kind | Due | Sent | Reference`, at least one row when present.
+- `## Notices`: one row per notice, with either the legacy header
+  `Recipient | Kind | Due | Sent | Reference` or the reporting-clock header
+  `Recipient | Kind | Stage | Due | Sent | Reference`; at least one row when
+  present. `Stage` is the exact obligation-stage value and may repeat when a
+  stage is reported more than once. The module preserves every row in order.
   Kind is `regulator`, `authority`, `customer`, `supplier`, `internal` or
   `other`; the `incident-notice-kind` lint rule warns on any other value.
+- The optional frontmatter value `reporting_clock_schema` SHALL be the exact
+  string `quoin.reporting-clock/v1` when present. The optional `## Reporting
+  clock` table uses the header `Field | Value` and records these case-sensitive
+  fields: `Regime`, `Applicability decided by`, `Aware at`, `Notification sent
+  at`, `Fix available at`, `Handled at`, `Trust service`, `New information
+  at`, and `Determined at`. `Regime` records the person's applicability
+  decision. `Determined at` records the person's determination time for
+  CIP-008 reportable incidents and attempts. Time values are UTC instants;
+  `none` is permitted for an optional fact, and `New information at` may hold
+  a comma-separated list of UTC instants. The module preserves all rows in
+  order. Duplicate rows for a recognized field are ambiguous input and SHALL
+  not be interpreted by choosing the last row. Missing decision, decision
+  maker or awareness values remain valid record input for the clock to report
+  as unresolved.
+- A reporting-clock version marker does not make `## Notices` required. Its
+  absence means no notices have been filed. A legacy five-column table remains
+  valid, although a consumer that matches by stage cannot associate its rows
+  with reporting obligations.
 - `## Recovery`: one row per step, header exactly
   `Step | Done At | Check | Result`, at least one row when present. Result is
   `passed`, `failed` or `pending`; the `incident-recovery-result` lint rule
@@ -47,9 +72,12 @@ least one data row. Existing incidents without either section remain valid
 | FR-007-AC-2 | A Notices or Recovery table whose header differs from the stated columns is refused, naming the section. | Test |
 | FR-007-AC-3 | A notice kind or recovery result outside its vocabulary raises its lint warning, and the shipped incident raises neither. | Test |
 | FR-007-AC-4 | An incident referencing a vulnerability emits one `references` edge to that vulnerability. | Test |
-| FR-007-AC-5 | Quire extraction retains every notice and recovery row in authored order. | Test |
+| FR-007-AC-5 | Quire extraction retains every notice and recovery row in authored order for both supported Notices headers. | Test |
 | FR-007-AC-6 | A present Notices or Recovery section without a Markdown table is refused, including when it contains only prose or a fenced table example. | Test |
+| FR-007-AC-7 | A strict-valid clock-v1 Incident carries the exact schema marker and Reporting clock fields, and Quire extraction preserves two same-recipient notice rows with distinct Stage values in authored order. Repeated Stage values remain separate rows. | Test |
+| FR-007-AC-8 | A missing Reporting clock fact remains absent in extraction, `none` and comma-separated UTC values remain unchanged, and duplicate recognized Field rows are surfaced as ambiguous input rather than resolving to the last row. | Test |
 
 ## Dependencies
 
 - **Upstream**: [FR-003](./FR-003-semantic-manifest-contract.md) for the manifest extraction contract; [FR-006](./FR-006-optional-sections-optional-keys.md) for optional sections
+- **Downstream**: [PLAT-2424](https://linear.app/agent-ix/issue/PLAT-2424/read-the-reporting-clocks-case-from-the-incident-record) and [quoin#1321](https://github.com/agent-ix/quoin/pull/1321) consume the versioned reporting-clock values and exact Stage strings. Missing applicability or awareness must produce named unresolved results; absent Notices means no filings and does not suppress deadline calculation.
