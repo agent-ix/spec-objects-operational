@@ -223,14 +223,23 @@ fn reporting_clock_rows_and_repeated_notice_stages_are_extracted_in_order() {
         facts[7].as_str(),
         Some("New information at\t2026-12-02T09:00Z, 2026-12-04T10:00Z")
     );
+    for fact in [
+        "Fix available at\tnone",
+        "Handled at\tnone",
+        "Trust service\tnone",
+    ] {
+        assert!(
+            facts.iter().any(|row| row.as_str() == Some(fact)),
+            "the literal none value remains in the extracted facts: {facts:?}"
+        );
+    }
 
     let source = fs::read_to_string(path).expect("versioned incident fixture");
     let ambiguous = source
-        .replace("| Regime | cip008-reportable |\n", "")
         .replace("| Aware at | 2026-12-01T08:40Z |\n", "")
         .replace(
-            "| Determined at | 2026-12-01T09:00Z |",
-            "| Regime | cip008-reportable |\n| Regime | cip008-attempt |\n| Determined at | 2026-12-01T09:00Z |",
+            "| Regime | cip008-reportable |",
+            "| Regime | cip008-reportable |\n| Regime | cip008-attempt |",
         );
     let dir = scratch("reporting-clock-ambiguous-facts");
     let ambiguous_path = dir.join("incident.md");
@@ -239,16 +248,16 @@ fn reporting_clock_rows_and_repeated_notice_stages_are_extracted_in_order() {
     let facts = extracted["extraction"]["records"][0]["reporting_clock"]
         .as_array()
         .expect("extracted reporting clock facts");
+    let regimes = facts
+        .iter()
+        .filter_map(|row| row.as_str()?.split_once('\t'))
+        .filter(|(field, _)| *field == "Regime")
+        .map(|(_, value)| value)
+        .collect::<Vec<_>>();
     assert_eq!(
-        facts
-            .iter()
-            .filter(|row| row
-                .as_str()
-                .and_then(|row| row.split_once('\t'))
-                .is_some_and(|(field, _)| field == "Regime"))
-            .count(),
-        2,
-        "duplicate facts remain visible for the consumer to mark ambiguous: {facts:?}"
+        regimes,
+        ["cip008-reportable", "cip008-attempt"],
+        "both duplicate values remain in authored order for the consumer to mark ambiguous: {facts:?}"
     );
     assert!(
         facts.iter().all(|row| row
