@@ -293,7 +293,7 @@ fn reporting_clock_rows_and_repeated_notice_stages_are_extracted_in_order() {
     let _ = fs::remove_dir_all(&dir);
 }
 
-#[trace("FR-007-AC-8")]
+#[trace("FR-007-AC-7")]
 #[test]
 fn obsolete_reporting_clock_schema_fails_with_field_diagnostic() {
     let valid = fixtures().join("valid");
