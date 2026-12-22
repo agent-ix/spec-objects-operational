@@ -267,6 +267,30 @@ fn reporting_clock_rows_and_repeated_notice_stages_are_extracted_in_order() {
         "missing awareness remains missing: {facts:?}"
     );
     let _ = fs::remove_dir_all(&dir);
+
+    let missing_applicability = source.replace("| Regime | cip008-reportable |\n", "");
+    let dir = scratch("reporting-clock-missing-applicability");
+    let missing_applicability_path = dir.join("incident.md");
+    fs::write(&missing_applicability_path, missing_applicability)
+        .expect("write incident without applicability decision");
+    let extracted = extracted_document(&missing_applicability_path);
+    let facts = extracted["extraction"]["records"][0]["reporting_clock"]
+        .as_array()
+        .expect("extracted reporting clock facts");
+    assert!(
+        facts.iter().all(|row| row
+            .as_str()
+            .and_then(|row| row.split_once('\t'))
+            .is_none_or(|(field, _)| field != "Regime")),
+        "missing applicability remains absent for the consumer to report as unresolved: {facts:?}"
+    );
+    assert!(
+        facts
+            .iter()
+            .any(|row| row.as_str() == Some("Aware at\t2026-12-01T08:40Z")),
+        "the awareness fact remains independently present: {facts:?}"
+    );
+    let _ = fs::remove_dir_all(&dir);
 }
 
 #[trace("FR-007-AC-1")]
