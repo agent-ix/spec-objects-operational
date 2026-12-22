@@ -13,6 +13,10 @@
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IdentityField.json"
       }
     },
+    "reporting_clock_schema": {
+      "type": "string",
+      "pattern": "^quoin\\.reporting-clock/v1$"
+    },
     "evidence": {
       "type": "array",
       "items": {

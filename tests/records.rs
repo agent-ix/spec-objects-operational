@@ -32,7 +32,7 @@ const KERNEL_SCALARS: [&str; 11] = [
 ];
 
 /// Every operational declaration in the valid corpus, with its object type.
-const DECLARATIONS: [(&str, &str); 20] = [
+const DECLARATIONS: [(&str, &str); 21] = [
     ("spec/configuration.md", "configuration"),
     ("spec/configuration-sysml.md", "configuration"),
     ("spec/configuration-without-properties.md", "configuration"),
@@ -53,6 +53,7 @@ const DECLARATIONS: [(&str, &str); 20] = [
     ("spec/deployment-sysml.md", "deployment"),
     ("spec/deployment-without-operations.md", "deployment"),
     ("spec/maintenance_plan.md", "maintenance_plan"),
+    ("spec/incident-reporting-clock-v1.md", "incident"),
 ];
 
 fn record(document: &str) -> Value {
@@ -175,6 +176,121 @@ fn incident_notice_and_recovery_rows_are_extracted_in_order() {
             "Re-run the uploads that failed\t2026-01-14T11:00Z\tUpload error count back to zero\tpassed"
         )
     );
+}
+
+#[trace("FR-007-AC-7", "FR-007-AC-8")]
+#[test]
+fn reporting_clock_rows_and_repeated_notice_stages_are_extracted_in_order() {
+    let path = fixtures().join("valid/spec/incident-reporting-clock-v1.md");
+    let extracted = extracted_document(&path);
+    let record = &extracted["extraction"]["records"][0];
+    assert_eq!(
+        record["reporting_clock_schema"].as_str(),
+        Some("quoin.reporting-clock/v1")
+    );
+
+    let notices = record["notices"].as_array().expect("notice rows");
+    assert_eq!(
+        notices.len(),
+        3,
+        "every notice row is retained: {notices:?}"
+    );
+    assert_eq!(
+        notices[0].as_str(),
+        Some(
+            "E-ISAC and CISA\tauthority\tCIP-008 initial notification\t2026-12-01T10:00Z\t2026-12-01T09:55Z\treport-001"
+        )
+    );
+    assert_eq!(
+        notices[1].as_str(),
+        Some(
+            "E-ISAC and CISA\tauthority\tCIP-008 update\t2026-12-09T09:00Z\t2026-12-09T08:50Z\treport-002"
+        )
+    );
+    assert_eq!(
+        notices[2].as_str(),
+        Some(
+            "E-ISAC and CISA\tauthority\tCIP-008 update\t2026-12-11T10:00Z\t2026-12-11T09:45Z\treport-003"
+        )
+    );
+
+    let facts = record["reporting_clock"]
+        .as_array()
+        .expect("reporting clock field rows");
+    assert_eq!(facts.len(), 9, "every clock row is retained: {facts:?}");
+    assert_eq!(facts[8].as_str(), Some("Determined at\t2026-12-01T09:00Z"));
+    assert_eq!(
+        facts[7].as_str(),
+        Some("New information at\t2026-12-02T09:00Z, 2026-12-04T10:00Z")
+    );
+    for fact in [
+        "Fix available at\tnone",
+        "Handled at\tnone",
+        "Trust service\tnone",
+    ] {
+        assert!(
+            facts.iter().any(|row| row.as_str() == Some(fact)),
+            "the literal none value remains in the extracted facts: {facts:?}"
+        );
+    }
+
+    let source = fs::read_to_string(path).expect("versioned incident fixture");
+    let ambiguous = source
+        .replace("| Aware at | 2026-12-01T08:40Z |\n", "")
+        .replace(
+            "| Regime | cip008-reportable |",
+            "| Regime | cip008-reportable |\n| Regime | cip008-attempt |",
+        );
+    let dir = scratch("reporting-clock-ambiguous-facts");
+    let ambiguous_path = dir.join("incident.md");
+    fs::write(&ambiguous_path, ambiguous).expect("write ambiguous record");
+    let extracted = extracted_document(&ambiguous_path);
+    let facts = extracted["extraction"]["records"][0]["reporting_clock"]
+        .as_array()
+        .expect("extracted reporting clock facts");
+    let regimes = facts
+        .iter()
+        .filter_map(|row| row.as_str()?.split_once('\t'))
+        .filter(|(field, _)| *field == "Regime")
+        .map(|(_, value)| value)
+        .collect::<Vec<_>>();
+    assert_eq!(
+        regimes,
+        ["cip008-reportable", "cip008-attempt"],
+        "both duplicate values remain in authored order for the consumer to mark ambiguous: {facts:?}"
+    );
+    assert!(
+        facts.iter().all(|row| row
+            .as_str()
+            .and_then(|row| row.split_once('\t'))
+            .is_none_or(|(field, _)| field != "Aware at")),
+        "missing awareness remains missing: {facts:?}"
+    );
+    let _ = fs::remove_dir_all(&dir);
+
+    let missing_applicability = source.replace("| Regime | cip008-reportable |\n", "");
+    let dir = scratch("reporting-clock-missing-applicability");
+    let missing_applicability_path = dir.join("incident.md");
+    fs::write(&missing_applicability_path, missing_applicability)
+        .expect("write incident without applicability decision");
+    let extracted = extracted_document(&missing_applicability_path);
+    let facts = extracted["extraction"]["records"][0]["reporting_clock"]
+        .as_array()
+        .expect("extracted reporting clock facts");
+    assert!(
+        facts.iter().all(|row| row
+            .as_str()
+            .and_then(|row| row.split_once('\t'))
+            .is_none_or(|(field, _)| field != "Regime")),
+        "missing applicability remains absent for the consumer to report as unresolved: {facts:?}"
+    );
+    assert!(
+        facts
+            .iter()
+            .any(|row| row.as_str() == Some("Aware at\t2026-12-01T08:40Z")),
+        "the awareness fact remains independently present: {facts:?}"
+    );
+    let _ = fs::remove_dir_all(&dir);
 }
 
 #[trace("FR-007-AC-1")]

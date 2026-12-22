@@ -21,11 +21,19 @@ object: incident
        `ocl` fence.
      - "## Timeline" (H2) is REQUIRED; its body is extracted as `timeline`.
      - Timeline entries are timestamped (UTC), factual, and ordered.
-     - "## Notices" (H2) is optional: one row per notice, header exactly
-       `Recipient | Kind | Due | Sent | Reference`; Kind is regulator,
-       authority, customer, supplier, internal or other (lint warning).
-       The module records the times and never judges whether a notice was
-       late.
+     - "## Notices" (H2) is optional: one row per notice, with the exact
+       legacy header `Recipient | Kind | Due | Sent | Reference` or the
+       reporting-clock header `Recipient | Kind | Stage | Due | Sent |
+       Reference`. Stage may repeat. Every row remains in authored order.
+       Kind is regulator, authority, customer, supplier, internal or other
+       (lint warning). The module records values and never judges whether a
+       notice was late.
+     - Optional frontmatter `reporting_clock_schema` is exactly
+       `quoin.reporting-clock/v1`. Its optional "## Reporting clock" section
+       is a `Field | Value` table for Regime, Applicability decided by, Aware
+       at, Notification sent at, Fix available at, Handled at, Trust service,
+       New information at and Determined at. The module preserves values but
+       does not resolve applicability or deadlines.
      - "## Recovery" (H2) is optional: one row per recovery step, header
        exactly `Step | Done At | Check | Result`; Result is passed, failed
        or pending (lint warning). -->

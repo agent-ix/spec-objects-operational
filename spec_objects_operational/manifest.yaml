@@ -287,6 +287,11 @@ object_types:
         id: *id004
         title: *id005
         type: *id006
+        reporting_clock_schema:
+          from: frontmatter_field
+          path:
+          - reporting_clock_schema
+          required: false
         timeline:
           from: section_body
           after_heading: Timeline
@@ -304,16 +309,35 @@ object_types:
             columns:
             - Recipient
             - Kind
+            - Stage
             - Due
             - Sent
             - Reference
+            optional_columns:
+            - Stage
             min_rows: 1
         notices_table_section:
           from: section_body
           after_heading: Notices
           required: false
           assert:
-            matches: '(?sm)\A(?:[ \t]*\r?\n| {0,3}(?:[^ \t`~\n]|`[^`\n]+`|``[^`\n]+``)(?:[^`~\n]|`[^`\n]+`|``[^`\n]+``|~[^~\n]|~~[^~\n])*\r?\n| {0,3}```[^`\n]*\n(?:[^\n]*\n)*? {0,3}```[ \t]*\r?\n| {0,3}````[^`\n]*\n(?:[^\n]*\n)*? {0,3}````[ \t]*\r?\n| {0,3}~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~[ \t]*\r?\n| {0,3}~~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~~[ \t]*\r?\n)*? {0,3}(?:\|[ \t]*|)Recipient[ \t]*\|[ \t]*Kind[ \t]*\|[ \t]*Due[ \t]*\|[ \t]*Sent[ \t]*\|[ \t]*Reference[ \t]*\|?[ \t]*\r?\n {0,3}(?:\|[ \t]*[-:]+[ ]*\||[-:]+[ ]*\|)[ \t]*[-: ]+\|[ \t]*[-: ]+\|[ \t]*[-: ]+\|[ \t]*[-: ]+\|?[ \t]*\r?\n {0,3}(?:\|[ \t]*|)[^\r\n]+\|?'
+            matches: '(?sm)\A(?:[ \t]*\r?\n| {0,3}(?:[^ \t`~\n]|`[^`\n]+`|``[^`\n]+``)(?:[^`~\n]|`[^`\n]+`|``[^`\n]+``|~[^~\n]|~~[^~\n])*\r?\n| {0,3}```[^`\n]*\n(?:[^\n]*\n)*? {0,3}```[ \t]*\r?\n| {0,3}````[^`\n]*\n(?:[^\n]*\n)*? {0,3}````[ \t]*\r?\n| {0,3}~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~[ \t]*\r?\n| {0,3}~~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~~[ \t]*\r?\n)*? {0,3}(?:\|[ \t]*|)Recipient[ \t]*\|[ \t]*Kind[ 	]*\|[ 	]*(?:Stage[ 	]*\|[ 	]*)?Due[ \t]*\|[ \t]*Sent[ \t]*\|[ \t]*Reference[ \t]*\|?[ \t]*\r?\n {0,3}(?:\|[ \t]*[-:]+[ ]*\||[-:]+[ ]*\|)[ \t]*[-: ]+\|[ 	]*[-: ]+\|[ 	]*(?:[-: ]+\|[ 	]*)?[-: ]+\|[ 	]*[-: ]+\|?[ \t]*\r?\n {0,3}(?:\|[ \t]*|)[^\r\n]+\|?'
+        reporting_clock:
+          from: table_row
+          under_section: Reporting clock
+          multiple: true
+          required: false
+          assert:
+            columns:
+            - Field
+            - Value
+            min_rows: 1
+        reporting_clock_table_section:
+          from: section_body
+          after_heading: Reporting clock
+          required: false
+          assert:
+            matches: '(?sm)\A(?:[ \t]*\r?\n| {0,3}(?:[^ \t`~\n]|`[^`\n]+`|``[^`\n]+``)(?:[^`~\n]|`[^`\n]+`|``[^`\n]+``|~[^~\n]|~~[^~\n])*\r?\n| {0,3}```[^`\n]*\n(?:[^\n]*\n)*? {0,3}```[ \t]*\r?\n| {0,3}````[^`\n]*\n(?:[^\n]*\n)*? {0,3}````[ \t]*\r?\n| {0,3}~~~[^~\n]*\n(?:[^~\n]*\n)*? {0,3}~~~[ \t]*\r?\n| {0,3}~~~~[^~\n]*\n(?:[^~\n]*\n)*? {0,3}~~~~[ \t]*\r?\n)*? {0,3}(?:\|[ \t]*|)Field[ \t]*\|[ \t]*Value[ \t]*\|?[ \t]*\r?\n {0,3}(?:\|[ \t]*[-:]+[ ]*\||[-:]+[ ]*\|)[ \t]*[-: ]+\|?[ \t]*\r?\n {0,3}(?:\|[ \t]*|)[^\r\n]+\|?'
         recovery:
           from: table_row
           under_section: Recovery

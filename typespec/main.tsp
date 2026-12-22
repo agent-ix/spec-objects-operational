@@ -509,6 +509,9 @@ model Incident {
   @contains(IdentityField)
   fields?: FieldDecl[];
 
+  @pattern("^quoin\\.reporting-clock/v1$")
+  reporting_clock_schema?: string;
+
   evidence?: EvidenceRef[];
   hazards?: SemanticId[];
   anomalies?: SemanticId[];
