@@ -293,6 +293,32 @@ fn reporting_clock_rows_and_repeated_notice_stages_are_extracted_in_order() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+#[trace("FR-007-AC-8")]
+#[test]
+fn obsolete_reporting_clock_schema_fails_with_field_diagnostic() {
+    let valid = fixtures().join("valid");
+    let invalid = fixtures().join("invalid/incident-obsolete-reporting-clock");
+    let dir = scratch("incident-obsolete-reporting-clock");
+    copy_tree(&valid, &dir);
+    copy_tree(&invalid, &dir);
+
+    let outcome = validate(&dir);
+    let findings = corpus_findings(&outcome.lines, &dir);
+    let _ = fs::remove_dir_all(&dir);
+
+    assert!(
+        !outcome.success,
+        "obsolete marker should fail strict validation"
+    );
+    assert!(
+        findings
+            .iter()
+            .any(|line| line.contains("reporting_clock_schema")),
+        "strict validation should name reporting_clock_schema:\n{}",
+        findings.join("\n")
+    );
+}
+
 #[trace("FR-007-AC-1")]
 #[test]
 fn introductory_prose_before_incident_tables_is_valid() {

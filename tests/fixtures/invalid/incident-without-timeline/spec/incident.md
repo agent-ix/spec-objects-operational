@@ -14,9 +14,8 @@ object: incident
        `identity` row (WHICH incident) and at least one `Timestamp` row
        (WHEN it was).
      - Incident is also the only type that declares `evidence`, the single
-       canonical reference into the agent-ix/quoin#267 operational evidence
-       record family. It references those records; it never copies a field
-       of one.
+       canonical reference into the operational evidence record family. It
+       references those records; it never copies a field of one.
      - "## Invariants" (H2): one `### <clauseId>` per clause, each owning one
        `ocl` fence.
      - "## Timeline" (H2) is REQUIRED; its body is extracted as `timeline`.
