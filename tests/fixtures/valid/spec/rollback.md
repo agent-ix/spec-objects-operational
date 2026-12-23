@@ -33,3 +33,11 @@ A rehearsal of the return to the old ledger.
 | Reference | Date |
 |---|---|
 | Balance comparison LGR-C14 | 2026-03-14 |
+
+## Invariants
+
+### WritesAreAccountedFor
+
+```filament
+self.completed implies self.writesAccounted
+```

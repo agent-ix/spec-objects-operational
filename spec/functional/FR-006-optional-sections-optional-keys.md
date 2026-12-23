@@ -44,7 +44,7 @@ so that a document satisfying every mandatory locator is not refused as
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-006-AC-1 | No shipped object-type schema lists a required key; a record lacking `fields`, `clauses` or `operations` validates against each type that declares the key, and a skeleton with its `## Properties`, `## Invariants` or `## Operations` section removed validates. | Test |
+| FR-006-AC-1 | None of the nine declaration-type schemas (those of [FR-004](./FR-004-role-schemas.md)) lists a required key; the record types of [FR-008](./FR-008-stage-cutover-rollback-retirement.md) require a key only where FR-008 requires its section; a record lacking `fields`, `clauses` or `operations` validates against each type that declares the key, and a skeleton with its `## Properties`, `## Invariants` or `## Operations` section removed validates. | Test |
 | FR-006-AC-2 | A present key is still checked: an empty `fields`, `clauses` or `operations` array, an `Slo` field without a unit, an `Incident` without an occurrence field, or a `Deployment` with an empty `operations` array fails. | Test |
 
 ## Dependencies

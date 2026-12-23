@@ -6,7 +6,8 @@ object: rollback
 ---
 <!-- rollback authoring skeleton (spec-objects-operational). Contract:
      - Each value is its own "##" section: one inline-code line, or one table.
-     - All sections are required. Mode is executed or rehearsal. -->
+     - All sections are required. Mode is executed or rehearsal.
+     - Invariants: one "### <clauseId>" per clause, each with one ocl fence. -->
 # [RBK-001] LedgerRollbackRehearsal
 
 A rehearsal of the return to the old ledger.
@@ -36,3 +37,13 @@ A rehearsal of the return to the old ledger.
 | Reference | Date |
 |---|---|
 | Balance comparison LGR-C14 | 2026-03-14 |
+
+## Invariants
+
+### WritesAreAccountedFor
+
+```ocl
+context LedgerRollbackRehearsal
+inv WritesAreAccountedFor:
+  self.completed implies self.writesAccounted
+```

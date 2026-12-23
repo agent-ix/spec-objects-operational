@@ -552,7 +552,16 @@ fn incident_can_reference_a_vulnerability() {
 /// The availability state of one kind of declaration in a complete document.
 fn expected_state(object_type: &str, kind: &str) -> &'static str {
     let available = match kind {
-        "fields" => !matches!(object_type, "alert" | "runbook" | "maintenance_plan"),
+        "fields" => !matches!(
+            object_type,
+            "alert"
+                | "runbook"
+                | "maintenance_plan"
+                | "stage_gate"
+                | "cutover"
+                | "rollback"
+                | "retirement"
+        ),
         "operations" => matches!(object_type, "runbook" | "deployment" | "maintenance_plan"),
         _ => true,
     };
@@ -567,9 +576,7 @@ fn expected_state(object_type: &str, kind: &str) -> &'static str {
 #[test]
 fn availability_states_match_each_type() {
     for (document, object_type) in DECLARATIONS {
-        // The FR-008 records declare no fields, clauses or operations.
-        let record_only = ["stage_gate", "cutover", "rollback", "retirement"];
-        if document.contains("-without-") || record_only.contains(&object_type) {
+        if document.contains("-without-") {
             continue;
         }
         let availability = &record(document)["availability"];

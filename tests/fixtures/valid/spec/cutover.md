@@ -31,3 +31,11 @@ The switch of account postings to the new ledger.
 ## Rollback Point
 
 `Old ledger snapshot LGR-SNAP-0321, taken at 2026-03-21 01:00 UTC`
+
+## Invariants
+
+### GoNamesARollbackPoint
+
+```filament
+self.go implies self.rollbackPointNamed
+```

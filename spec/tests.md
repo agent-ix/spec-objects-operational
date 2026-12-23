@@ -115,16 +115,16 @@ those fail when the engine is absent (FR-005-AC-10).
 | TC-037 | Every lexicon definition is one whole scalar, and the three issue #5 definitions carry their restored wording | Unit | P1 | FR-003-AC-7, FR-003-CON-3 | ✅ |
 | TC-038 | `quire lint` applies the `configuration-scope` rule: a Scope value outside its three allowed values is reported as a warning | Integration | P1 | FR-003-AC-8 | ✅ |
 | TC-040 | Each of the nine schemas differs from every other in a required, forbidden, or item rule; none is `type: object` only | Unit | P0 | FR-004-AC-1 | ✅ |
-| TC-041 | Configuration: non-identity record validates and accepts `scopes`; an identity field fails; no `fields` validates (FR-006); empty `fields` fails | Integration | P0 | FR-004-AC-2 | ✅ |
-| TC-042 | Migration: non-identity record with one clause validates and accepts `rollback`; no `clauses` validates (FR-006); an identity field fails | Integration | P0 | FR-004-AC-3 | ✅ |
+| TC-041 | Configuration: non-identity record validates and accepts `scopes_decl`; an identity field fails; no `fields` validates (FR-006); empty `fields` fails | Integration | P0 | FR-004-AC-2 | ✅ |
+| TC-042 | Migration: non-identity record with one clause validates and accepts `rollback_decl`; no `clauses` validates (FR-006); an identity field fails | Integration | P0 | FR-004-AC-3 | ✅ |
 | TC-043 | SLI: a unit-bearing field validates; the unit removed fails; no `fields` validates (FR-006); `operations` fails | Integration | P0 | FR-004-AC-4 | ✅ |
-| TC-044 | SLO: a unit-bearing field with one clause validates; optional string `target`/`window` and typed `objective` are accepted; non-string kernel values and invalid objective windows fail; no `clauses` validates (FR-006); `operations` fails | Unit | P0 | FR-004-AC-5, FR-004-AC-19 | ✅ |
-| TC-045 | Alert: one clause validates and accepts `conditions`; no `clauses` validates (FR-006); `fields` fails; empty `clauses` fails | Integration | P0 | FR-004-AC-6 | ✅ |
-| TC-046 | Runbook: one operation validates and accepts `steps`; no `operations` validates (FR-006); `fields` fails; empty `operations` fails | Integration | P0 | FR-004-AC-7 | ✅ |
-| TC-047 | Incident: identity plus `Timestamp` validates and accepts `evidence`; either field removed fails; no `fields` validates (FR-006) | Integration | P0 | FR-004-AC-8 | ✅ |
-| TC-048 | Deployment: identity field plus one operation validates and accepts `rollout`; no `operations` validates (FR-006); no identity fails | Integration | P0 | FR-004-AC-9 | ✅ |
+| TC-044 | SLO: a unit-bearing field with one clause validates; optional string `target`/`window` and typed `objective_decl` are accepted; non-string kernel values and invalid objective windows fail; no `clauses` validates (FR-006); `operations` fails | Unit | P0 | FR-004-AC-5, FR-004-AC-19 | ✅ |
+| TC-045 | Alert: one clause validates and accepts `conditions_decl`; no `clauses` validates (FR-006); `fields` fails; empty `clauses` fails | Integration | P0 | FR-004-AC-6 | ✅ |
+| TC-046 | Runbook: one operation validates and accepts `ordered_steps_decl`; no `operations` validates (FR-006); `fields` fails; empty `operations` fails | Integration | P0 | FR-004-AC-7 | ✅ |
+| TC-047 | Incident: identity plus `Timestamp` validates and accepts `evidence_decl`; either field removed fails; no `fields` validates (FR-006) | Integration | P0 | FR-004-AC-8 | ✅ |
+| TC-048 | Deployment: identity field plus one operation validates and accepts `rollout_decl`; no `operations` validates (FR-006); no identity fails | Integration | P0 | FR-004-AC-9 | ✅ |
 | TC-049 | The empty record validates against all nine schemas (FR-006) and a record carrying `observations` fails every one | Integration | P0 | FR-004-AC-10, FR-004-CON-4 | ✅ |
-| TC-050 | `evidence` is declared by `Incident.json` alone; a bare-token `record` and an out-of-set `kind` each fail | Integration | P0 | FR-004-AC-11, FR-004-CON-3 | ✅ |
+| TC-050 | `evidence_decl` is declared by `Incident.json` alone; a bare-token `record` and an out-of-set `kind` each fail | Integration | P0 | FR-004-AC-11, FR-004-CON-3 | ✅ |
 | TC-051 | Placeholder `unresolved` target is accepted by the schema and reported by the extractor; a bare token is refused | Integration | P1 | FR-004-AC-12 | ✅ |
 | TC-052 | No module schema redeclares a semantic-core model; every grammar item is a `$ref` to semantic-core | Unit | P1 | FR-004-AC-13, FR-004-CON-1 | ✅ |
 | TC-053 | Adding one `Timestamp` field to a valid configuration, migration, SLI, SLO or deployment record fails that type; added to a valid incident record it still validates | Integration | P0 | FR-004-AC-14, FR-004-CON-5 | ✅ |
@@ -144,7 +144,7 @@ those fail when the engine is absent (FR-005-AC-10).
 | TC-072 | `tools/package.json` pins `@agent-ix/quire-cli` exactly; `tools/` is not packed | Inspection | P1 | FR-005-AC-11 | ✅ |
 | TC-091 | Quoin install roundtrip: record, install, list, derive, restore | Manual | P1 | IT-002-SC-01, IT-002-SC-02, IT-002-SC-03, IT-002-SC-04, IT-002-SC-05, IT-002-SC-06 | 🚧 the Quoin build is now available; the row waits on the operator opt-in |
 | TC-092 | A record lacking the optional section key validates against all nine schemas; a present key is still checked by its item rules | Unit | P0 | FR-006-AC-1, FR-006-AC-2 | ✅ |
-| TC-093 | An incident's `hazards` and `anomalies` are `SemanticId` lists, declared by `Incident.json` alone; a bare token fails | Unit | P0 | FR-004-AC-16 | ✅ |
+| TC-093 | An incident's `hazards_decl` and `anomalies_decl` are `SemanticId` lists, declared by `Incident.json` alone; a bare token fails | Unit | P0 | FR-004-AC-16 | ✅ |
 | TC-094 | A maintenance plan requires an operation when `operations` is present, takes owned feedback channels, and refuses `fields`, `severity` and `acceptability` | Unit | P0 | FR-004-AC-17 | ✅ |
 | TC-095 | No judgment key (`severity`, `class`, `acceptability`, `score`) is declared on `FeedbackChannel`, `MaintenancePlan` or `Incident` | Unit | P0 | FR-004-AC-18 | ✅ |
 
@@ -177,10 +177,10 @@ wait on is the operator's consent — the install writes to the machine-global
 stay `🚧` until a human runs the IT-002 procedure by hand. (Amended 2026-12-20:
 the pytest harness for it left with the Python tooling.)
 
-Rows over the record keys the extractor does not populate (`scopes`,
-`configures`, `rollback`, `migrates`, `dependsOn`, `measures`, `objective`,
-`constrains`, `conditions`, `escalatesTo`, `references`, `steps`, `remediates`,
-`evidence`, `correlates`, `breaches`, `triggers`, `rollout`, `deploys`,
+Rows over the record keys the extractor does not populate (`scopes_decl`,
+`configures`, `rollback_decl`, `migrates`, `depends_on`, `measures`, `objective_decl`,
+`constrains`, `conditions_decl`, `escalates_to`, `references`, `ordered_steps_decl`, `remediates`,
+`evidence_decl`, `correlates`, `breaches`, `triggers`, `rollout_decl`, `deploys`,
 `relations`) were verified against hand-built records, not extracted ones —
 TC-041..TC-050 and TC-054 in particular. Those records left with the Python
 tooling (2026-12-20); the keys are verified by inspection of the emitted schemas,

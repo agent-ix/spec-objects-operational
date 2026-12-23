@@ -15,7 +15,7 @@
       "minContains": 0,
       "maxContains": 0
     },
-    "scopes": {
+    "scopes_decl": {
       "type": "array",
       "items": {
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/ScopeAssignment.json"

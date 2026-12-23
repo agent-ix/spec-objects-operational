@@ -27,9 +27,15 @@ a relationship.
   The declaration record is validated against the type's schema, so a missing
   or unreadable value is refused.
 - A date is `YYYY-MM-DD`.
-- `record-sections` applies to every type of the module, so the Runbook
-  schema key is `ordered_steps`: the authored `## Steps` list is prose that
-  the mapping must not read.
+- `record-sections` applies to every type of the module. No key of the nine
+  declaration types SHALL be named for a section their artifacts author as
+  prose: a key this mapping would otherwise read is named for its
+  `allowed_links` verb or ends in `_decl`
+  ([FR-004](./FR-004-role-schemas.md)). The kernel frontmatter keys `target`,
+  `window` and `reporting_clock_schema` cannot be renamed, so a `## Target`,
+  `## Window` or `## Reporting Clock Schema` section raises a warning.
+- Each of the four types admits `clauses`, authored under `## Invariants` and
+  required by none ([FR-005](./FR-005-executable-skeletons.md)).
 - `stage_gate`: `Stage Status` (`open` or `closed`), `Entry Criteria` and
   `Exit Criteria` (`Criterion | Met`, `Met` being `yes` or `no`), and when
   recorded `Gate Evidence` (`Reference | Date`), `Decision` (`approved`,
@@ -61,6 +67,7 @@ a relationship.
 | FR-008-AC-3 | A cut-over without a rollback point is refused. | Test |
 | FR-008-AC-4 | A rollback without proof, or with a mode outside its vocabulary, is refused; a rehearsal validates. | Test |
 | FR-008-AC-5 | A retirement without access removed, or with a data row naming no rule, is refused. | Test |
+| FR-008-AC-6 | A document of each of the nine declaration types carrying a section such as `## Rollback`, `## Rollout`, `## Evidence` or `## Depends On` validates under strict Quire validation. | Test |
 
 ## Dependencies
 

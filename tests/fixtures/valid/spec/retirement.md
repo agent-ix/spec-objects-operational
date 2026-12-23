@@ -40,3 +40,11 @@ The old ledger service is switched off.
 |---|---|
 | Operator accounts | 2026-06-30 |
 | Database service credential | 2026-06-30 |
+
+## Invariants
+
+### NoReaderRemains
+
+```filament
+self.retired implies self.readersGone
+```

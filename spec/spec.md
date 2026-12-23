@@ -83,10 +83,12 @@ one authoritative definition of what the module activates against
   (`agent-ix/filament-core-data#21`, `#22`, `#23`) and published only behind the
   promotion gate (`agent-ix/quoin#290`); the semantic-core language packages are
   `agent-ix/filament-core-data#11`. None is produced or faked here.
-- Extraction of the declared-but-not-yet-extracted keys (`scopes`, `configures`,
-  `rollback`, `migrates`, `dependsOn`, `measures`, `objective`, `constrains`,
-  `conditions`, `escalatesTo`, `references`, `ordered_steps`, `remediates`, `evidence`,
-  `correlates`, `breaches`, `triggers`, `rollout`, `deploys`, `relations`) from
+- Extraction of the declared-but-not-yet-extracted keys (`scopes_decl`,
+  `configures`, `rollback_decl`, `migrates`, `depends_on`, `measures`,
+  `objective_decl`, `constrains`, `conditions_decl`, `escalates_to`,
+  `references`, `ordered_steps_decl`, `remediates`, `evidence_decl`,
+  `correlates`, `breaches`, `triggers`, `rollout_decl`, `deploys`,
+  `relations`) from
   Markdown: the mapping is owned by `agent-ix/quoin#335` (FR-071/FR-072 define
   `Properties`, `Invariants`, and `Operations` only) and the extractor by
   `agent-ix/quire-rs` once the mapping is published; the schemas declare the

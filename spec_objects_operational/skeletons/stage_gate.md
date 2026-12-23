@@ -8,7 +8,8 @@ object: stage_gate
      - Each value is its own "##" section: one inline-code line, or one table.
      - Stage Status is open or closed. A closed stage carries Gate Evidence,
        Decision (approved, rejected, deferred) and Approver.
-     - Entry Criteria and Exit Criteria are required; Met is yes or no. -->
+     - Entry Criteria and Exit Criteria are required; Met is yes or no.
+     - Invariants: one "### <clauseId>" per clause, each with one ocl fence. -->
 # [SG-001] LedgerPilotStage
 
 The pilot stage of the move from the old ledger service to the new one.
@@ -42,3 +43,13 @@ The pilot stage of the move from the old ledger service to the new one.
 ## Approver
 
 `Head of Finance Operations`
+
+## Invariants
+
+### ClosedStageWasDecided
+
+```ocl
+context LedgerPilotStage
+inv ClosedStageWasDecided:
+  self.closed implies self.decided
+```

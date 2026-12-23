@@ -37,3 +37,11 @@ The pilot stage of the move from the old ledger service to the new one.
 ## Approver
 
 `Head of Finance Operations`
+
+## Invariants
+
+### ClosedStageWasDecided
+
+```filament
+self.closed implies self.decided
+```

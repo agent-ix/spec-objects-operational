@@ -10,19 +10,19 @@
       },
       "minItems": 1
     },
-    "maintains": {
+    "maintains_decl": {
       "type": "array",
       "items": {
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
       }
     },
-    "responsible": {
+    "responsible_decl": {
       "type": "array",
       "items": {
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
       }
     },
-    "feedback_channels": {
+    "feedback_channels_decl": {
       "type": "array",
       "items": {
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/FeedbackChannel.json"
@@ -38,5 +38,5 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "A maintenance plan: how feedback on released software is received,\ndocumented and evaluated, and how a modification is made.\n\n`fields` is forbidden by the seal — a plan declares procedures, not data.\n`operations` is optional and has at least one item when present. The plan\nrecords who is accountable (`responsible`, `FeedbackChannel.owner`) and\nassigns no score, class or acceptability."
+  "description": "A maintenance plan: how feedback on released software is received,\ndocumented and evaluated, and how a modification is made.\n\n`fields` is forbidden by the seal — a plan declares procedures, not data.\n`operations` is optional and has at least one item when present. The plan\nrecords who is accountable (`responsible_decl`, `FeedbackChannel.owner`) and\nassigns no score, class or acceptability."
 }

@@ -456,6 +456,7 @@ object_types:
         gate_evidence: {from: section_body, after_heading: Gate Evidence, required: false}
         decision: {from: section_body, after_heading: Decision, required: false}
         approver: {from: section_body, after_heading: Approver, required: false}
+        invariants: {from: section_body, after_heading: Invariants, required: false}
 - name: cutover
   allowed_links:
     references: [migration, deployment, rollback, stage_gate]
@@ -473,6 +474,7 @@ object_types:
         state_after: {from: section_body, after_heading: State After, required: true}
         decision: {from: section_body, after_heading: Decision, required: true}
         rollback_point: {from: section_body, after_heading: Rollback Point, required: true}
+        invariants: {from: section_body, after_heading: Invariants, required: false}
 - name: rollback
   allowed_links:
     references: [migration, deployment, cutover]
@@ -490,6 +492,7 @@ object_types:
         return_point: {from: section_body, after_heading: Return Point, required: true}
         new_system_writes: {from: section_body, after_heading: New System Writes, required: true}
         proof: {from: section_body, after_heading: Proof, required: true}
+        invariants: {from: section_body, after_heading: Invariants, required: false}
 - name: retirement
   allowed_links:
     references: [migration, deployment]
@@ -507,6 +510,7 @@ object_types:
         readers: {from: section_body, after_heading: Readers, required: true}
         data_disposition: {from: section_body, after_heading: Data Disposition, required: true}
         access_removed: {from: section_body, after_heading: Access Removed, required: true}
+        invariants: {from: section_body, after_heading: Invariants, required: false}
 
 # FR-043: concrete-term lexicon — operational / SRE / deployment objects.
 # Definitions are QUOTED scalars: an unquoted flow-mapping value truncates at

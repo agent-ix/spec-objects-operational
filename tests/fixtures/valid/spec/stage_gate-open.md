@@ -23,3 +23,11 @@ The cut-over stage, not yet closed.
 | Criterion | Met |
 |---|---|
 | All accounts are served by the new ledger | no |
+
+## Invariants
+
+### OpenStageIsUndecided
+
+```filament
+self.open implies self.undecided
+```

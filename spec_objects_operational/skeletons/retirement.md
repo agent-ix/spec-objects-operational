@@ -7,7 +7,8 @@ object: retirement
 <!-- retirement authoring skeleton (spec-objects-operational). Contract:
      - Each value is its own "##" section: one inline-code line, or one table.
      - All sections are required. Action is retained or destroyed, and each
-       data row names its rule. -->
+       data row names its rule.
+     - Invariants: one "### <clauseId>" per clause, each with one ocl fence. -->
 # [RET-001] OldLedgerRetirement
 
 The old ledger service is switched off.
@@ -44,3 +45,13 @@ The old ledger service is switched off.
 |---|---|
 | Operator accounts | 2026-06-30 |
 | Database service credential | 2026-06-30 |
+
+## Invariants
+
+### NoReaderRemains
+
+```ocl
+context OldLedgerRetirement
+inv NoReaderRemains:
+  self.retired implies self.readersGone
+```
