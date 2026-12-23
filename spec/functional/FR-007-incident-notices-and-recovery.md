@@ -40,8 +40,11 @@ and compare filed notices without making the person's applicability decision.
   fields: `Regime`, `Applicability decided by`, `Aware at`, `Notification sent
   at`, `Fix available at`, `Handled at`, `Trust service`, `New information
   at`, and `Determined at`. `Regime` records the person's applicability
-  decision. `Determined at` records the person's determination time for
-  CIP-008 reportable incidents and attempts. Time values are UTC instants;
+  decision. `Determined at` records the time at which a person decided that
+  the incident is reportable, where the period of a rule starts at that
+  decision: the determination of a CIP-008 reportable incident or attempt, or
+  the classification of an ICT-related incident as major under Regulation
+  (EU) 2022/2554. Time values are UTC instants;
   `none` is permitted for an optional fact, and `New information at` may hold
   a comma-separated list of UTC instants. The module preserves every row in
   order, including repeated recognized fields. A consumer SHALL treat
