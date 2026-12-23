@@ -5,7 +5,7 @@
 mod support;
 
 use ix_trace_rs::trace;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::fs;
 use std::process::Command;
 
@@ -265,6 +265,26 @@ fn reporting_clock_rows_and_repeated_notice_stages_are_extracted_in_order() {
             .and_then(|row| row.split_once('\t'))
             .is_none_or(|(field, _)| field != "Aware at")),
         "missing awareness remains missing: {facts:?}"
+    );
+    let _ = fs::remove_dir_all(&dir);
+
+    let identity = format!("ix://release-answer/sha256:{}", "0f".repeat(32));
+    let dir = scratch("reporting-clock-awareness-record");
+    let awareness_path = dir.join("incident.md");
+    let row = format!("| Aware at | {identity} |");
+    fs::write(
+        &awareness_path,
+        source.replace("| Aware at | 2026-12-01T08:40Z |", &row),
+    )
+    .expect("write incident that names a saved record");
+    let extracted = extracted_document(&awareness_path);
+    let facts = extracted["extraction"]["records"][0]["reporting_clock"]
+        .as_array()
+        .expect("extracted reporting clock facts");
+    let named = format!("Aware at\t{identity}");
+    assert!(
+        facts.iter().any(|row| row.as_str() == Some(named.as_str())),
+        "the identity remains unchanged: {facts:?}"
     );
     let _ = fs::remove_dir_all(&dir);
 

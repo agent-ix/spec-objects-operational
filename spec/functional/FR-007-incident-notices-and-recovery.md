@@ -51,7 +51,10 @@ and compare filed notices without making the person's applicability decision.
   row of that notice in `## Notices` is the evidence; the field repeats its
   `Sent` time. A consumer SHALL NOT start a period from the field alone, and
   SHALL report a value that no sent notice of that stage has as a
-  contradiction. Time values are UTC instants;
+  contradiction. `Aware at` holds the time, or the `ix://` identity of a saved
+  record whose own time a person takes as the time of awareness; the consumer
+  reads that record and SHALL refuse a changed or missing one by its identity.
+  Other time values are UTC instants;
   `none` is permitted for an optional fact, and `New information at` may hold
   a comma-separated list of UTC instants. The module preserves every row in
   order, including repeated recognized fields. A consumer SHALL treat
@@ -86,6 +89,7 @@ and compare filed notices without making the person's applicability decision.
 | FR-007-AC-6 | A present Notices or Recovery section without a Markdown table is refused, including when it contains only prose or a fenced table example. | Test |
 | FR-007-AC-7 | A strict-valid clock-v1 Incident carries the exact schema marker and Reporting clock fields, and Quire extraction preserves two same-recipient notice rows with distinct Stage values in authored order. Repeated Stage values remain separate rows. | Test |
 | FR-007-AC-8 | Quire extraction preserves missing Reporting clock facts as absent, retains `none` and comma-separated UTC values unchanged, and retains duplicate recognized Field rows in authored order for the consumer to flag as ambiguous. | Test |
+| FR-007-AC-9 | Quire extraction preserves an `ix://` identity in `Aware at` unchanged. | Test |
 
 ## Dependencies
 

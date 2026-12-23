@@ -33,6 +33,8 @@ object: incident
        at, Notification sent at, Fix available at, Handled at, Trust service,
        New information at and Determined at. Notification sent at is the
        `Sent` time of the incident notification, not of an early warning.
+       Aware at is a time, or the ix:// identity of a saved record that has
+       the time.
        The module preserves values but
        does not resolve applicability or deadlines.
      - "## Recovery" (H2) is optional: one row per recovery step, header
