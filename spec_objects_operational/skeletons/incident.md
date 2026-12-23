@@ -31,7 +31,9 @@ object: incident
        `reporting-clock/v1`. Its optional "## Reporting clock" section
        is a `Field | Value` table for Regime, Applicability decided by, Aware
        at, Notification sent at, Fix available at, Handled at, Trust service,
-       New information at and Determined at. The module preserves values but
+       New information at and Determined at. Notification sent at is the
+       `Sent` time of the incident notification, not of an early warning.
+       The module preserves values but
        does not resolve applicability or deadlines.
      - "## Recovery" (H2) is optional: one row per recovery step, header
        exactly `Step | Done At | Check | Result`; Result is passed, failed
