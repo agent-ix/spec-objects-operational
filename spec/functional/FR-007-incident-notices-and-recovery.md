@@ -42,16 +42,17 @@ and compare filed notices without making the person's applicability decision.
   at`, and `Determined at`. `Regime` records the person's applicability
   decision. `Determined at` records the time at which a person decided that
   the incident is reportable, where the period of a rule starts at that
-  decision: the determination of a CIP-008 reportable incident or attempt, or
+  decision: the determination of a CIP-008 reportable incident or attempt,
   the classification of an ICT-related incident as major under Regulation
-  (EU) 2022/2554. `Notification sent at` records the time at which the
+  (EU) 2022/2554, or the determination that a cyber-attack is reportable under
+  Article 38(3) of Regulation (EU) 2024/1366. `Notification sent at` records the time at which the
   incident notification itself was sent, never the time of an early warning:
   the 72-hour notification of the NIS2 Directive or of the Cyber Resilience
   Act, or the initial notification of a regime that has no early warning. The
   row of that notice in `## Notices` is the evidence; the field repeats its
-  `Sent` time. A consumer SHALL NOT start a period from the field alone, and
-  SHALL report a value that no sent notice of that stage has as a
-  contradiction. `Aware at` holds the time, or the `ix://` identity of a saved
+  `Sent` time. A consumer SHALL NOT start a period from the field alone. In a
+  regime where a period counts from that notification, a consumer SHALL report
+  a value that no sent notice of that stage has as a contradiction. `Aware at` holds the time, or the `ix://` identity of a saved
   record whose own time a person takes as the time of awareness; the consumer
   reads that record and SHALL refuse a changed or missing one by its identity.
   Other time values are UTC instants;

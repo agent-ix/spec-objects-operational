@@ -178,7 +178,7 @@ fn incident_notice_and_recovery_rows_are_extracted_in_order() {
     );
 }
 
-#[trace("FR-007-AC-7", "FR-007-AC-8")]
+#[trace("FR-007-AC-7", "FR-007-AC-8", "FR-007-AC-9")]
 #[test]
 fn reporting_clock_rows_and_repeated_notice_stages_are_extracted_in_order() {
     let path = fixtures().join("valid/spec/incident-reporting-clock-v1.md");
