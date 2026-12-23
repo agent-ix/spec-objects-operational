@@ -44,7 +44,14 @@ and compare filed notices without making the person's applicability decision.
   the incident is reportable, where the period of a rule starts at that
   decision: the determination of a CIP-008 reportable incident or attempt, or
   the classification of an ICT-related incident as major under Regulation
-  (EU) 2022/2554. Time values are UTC instants;
+  (EU) 2022/2554. `Notification sent at` records the time at which the
+  incident notification itself was sent, never the time of an early warning:
+  the 72-hour notification of the NIS2 Directive or of the Cyber Resilience
+  Act, or the initial notification of a regime that has no early warning. The
+  row of that notice in `## Notices` is the evidence; the field repeats its
+  `Sent` time. A consumer SHALL NOT start a period from the field alone, and
+  SHALL report a value that no sent notice of that stage has as a
+  contradiction. Time values are UTC instants;
   `none` is permitted for an optional fact, and `New information at` may hold
   a comma-separated list of UTC instants. The module preserves every row in
   order, including repeated recognized fields. A consumer SHALL treat
