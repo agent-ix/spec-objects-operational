@@ -88,7 +88,7 @@ fn extracted_document(path: &std::path::Path) -> Value {
 fn vulnerability_test_module_args() -> Vec<String> {
     let args = module_args();
     let mut filtered = Vec::new();
-    for pair in args.chunks_exact(2) {
+    for pair in args.as_chunks::<2>().0 {
         let path = std::path::Path::new(&pair[1]);
         let is_installed_security =
             fs::read_to_string(path.join("manifest.yaml")).is_ok_and(|manifest| {
