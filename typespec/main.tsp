@@ -416,14 +416,14 @@ model Alert {
  * A runbook: the operations an operator performs to remediate something.
  *
  * `fields` is forbidden by the seal — a runbook declares actions, not data.
- * `operations` is optional; `steps` orders them once the extractor populates
+ * `operations` is optional; `ordered_steps` orders them once the extractor populates
  * it.
  */
 model Runbook {
   @minItems(1)
   operations?: OperationDecl[];
 
-  steps?: RunbookStep[];
+  ordered_steps?: RunbookStep[];
   remediates?: SemanticId[];
   clauses?: ClauseRef[];
   ...Record<never>;
@@ -520,5 +520,161 @@ model Incident {
   triggers?: SemanticId[];
   clauses?: ClauseRef[];
   operations?: OperationDecl[];
+  ...Record<never>;
+}
+
+// ---------------------------------------------------------------------------
+// Object-type declaration records — move and retirement records (FR-008)
+//
+// Each key is read by `record-sections` from the `##` section of its name.
+// ---------------------------------------------------------------------------
+
+/** A non-empty value or statement. */
+@minLength(1)
+scalar RecordText extends string;
+
+/** A calendar date, `YYYY-MM-DD`. */
+@pattern("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$")
+scalar RecordDate extends string;
+
+enum StageStatus {
+  open,
+  closed,
+}
+
+enum CriterionMet {
+  yes,
+  no,
+}
+
+/** What the approver decided at a stage gate. */
+enum GateDecision {
+  approved,
+  rejected,
+  deferred,
+}
+
+/** Whether a cut-over was allowed to proceed. */
+enum CutoverDecision {
+  go,
+  `no-go`,
+}
+
+/** Whether a rollback was done for real or practised. */
+enum RollbackMode {
+  executed,
+  rehearsal,
+}
+
+/** What was done with data of a retired system. */
+enum DataAction {
+  retained,
+  destroyed,
+}
+
+/** One entry or exit criterion and whether it was met. */
+model Criterion {
+  criterion: RecordText;
+  met: CriterionMet;
+  ...Record<never>;
+}
+
+/** A dated reference to evidence held elsewhere. */
+model DatedReference {
+  reference: RecordText;
+  date: RecordDate;
+  ...Record<never>;
+}
+
+/** A reader of a retired system and when it was confirmed gone. */
+model DepartedReader {
+  reader: RecordText;
+  confirmed_gone: RecordDate;
+  ...Record<never>;
+}
+
+/** What happened to one body of data, and the named rule that says so. */
+model DataDisposition {
+  data: RecordText;
+  action: DataAction;
+  rule: RecordText;
+  ...Record<never>;
+}
+
+/** One access that was removed. */
+model RemovedAccess {
+  access: RecordText;
+  removed_on: RecordDate;
+  ...Record<never>;
+}
+
+/**
+ * A stage of a move and the gate that closes it. A `closed` stage carries its
+ * gate evidence, decision and approver.
+ */
+@extension(
+  "allOf",
+  #[#{
+    `if`: #{ properties: #{ stage_status: #{ `const`: "closed" } }, required: #["stage_status"] },
+    `then`: #{ required: #["gate_evidence", "decision", "approver"] }
+  }]
+)
+model StageGate {
+  stage_status: StageStatus;
+
+  @minItems(1)
+  entry_criteria: Criterion[];
+
+  @minItems(1)
+  exit_criteria: Criterion[];
+
+  @minItems(1)
+  gate_evidence?: DatedReference[];
+
+  decision?: GateDecision;
+  approver?: RecordText;
+  ...Record<never>;
+}
+
+/** A dated switch from one state to another, with the point to return to. */
+model Cutover {
+  date: RecordDate;
+  approver: RecordText;
+  state_before: RecordText;
+  state_after: RecordText;
+  decision: CutoverDecision;
+  rollback_point: RecordText;
+  ...Record<never>;
+}
+
+/** A return to an earlier point, executed or rehearsed, and its proof. */
+model Rollback {
+  mode: RollbackMode;
+  date: RecordDate;
+  approver: RecordText;
+  return_point: RecordText;
+  new_system_writes: RecordText;
+
+  @minItems(1)
+  proof: DatedReference[];
+
+  ...Record<never>;
+}
+
+/** A system switched off: who stopped reading it, its data and its access. */
+model Retirement {
+  date: RecordDate;
+  approver: RecordText;
+  retired_system: RecordText;
+
+  @minItems(1)
+  readers: DepartedReader[];
+
+  @minItems(1)
+  data_disposition: DataDisposition[];
+
+  @minItems(1)
+  access_removed: RemovedAccess[];
+
   ...Record<never>;
 }

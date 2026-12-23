@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/GateDecision.json",
+  "type": "string",
+  "enum": [
+    "approved",
+    "rejected",
+    "deferred"
+  ],
+  "description": "What the approver decided at a stage gate."
+}

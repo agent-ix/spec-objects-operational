@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RemovedAccess.json",
+  "type": "object",
+  "properties": {
+    "access": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "removed_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordDate.json"
+    }
+  },
+  "required": [
+    "access",
+    "removed_on"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One access that was removed."
+}

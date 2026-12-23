@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/CutoverDecision.json",
+  "type": "string",
+  "enum": [
+    "go",
+    "no-go"
+  ],
+  "description": "Whether a cut-over was allowed to proceed."
+}

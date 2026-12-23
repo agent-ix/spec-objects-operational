@@ -47,6 +47,10 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-operati
 | Runbook | `runbook` | An ordered, executable response procedure captured as a required `## Steps` list with the exact operator commands. |
 | Incident | `incident` | A post-incident record with a required `## Timeline` of timestamped (UTC), ordered, factual events, and optional `## Notices` (who was told, when it was due and sent) and `## Recovery` (each step and its check) tables. |
 | Deployment | `deployment` | A deployment topology rendered as a required `## Topology` mermaid diagram of replicas, services, and dependencies. |
+| Stage gate | `stage_gate` | A stage of a move with its entry and exit criteria; a `closed` stage carries gate evidence, decision and approver. |
+| Cut-over | `cutover` | A dated, approved go or no-go switch with the state before and after and the rollback point it names. |
+| Rollback | `rollback` | A return to an earlier point, executed or rehearsed, with what happened to the new system's writes and the proof. |
+| Retirement | `retirement` | A retired system with its departed readers, what was retained or destroyed under which rule, and the access removed. |
 
 ## Contract assets
 
@@ -58,7 +62,7 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-operati
   `scripts/generate-schemas.mjs` (`make schemas`). Never edit them by hand;
   `make schemas-check` fails when they drift from the source.
 - `spec_objects_operational/manifest.yaml` is written by hand: the semantic
-  block, nine exported object types, their allowed links, Markdown extraction
+  block, thirteen exported object types, their allowed links, Markdown extraction
   and the `configuration-scope` lint rule.
 - `spec_objects_operational/skeletons/` holds one starter artifact per object
   type, plus `sysml` fence alternates for configuration, SLI and deployment.

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DatedReference.json",
+  "type": "object",
+  "properties": {
+    "reference": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "date": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordDate.json"
+    }
+  },
+  "required": [
+    "reference",
+    "date"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A dated reference to evidence held elsewhere."
+}

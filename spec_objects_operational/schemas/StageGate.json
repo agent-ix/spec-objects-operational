@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/StageGate.json",
+  "type": "object",
+  "properties": {
+    "stage_status": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/StageStatus.json"
+    },
+    "entry_criteria": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/Criterion.json"
+      },
+      "minItems": 1
+    },
+    "exit_criteria": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/Criterion.json"
+      },
+      "minItems": 1
+    },
+    "gate_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DatedReference.json"
+      },
+      "minItems": 1
+    },
+    "decision": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/GateDecision.json"
+    },
+    "approver": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    }
+  },
+  "required": [
+    "stage_status",
+    "entry_criteria",
+    "exit_criteria"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A stage of a move and the gate that closes it. A `closed` stage carries its\ngate evidence, decision and approver.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "stage_status": {
+            "const": "closed"
+          }
+        },
+        "required": [
+          "stage_status"
+        ]
+      },
+      "then": {
+        "required": [
+          "gate_evidence",
+          "decision",
+          "approver"
+        ]
+      }
+    }
+  ]
+}

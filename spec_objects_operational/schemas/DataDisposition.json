@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DataDisposition.json",
+  "type": "object",
+  "properties": {
+    "data": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "action": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DataAction.json"
+    },
+    "rule": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    }
+  },
+  "required": [
+    "data",
+    "action",
+    "rule"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "What happened to one body of data, and the named rule that says so."
+}

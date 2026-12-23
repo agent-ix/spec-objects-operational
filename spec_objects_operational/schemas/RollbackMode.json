@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RollbackMode.json",
+  "type": "string",
+  "enum": [
+    "executed",
+    "rehearsal"
+  ],
+  "description": "Whether a rollback was done for real or practised."
+}

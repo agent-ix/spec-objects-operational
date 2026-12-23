@@ -85,7 +85,7 @@ one authoritative definition of what the module activates against
   `agent-ix/filament-core-data#11`. None is produced or faked here.
 - Extraction of the declared-but-not-yet-extracted keys (`scopes`, `configures`,
   `rollback`, `migrates`, `dependsOn`, `measures`, `objective`, `constrains`,
-  `conditions`, `escalatesTo`, `references`, `steps`, `remediates`, `evidence`,
+  `conditions`, `escalatesTo`, `references`, `ordered_steps`, `remediates`, `evidence`,
   `correlates`, `breaches`, `triggers`, `rollout`, `deploys`, `relations`) from
   Markdown: the mapping is owned by `agent-ix/quoin#335` (FR-071/FR-072 define
   `Properties`, `Invariants`, and `Operations` only) and the extractor by

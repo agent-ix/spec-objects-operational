@@ -197,6 +197,7 @@ fn valid_corpus_passes_strict_validation() {
     );
 }
 
+#[trace("FR-008-AC-2", "FR-008-AC-3", "FR-008-AC-4", "FR-008-AC-5")]
 #[test]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");

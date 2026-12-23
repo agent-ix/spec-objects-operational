@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/Criterion.json",
+  "type": "object",
+  "properties": {
+    "criterion": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "met": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/CriterionMet.json"
+    }
+  },
+  "required": [
+    "criterion",
+    "met"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One entry or exit criterion and whether it was met."
+}

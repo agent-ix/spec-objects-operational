@@ -1,7 +1,7 @@
 manifest_version: 1.0.0
 name: spec-objects-operational
 version: 0.3.0
-description: 'Filament Module: tier-2 operational ObjectTypes (configuration, migration, sli, slo, alert, runbook, incident, deployment, maintenance_plan)'
+description: 'Filament Module: tier-2 operational ObjectTypes (configuration, migration, sli, slo, alert, runbook, incident, deployment, maintenance_plan, stage_gate, cutover, rollback, retirement)'
 semantic:
   contract_version: 1.0.0
   package: agent-ix/spec-objects-operational
@@ -15,9 +15,13 @@ semantic:
   - incident
   - deployment
   - maintenance_plan
+  - stage_gate
+  - cutover
+  - rollback
+  - retirement
   imports: {}
   targets: [json-schema, markdown]
-  mappings: [typed-table, sysml-fence, ocl-clause]
+  mappings: [typed-table, sysml-fence, ocl-clause, record-sections]
   compatibility_posture: additive
   legacy_forms: warning
 nav:
@@ -435,6 +439,74 @@ object_types:
           from: section_body
           after_heading: Operations
           required: false
+- name: stage_gate
+  allowed_links:
+    references: [migration, deployment]
+  data_schema:
+    schema: schemas/StageGate.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        stage_status: {from: section_body, after_heading: Stage Status, required: true}
+        entry_criteria: {from: section_body, after_heading: Entry Criteria, required: true}
+        exit_criteria: {from: section_body, after_heading: Exit Criteria, required: true}
+        gate_evidence: {from: section_body, after_heading: Gate Evidence, required: false}
+        decision: {from: section_body, after_heading: Decision, required: false}
+        approver: {from: section_body, after_heading: Approver, required: false}
+- name: cutover
+  allowed_links:
+    references: [migration, deployment, rollback, stage_gate]
+  data_schema:
+    schema: schemas/Cutover.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        date: {from: section_body, after_heading: Date, required: true}
+        approver: {from: section_body, after_heading: Approver, required: true}
+        state_before: {from: section_body, after_heading: State Before, required: true}
+        state_after: {from: section_body, after_heading: State After, required: true}
+        decision: {from: section_body, after_heading: Decision, required: true}
+        rollback_point: {from: section_body, after_heading: Rollback Point, required: true}
+- name: rollback
+  allowed_links:
+    references: [migration, deployment, cutover]
+  data_schema:
+    schema: schemas/Rollback.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        mode: {from: section_body, after_heading: Mode, required: true}
+        date: {from: section_body, after_heading: Date, required: true}
+        approver: {from: section_body, after_heading: Approver, required: true}
+        return_point: {from: section_body, after_heading: Return Point, required: true}
+        new_system_writes: {from: section_body, after_heading: New System Writes, required: true}
+        proof: {from: section_body, after_heading: Proof, required: true}
+- name: retirement
+  allowed_links:
+    references: [migration, deployment]
+  data_schema:
+    schema: schemas/Retirement.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        date: {from: section_body, after_heading: Date, required: true}
+        approver: {from: section_body, after_heading: Approver, required: true}
+        retired_system: {from: section_body, after_heading: Retired System, required: true}
+        readers: {from: section_body, after_heading: Readers, required: true}
+        data_disposition: {from: section_body, after_heading: Data Disposition, required: true}
+        access_removed: {from: section_body, after_heading: Access Removed, required: true}
 
 # FR-043: concrete-term lexicon — operational / SRE / deployment objects.
 # Definitions are QUOTED scalars: an unquoted flow-mapping value truncates at

@@ -32,7 +32,7 @@ const KERNEL_SCALARS: [&str; 11] = [
 ];
 
 /// Every operational declaration in the valid corpus, with its object type.
-const DECLARATIONS: [(&str, &str); 21] = [
+const DECLARATIONS: [(&str, &str); 26] = [
     ("spec/configuration.md", "configuration"),
     ("spec/configuration-sysml.md", "configuration"),
     ("spec/configuration-without-properties.md", "configuration"),
@@ -54,6 +54,11 @@ const DECLARATIONS: [(&str, &str); 21] = [
     ("spec/deployment-without-operations.md", "deployment"),
     ("spec/maintenance_plan.md", "maintenance_plan"),
     ("spec/incident-reporting-clock-v1.md", "incident"),
+    ("spec/stage_gate.md", "stage_gate"),
+    ("spec/stage_gate-open.md", "stage_gate"),
+    ("spec/cutover.md", "cutover"),
+    ("spec/rollback.md", "rollback"),
+    ("spec/retirement.md", "retirement"),
 ];
 
 fn record(document: &str) -> Value {
@@ -655,5 +660,28 @@ fn the_slo_kernel_frontmatter_pair_rides_beside_the_typed_record() {
     assert_eq!(
         record("spec/slo.md")["record"],
         json!({ "target": "99.9%", "window": "30d" })
+    );
+}
+
+#[trace("FR-008-AC-1", "FR-008-AC-4")]
+#[test]
+fn move_and_retirement_records_extract_their_values() {
+    let closed = record("spec/stage_gate.md");
+    assert_eq!(closed["record"]["stage_status"], "closed");
+    assert_eq!(
+        closed["record"]["gate_evidence"],
+        json!([{ "reference": "Reconciliation report LGR-R10", "date": "2026-03-13" }])
+    );
+    let open = record("spec/stage_gate-open.md");
+    assert_eq!(open["record"]["stage_status"], "open");
+    assert!(open["record"].get("gate_evidence").is_none(), "{open}");
+    assert_eq!(
+        record("spec/cutover.md")["record"]["rollback_point"],
+        "Old ledger snapshot LGR-SNAP-0321, taken at 2026-03-21 01:00 UTC"
+    );
+    assert_eq!(record("spec/rollback.md")["record"]["mode"], "rehearsal");
+    assert_eq!(
+        record("spec/retirement.md")["record"]["readers"][1],
+        json!({ "reader": "Audit export", "confirmed_gone": "2026-06-16" })
     );
 }

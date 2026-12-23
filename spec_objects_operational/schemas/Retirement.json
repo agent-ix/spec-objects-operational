@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/Retirement.json",
+  "type": "object",
+  "properties": {
+    "date": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordDate.json"
+    },
+    "approver": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "retired_system": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "readers": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DepartedReader.json"
+      },
+      "minItems": 1
+    },
+    "data_disposition": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DataDisposition.json"
+      },
+      "minItems": 1
+    },
+    "access_removed": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RemovedAccess.json"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "date",
+    "approver",
+    "retired_system",
+    "readers",
+    "data_disposition",
+    "access_removed"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A system switched off: who stopped reading it, its data and its access."
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/Rollback.json",
+  "type": "object",
+  "properties": {
+    "mode": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RollbackMode.json"
+    },
+    "date": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordDate.json"
+    },
+    "approver": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "return_point": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "new_system_writes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "proof": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DatedReference.json"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "mode",
+    "date",
+    "approver",
+    "return_point",
+    "new_system_writes",
+    "proof"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A return to an earlier point, executed or rehearsed, and its proof."
+}

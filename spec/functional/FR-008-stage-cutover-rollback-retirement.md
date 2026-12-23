@@ -27,6 +27,9 @@ a relationship.
   The declaration record is validated against the type's schema, so a missing
   or unreadable value is refused.
 - A date is `YYYY-MM-DD`.
+- `record-sections` applies to every type of the module, so the Runbook
+  schema key is `ordered_steps`: the authored `## Steps` list is prose that
+  the mapping must not read.
 - `stage_gate`: `Stage Status` (`open` or `closed`), `Entry Criteria` and
   `Exit Criteria` (`Criterion | Met`, `Met` being `yes` or `no`), and when
   recorded `Gate Evidence` (`Reference | Date`), `Decision` (`approved`,
