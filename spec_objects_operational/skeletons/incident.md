@@ -31,7 +31,16 @@ object: incident
        `reporting-clock/v1`. Its optional "## Reporting clock" section
        is a `Field | Value` table for Regime, Applicability decided by, Aware
        at, Notification sent at, Fix available at, Handled at, Trust service,
-       New information at and Determined at. The module preserves values but
+       New information at and Determined at. Notification sent at is the
+       `Sent` time of the incident notification, not of an early warning; it
+       stays none until that notification was sent, and its row in Notices is
+       the evidence. Aware at is the time at which awareness began. Give the
+       ix:// identity of a saved release answer only when awareness began
+       with that answer; otherwise write the earlier time. Determined at is
+       the time at which a person decided that the incident is reportable
+       (or, for DORA, classified it as major), not the time at which the
+       cause was found.
+       The module preserves values but
        does not resolve applicability or deadlines.
      - "## Recovery" (H2) is optional: one row per recovery step, header
        exactly `Step | Done At | Check | Result`; Result is passed, failed
