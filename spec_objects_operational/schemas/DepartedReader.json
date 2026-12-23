@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DepartedReader.json",
+  "type": "object",
+  "properties": {
+    "reader": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "confirmed_gone": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordDate.json"
+    }
+  },
+  "required": [
+    "reader",
+    "confirmed_gone"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A reader of a retired system and when it was confirmed gone."
+}

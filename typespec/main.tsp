@@ -293,7 +293,7 @@ model Configuration {
   @maxContains(0)
   fields?: FieldDecl[];
 
-  scopes?: ScopeAssignment[];
+  scopes_decl?: ScopeAssignment[];
   configures?: SemanticId[];
   clauses?: ClauseRef[];
   operations?: OperationDecl[];
@@ -305,7 +305,7 @@ model Configuration {
  *
  * `clauses` is optional; a migration that states no safety condition
  * states nothing a reviewer can check, so when present it needs one clause. The declaration carries rollback
- * *intent* (`rollback`) and never execution state: no applied-at timestamp, no
+ * *intent* (`rollback_decl`) and never execution state: no applied-at timestamp, no
  * row count, no database status. A consumer needing execution state reads it
  * through `migrates` or through an `Incident` that references the migration.
  * `relations` is forbidden by the seal.
@@ -328,9 +328,9 @@ model Migration {
   @minItems(1)
   clauses?: ClauseRef[];
 
-  rollback?: RollbackDecl;
+  rollback_decl?: RollbackDecl;
   migrates?: SemanticId[];
-  dependsOn?: SemanticId[];
+  depends_on?: SemanticId[];
   operations?: OperationDecl[];
   ...Record<never>;
 }
@@ -365,7 +365,7 @@ model Sli {
  * A service level objective: the promise made over an SLI.
  *
  * `clauses` is optional; the objective is an invariant over the
- * indicator, expressed as a clause when present; `objective` carries the same promise in
+ * indicator, expressed as a clause when present; `objective_decl` carries the same promise in
  * typed form once the extractor populates it. `operations` is forbidden by the
  * seal, and so is every consumed-budget or sample key.
  */
@@ -385,12 +385,12 @@ model Slo {
   @minItems(1)
   clauses?: ClauseRef[];
 
-  /** Kernel frontmatter form retained until Quire maps it into `objective`. */
+  /** Kernel frontmatter form retained until Quire maps it into `objective_decl`. */
   target?: string;
   window?: string;
-  objective?: ObjectiveDecl;
+  objective_decl?: ObjectiveDecl;
   constrains?: SemanticId[];
-  dependsOn?: SemanticId[];
+  depends_on?: SemanticId[];
   ...Record<never>;
 }
 
@@ -398,15 +398,15 @@ model Slo {
  * An alert: a firing condition over an indicator.
  *
  * `fields` is forbidden by the seal — an alert declares a condition, not data.
- * `clauses` is optional and carries the condition when present; `conditions` carries the
+ * `clauses` is optional and carries the condition when present; `conditions_decl` carries the
  * same condition in typed form once the extractor populates it.
  */
 model Alert {
   @minItems(1)
   clauses?: ClauseRef[];
 
-  conditions?: AlertCondition[];
-  escalatesTo?: SemanticId[];
+  conditions_decl?: AlertCondition[];
+  escalates_to?: SemanticId[];
   references?: SemanticId[];
   operations?: OperationDecl[];
   ...Record<never>;
@@ -416,14 +416,14 @@ model Alert {
  * A runbook: the operations an operator performs to remediate something.
  *
  * `fields` is forbidden by the seal — a runbook declares actions, not data.
- * `operations` is optional; `steps` orders them once the extractor populates
+ * `operations` is optional; `ordered_steps_decl` orders them once the extractor populates
  * it.
  */
 model Runbook {
   @minItems(1)
   operations?: OperationDecl[];
 
-  steps?: RunbookStep[];
+  ordered_steps_decl?: RunbookStep[];
   remediates?: SemanticId[];
   clauses?: ClauseRef[];
   ...Record<never>;
@@ -435,16 +435,16 @@ model Runbook {
  *
  * `fields` is forbidden by the seal — a plan declares procedures, not data.
  * `operations` is optional and has at least one item when present. The plan
- * records who is accountable (`responsible`, `FeedbackChannel.owner`) and
+ * records who is accountable (`responsible_decl`, `FeedbackChannel.owner`) and
  * assigns no score, class or acceptability.
  */
 model MaintenancePlan {
   @minItems(1)
   operations?: OperationDecl[];
 
-  maintains?: SemanticId[];
-  responsible?: SemanticId[];
-  feedback_channels?: FeedbackChannel[];
+  maintains_decl?: SemanticId[];
+  responsible_decl?: SemanticId[];
+  feedback_channels_decl?: FeedbackChannel[];
   clauses?: ClauseRef[];
   ...Record<never>;
 }
@@ -455,7 +455,7 @@ model MaintenancePlan {
  *
  * `fields` carries the release identity, so at least one row is an identity
  * field; `operations` carries the lifecycle actions (deploy, roll back, scale)
- * and has at least one item. `rollout` is the declared release strategy, never
+ * and has at least one item. `rollout_decl` is the declared release strategy, never
  * an executed rollout.
  */
 @extension(
@@ -474,9 +474,9 @@ model Deployment {
   @minItems(1)
   operations?: OperationDecl[];
 
-  rollout?: RolloutDecl;
+  rollout_decl?: RolloutDecl;
   deploys?: SemanticId[];
-  dependsOn?: SemanticId[];
+  depends_on?: SemanticId[];
   relations?: RelationDecl[];
   clauses?: ClauseRef[];
   ...Record<never>;
@@ -495,7 +495,7 @@ model Deployment {
  * second `contains` predicate is expressed through `allOf`, because JSON
  * Schema admits one `contains` per array.
  *
- * `Incident` is also the only model that declares `evidence`, which is what
+ * `Incident` is also the only model that declares `evidence_decl`, which is what
  * makes the operational evidence mapping canonical: exactly one key on exactly
  * one type, referencing that family's records by `SemanticId` and copying none
  * of their fields.
@@ -512,13 +512,181 @@ model Incident {
   @pattern("^reporting-clock/v1$")
   reporting_clock_schema?: string;
 
-  evidence?: EvidenceRef[];
-  hazards?: SemanticId[];
-  anomalies?: SemanticId[];
+  evidence_decl?: EvidenceRef[];
+  hazards_decl?: SemanticId[];
+  anomalies_decl?: SemanticId[];
   correlates?: SemanticId[];
   breaches?: SemanticId[];
   triggers?: SemanticId[];
   clauses?: ClauseRef[];
   operations?: OperationDecl[];
+  ...Record<never>;
+}
+
+// ---------------------------------------------------------------------------
+// Object-type declaration records — move and retirement records (FR-008)
+//
+// Each key is read by `record-sections` from the `##` section of its name.
+// ---------------------------------------------------------------------------
+
+/** A non-empty value or statement. */
+@minLength(1)
+scalar RecordText extends string;
+
+/** A calendar date, `YYYY-MM-DD`. */
+@pattern("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$")
+scalar RecordDate extends string;
+
+enum StageStatus {
+  open,
+  closed,
+}
+
+enum CriterionMet {
+  yes,
+  no,
+}
+
+/** What the approver decided at a stage gate. */
+enum GateDecision {
+  approved,
+  rejected,
+  deferred,
+}
+
+/** Whether a cut-over was allowed to proceed. */
+enum CutoverDecision {
+  go,
+  `no-go`,
+}
+
+/** Whether a rollback was done for real or practised. */
+enum RollbackMode {
+  executed,
+  rehearsal,
+}
+
+/** What was done with data of a retired system. */
+enum DataAction {
+  retained,
+  destroyed,
+}
+
+/** One entry or exit criterion and whether it was met. */
+model Criterion {
+  criterion: RecordText;
+  met: CriterionMet;
+  ...Record<never>;
+}
+
+/** A dated reference to evidence held elsewhere. */
+model DatedReference {
+  reference: RecordText;
+  date: RecordDate;
+  ...Record<never>;
+}
+
+/** A reader of a retired system and when it was confirmed gone. */
+model DepartedReader {
+  reader: RecordText;
+  confirmed_gone: RecordDate;
+  ...Record<never>;
+}
+
+/** What happened to one body of data, and the named rule that says so. */
+model DataDisposition {
+  data: RecordText;
+  action: DataAction;
+  rule: RecordText;
+  ...Record<never>;
+}
+
+/** One access that was removed. */
+model RemovedAccess {
+  access: RecordText;
+  removed_on: RecordDate;
+  ...Record<never>;
+}
+
+/**
+ * A stage of a move and the gate that closes it. A `closed` stage carries its
+ * gate evidence, decision and approver.
+ */
+@extension(
+  "allOf",
+  #[#{
+    `if`: #{ properties: #{ stage_status: #{ `const`: "closed" } }, required: #["stage_status"] },
+    `then`: #{ required: #["gate_evidence", "decision", "approver"] }
+  }]
+)
+model StageGate {
+  stage_status: StageStatus;
+
+  @minItems(1)
+  entry_criteria: Criterion[];
+
+  @minItems(1)
+  exit_criteria: Criterion[];
+
+  @minItems(1)
+  gate_evidence?: DatedReference[];
+
+  decision?: GateDecision;
+  approver?: RecordText;
+  @minItems(1)
+  clauses?: ClauseRef[];
+
+  ...Record<never>;
+}
+
+/** A dated switch from one state to another, with the point to return to. */
+model Cutover {
+  date: RecordDate;
+  approver: RecordText;
+  state_before: RecordText;
+  state_after: RecordText;
+  decision: CutoverDecision;
+  rollback_point: RecordText;
+  @minItems(1)
+  clauses?: ClauseRef[];
+
+  ...Record<never>;
+}
+
+/** A return to an earlier point, executed or rehearsed, and its proof. */
+model Rollback {
+  mode: RollbackMode;
+  date: RecordDate;
+  approver: RecordText;
+  return_point: RecordText;
+  new_system_writes: RecordText;
+
+  @minItems(1)
+  proof: DatedReference[];
+
+  @minItems(1)
+  clauses?: ClauseRef[];
+
+  ...Record<never>;
+}
+
+/** A system switched off: who stopped reading it, its data and its access. */
+model Retirement {
+  date: RecordDate;
+  approver: RecordText;
+  retired_system: RecordText;
+
+  @minItems(1)
+  readers: DepartedReader[];
+
+  @minItems(1)
+  data_disposition: DataDisposition[];
+
+  @minItems(1)
+  access_removed: RemovedAccess[];
+
+  @minItems(1)
+  clauses?: ClauseRef[];
+
   ...Record<never>;
 }

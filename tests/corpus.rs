@@ -197,6 +197,7 @@ fn valid_corpus_passes_strict_validation() {
     );
 }
 
+#[trace("FR-008-AC-2", "FR-008-AC-3", "FR-008-AC-4", "FR-008-AC-5")]
 #[test]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");
@@ -250,4 +251,51 @@ fn each_invalid_case_raises_its_diagnostic() {
         let _ = fs::remove_dir_all(&dir);
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[trace("FR-008-AC-6")]
+#[test]
+fn headings_of_the_declaration_types_stay_prose() {
+    let dir = scratch("headings-stay-prose");
+    copy_tree(&fixtures().join("valid"), &dir);
+    let cases: [(&str, &[&str]); 9] = [
+        ("configuration", &["Scopes", "Configures"]),
+        ("migration", &["Rollback", "Migrates", "Depends On"]),
+        ("sli", &["Measures"]),
+        ("slo", &["Objective", "Constrains", "Depends On"]),
+        ("alert", &["Conditions", "Escalates To", "References"]),
+        ("runbook", &["Ordered Steps", "Remediates"]),
+        (
+            "incident",
+            &[
+                "Evidence",
+                "Hazards",
+                "Anomalies",
+                "Correlates",
+                "Breaches",
+                "Triggers",
+            ],
+        ),
+        ("deployment", &["Rollout", "Deploys", "Depends On"]),
+        (
+            "maintenance_plan",
+            &["Maintains", "Responsible", "Feedback Channels"],
+        ),
+    ];
+    for (object_type, headings) in cases {
+        let path = dir.join(format!("spec/{object_type}.md"));
+        let mut text = fs::read_to_string(&path).expect("declaration fixture");
+        for heading in headings {
+            text.push_str(&format!("\n## {heading}\n\n```sql\nSELECT 1;\n```\n"));
+        }
+        fs::write(&path, text).expect("append sections");
+    }
+    let outcome = validate(&dir);
+    let findings = corpus_findings(&outcome.lines, &dir);
+    let _ = fs::remove_dir_all(&dir);
+    assert!(
+        outcome.success && findings.is_empty(),
+        "sections of the declaration types should stay prose:\n{}",
+        findings.join("\n")
+    );
 }

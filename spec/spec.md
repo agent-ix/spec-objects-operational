@@ -30,9 +30,10 @@ security_critical: false
 ## Purpose
 
 This document specifies the requirements for `spec-objects-operational`, a
-Filament Module that contributes nine tier-2 ObjectTypes for runtime
+Filament Module that contributes thirteen tier-2 ObjectTypes for runtime
 operational concerns (configuration, migration, SLI, SLO, alert, runbook,
-incident, deployment, maintenance plan). Operational specs need extractable graph entities for
+incident, deployment, maintenance plan, stage gate, cut-over, rollback,
+retirement). Operational specs need extractable graph entities for
 what a system is configured to do, what it promises, how it is remediated, and
 what actually happened; this module ships those ObjectTypes (with their
 templates and schemas) so that authors, reviewers, and agent generators share
@@ -82,10 +83,12 @@ one authoritative definition of what the module activates against
   (`agent-ix/filament-core-data#21`, `#22`, `#23`) and published only behind the
   promotion gate (`agent-ix/quoin#290`); the semantic-core language packages are
   `agent-ix/filament-core-data#11`. None is produced or faked here.
-- Extraction of the declared-but-not-yet-extracted keys (`scopes`, `configures`,
-  `rollback`, `migrates`, `dependsOn`, `measures`, `objective`, `constrains`,
-  `conditions`, `escalatesTo`, `references`, `steps`, `remediates`, `evidence`,
-  `correlates`, `breaches`, `triggers`, `rollout`, `deploys`, `relations`) from
+- Extraction of the declared-but-not-yet-extracted keys (`scopes_decl`,
+  `configures`, `rollback_decl`, `migrates`, `depends_on`, `measures`,
+  `objective_decl`, `constrains`, `conditions_decl`, `escalates_to`,
+  `references`, `ordered_steps_decl`, `remediates`, `evidence_decl`,
+  `correlates`, `breaches`, `triggers`, `rollout_decl`, `deploys`,
+  `relations`) from
   Markdown: the mapping is owned by `agent-ix/quoin#335` (FR-071/FR-072 define
   `Properties`, `Invariants`, and `Operations` only) and the extractor by
   `agent-ix/quire-rs` once the mapping is published; the schemas declare the
@@ -109,7 +112,7 @@ one authoritative definition of what the module activates against
 ### System Description
 
 `spec-objects-operational` is a data-only npm package that publishes a Filament
-Module manifest declaring nine tier-2 ObjectTypes for operational modelling,
+Module manifest declaring thirteen tier-2 ObjectTypes for operational modelling,
 with JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core` and
 authoring skeletons. It ships no runtime code. The
 manifest is activated against `filament-core-service` over its HTTP API, which

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/StageStatus.json",
+  "type": "string",
+  "enum": [
+    "open",
+    "closed"
+  ]
+}

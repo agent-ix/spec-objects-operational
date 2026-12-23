@@ -10,13 +10,13 @@
       },
       "minItems": 1
     },
-    "conditions": {
+    "conditions_decl": {
       "type": "array",
       "items": {
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/AlertCondition.json"
       }
     },
-    "escalatesTo": {
+    "escalates_to": {
       "type": "array",
       "items": {
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
@@ -38,5 +38,5 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "An alert: a firing condition over an indicator.\n\n`fields` is forbidden by the seal — an alert declares a condition, not data.\n`clauses` is optional and carries the condition when present; `conditions` carries the\nsame condition in typed form once the extractor populates it."
+  "description": "An alert: a firing condition over an indicator.\n\n`fields` is forbidden by the seal — an alert declares a condition, not data.\n`clauses` is optional and carries the condition when present; `conditions_decl` carries the\nsame condition in typed form once the extractor populates it."
 }

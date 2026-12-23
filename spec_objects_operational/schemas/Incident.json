@@ -17,19 +17,19 @@
       "type": "string",
       "pattern": "^reporting-clock/v1$"
     },
-    "evidence": {
+    "evidence_decl": {
       "type": "array",
       "items": {
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/EvidenceRef.json"
       }
     },
-    "hazards": {
+    "hazards_decl": {
       "type": "array",
       "items": {
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
       }
     },
-    "anomalies": {
+    "anomalies_decl": {
       "type": "array",
       "items": {
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
@@ -69,7 +69,7 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "An incident: something that happened.\n\nThis is the module's one observed-execution type and the only model that\ndemands an occurrence identity when `fields` is present — at least one identity field (which\nincident it was) and at least one `Timestamp` field (when it was). The\nsecond `contains` predicate is expressed through `allOf`, because JSON\nSchema admits one `contains` per array.\n\n`Incident` is also the only model that declares `evidence`, which is what\nmakes the operational evidence mapping canonical: exactly one key on exactly\none type, referencing that family's records by `SemanticId` and copying none\nof their fields.",
+  "description": "An incident: something that happened.\n\nThis is the module's one observed-execution type and the only model that\ndemands an occurrence identity when `fields` is present — at least one identity field (which\nincident it was) and at least one `Timestamp` field (when it was). The\nsecond `contains` predicate is expressed through `allOf`, because JSON\nSchema admits one `contains` per array.\n\n`Incident` is also the only model that declares `evidence_decl`, which is what\nmakes the operational evidence mapping canonical: exactly one key on exactly\none type, referencing that family's records by `SemanticId` and copying none\nof their fields.",
   "allOf": [
     {
       "properties": {

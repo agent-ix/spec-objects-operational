@@ -20,7 +20,7 @@
       },
       "minItems": 1
     },
-    "rollout": {
+    "rollout_decl": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RolloutDecl.json"
     },
     "deploys": {
@@ -29,7 +29,7 @@
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
       }
     },
-    "dependsOn": {
+    "depends_on": {
       "type": "array",
       "items": {
         "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
@@ -51,7 +51,7 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "A deployment: a released, running instance of a deployable and its lifecycle\noperations.\n\n`fields` carries the release identity, so at least one row is an identity\nfield; `operations` carries the lifecycle actions (deploy, roll back, scale)\nand has at least one item. `rollout` is the declared release strategy, never\nan executed rollout.",
+  "description": "A deployment: a released, running instance of a deployable and its lifecycle\noperations.\n\n`fields` carries the release identity, so at least one row is an identity\nfield; `operations` carries the lifecycle actions (deploy, roll back, scale)\nand has at least one item. `rollout_decl` is the declared release strategy, never\nan executed rollout.",
   "allOf": [
     {
       "properties": {
