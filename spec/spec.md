@@ -51,7 +51,7 @@ one authoritative definition of what the module activates against
 - The semantic-module contract (issue #6): a TypeSpec source importing
   `@agent-ix/semantic-core`, the emitted JSON Schema per object type
   shipped under `spec_objects_operational/schemas/`, the manifest `semantic`
-  block with reference-form `data_schema`, and the skeletons rewritten as
+  block with reference-form `data_schema`, and the templates rewritten as
   executable typed fixtures with negative counterparts.
 - The separation of standing definitions (configuration, migration, SLI, SLO,
   alert, runbook, deployment) from the one observed-execution type (incident),
@@ -114,7 +114,7 @@ one authoritative definition of what the module activates against
 `spec-objects-operational` is a data-only npm package that publishes a Filament
 Module manifest declaring thirteen tier-2 ObjectTypes for operational modelling,
 with JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core` and
-authoring skeletons. It ships no runtime code. The
+authoring templates. It ships no runtime code. The
 manifest is activated against `filament-core-service` over its HTTP API, which
 registers the declared archetypes, object types, grammars, and artifact types.
 
@@ -133,7 +133,7 @@ through the maintainer's story of declaring those types against semantic-core
 (`usecase/`) to the functional requirements (`functional/`): FR-001 activates
 the manifest against `filament-core`; FR-002 emits the schemas; FR-003 declares
 the semantic contract in the manifest; FR-004 fixes each type's role-distinct
-schema; FR-005 makes the skeletons executable fixtures; FR-006 keeps a declaration key optional where its source section is. Integration tests in `integration/` verify
+schema; FR-005 makes the templates executable fixtures; FR-006 keeps a declaration key optional where its source section is. Integration tests in `integration/` verify
 the activation and Quoin-install boundaries; the third external boundary, the
 Quire engine (loader, extraction, record surface), has no IT artifact of its
 own — the FR-003 and FR-005 test harness is this module's Quire contract test,

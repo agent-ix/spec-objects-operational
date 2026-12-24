@@ -150,4 +150,4 @@ occurrence field at all.
 
 - **Upstream**: semantic-core FR-031 (`ix://agent-ix/filament-core-data/FR-031`); quoin FR-071 (`ix://agent-ix/quoin/FR-071`) for the measured-field and identity readings; the `agent-ix/quoin#267` evidence record family
 - **Build**: [FR-002](./FR-002-emitted-json-schemas.md) emits these models
-- **Downstream**: [FR-005](./FR-005-executable-skeletons.md); `agent-ix/quire-contract-ir#52` and `agent-ix/filament-core-data#36` read these schemas as fixtures
+- **Downstream**: [FR-005](./FR-005-executable-templates.md); `agent-ix/quire-contract-ir#52` and `agent-ix/filament-core-data#36` read these schemas as fixtures

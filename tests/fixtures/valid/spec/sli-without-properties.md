@@ -4,7 +4,7 @@ title: "CacheHitRatio"
 type: sli
 object: sli
 ---
-<!-- sli authoring skeleton (spec-objects-operational). Fill the query with
+<!-- sli authoring template (spec-objects-operational). Fill the query with
      the real measurement. Contract (manifest body_extraction):
      - Frontmatter MUST carry id, title, type: sli, object: sli.
      - "## Properties" (H2): the typed measurement. Header exactly

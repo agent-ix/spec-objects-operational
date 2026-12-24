@@ -4,12 +4,12 @@ title: "ArtifactStoreMaintenancePlan"
 type: maintenance_plan
 object: maintenance_plan
 ---
-<!-- maintenance_plan authoring skeleton (spec-objects-operational). Contract
+<!-- maintenance_plan authoring template (spec-objects-operational). Contract
      (manifest body_extraction):
      - Frontmatter MUST carry id, title, type: maintenance_plan,
        object: maintenance_plan.
      - A maintenance plan declares PROCEDURES, not data: MaintenancePlan.json
-       forbids `fields`, so this skeleton carries NO "## Properties" section.
+       forbids `fields`, so this template carries NO "## Properties" section.
        It records who is accountable; it assigns no score, class or
        acceptability.
      - "## Operations" (H2, at least one operation when present): one

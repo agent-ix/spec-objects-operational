@@ -19,7 +19,7 @@ See https://github.com/agent-ix/quire-cli#install for details.
 ## Install this module via npm
 
 This module is also published as a config-only npm package: `@agent-ix/spec-objects-operational`.
-The package root **is** the Filament module (`manifest.yaml` + schemas/skeletons),
+The package root **is** the Filament module (`manifest.yaml` + schemas/templates),
 so it works directly as a `--module` target or via quoin's `package:` source.
 
 ```bash
@@ -64,10 +64,10 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-operati
 - `spec_objects_operational/manifest.yaml` is written by hand: the semantic
   block, thirteen exported object types, their allowed links, Markdown extraction
   and the `configuration-scope` lint rule.
-- `spec_objects_operational/skeletons/` holds one starter artifact per object
+- `spec_objects_operational/templates/` holds one starter artifact per object
   type, plus `sysml` fence alternates for configuration, SLI and deployment.
 
-The npm package ships only the manifest, schemas, skeletons, README and
+The npm package ships only the manifest, schemas, templates, README and
 LICENSE; `scripts/stage-npm.mjs` stages them at pack time.
 
 ## How this module is used
@@ -102,7 +102,7 @@ tests. There is no Python.
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_operational/schemas/ from typespec/main.tsp
 make modules        # npm ci in tools/: the pinned Quire CLI
-make test           # cargo test: Quire over tests/fixtures and the skeletons
+make test           # cargo test: Quire over tests/fixtures and the templates
 make lint           # schemas-check, cargo fmt --check, clippy
 ```
 
@@ -113,8 +113,8 @@ adds one file and must raise every diagnostic its `expected-diagnostic.txt`
 names. `records` checks what `quire extract --semantic` reads from the valid
 corpus (resolved types, availability per type, the table and `sysml` forms,
 the measurement and occurrence rows, documents without the optional sections)
-and that `quire lint` applies the `configuration-scope` rule. `skeletons`
-validates each shipped skeleton against this module. The corpus writes its
+and that `quire lint` applies the `configuration-scope` rule. `templates`
+validates each shipped template against this module. The corpus writes its
 invariants as `filament` clauses, because strict validation refuses `ocl`
 clauses Quire carries unchecked. The Cargo package is test-only: it is never
 published and is not in the npm package.

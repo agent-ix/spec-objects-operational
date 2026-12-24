@@ -40,9 +40,9 @@ this module maps to it rather than minting a second one.
 These examples clarify the maintainer's expectations. They are illustrative
 only, not test cases and not verification criteria.
 
-### US-001-EX-1: A configuration skeleton extracts to typed parameters
+### US-001-EX-1: A configuration template extracts to typed parameters
 
-- **Given** the `configuration` skeleton with a `| Field | Type | Multiplicity | Constraints |` table
+- **Given** the `configuration` template with a `| Field | Type | Multiplicity | Constraints |` table
 - **When** Quire extracts it under this module
 - **Then** the record carries one `FieldDecl` per row, at least one row declares a default, and the record validates against the shipped `Configuration.json`
 
@@ -62,7 +62,7 @@ only, not test cases and not verification criteria.
 
 Approaches discussed: hand-authoring one JSON Schema per type; generating the
 schemas from a TypeSpec package that imports `@agent-ix/semantic-core`;
-deriving the schemas from the skeletons; duplicating the `agent-ix/quoin#267`
+deriving the schemas from the templates; duplicating the `agent-ix/quoin#267`
 evidence-record fields onto `incident`. Only the TypeSpec route keeps one
 source for the grammar and its vocabulary, and only a reference (rather than a
 copy) of the evidence record keeps one record family; both are the routes the
@@ -80,7 +80,7 @@ functional and non-functional requirements.
 Upstream: semantic-core on the public npm registry, the module-manifest schema
 with the `semantic` block, Quire with `extract_semantic`, and the
 `agent-ix/quoin#267` evidence-record family this module maps to. Downstream:
-the frontends that read this module's skeletons as fixtures.
+the frontends that read this module's templates as fixtures.
 
 ## Priority and Risk (Informative)
 
@@ -103,4 +103,4 @@ Traces to [StR-001](../stakeholder/StR-001-module-activation.md); implemented
 by [FR-002](../functional/FR-002-emitted-json-schemas.md),
 [FR-003](../functional/FR-003-semantic-manifest-contract.md),
 [FR-004](../functional/FR-004-role-schemas.md), and
-[FR-005](../functional/FR-005-executable-skeletons.md).
+[FR-005](../functional/FR-005-executable-templates.md).

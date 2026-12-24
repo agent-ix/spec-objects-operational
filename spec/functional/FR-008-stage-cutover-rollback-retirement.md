@@ -35,7 +35,7 @@ a relationship.
   `window` and `reporting_clock_schema` cannot be renamed, so a `## Target`,
   `## Window` or `## Reporting Clock Schema` section raises a warning.
 - Each of the four types admits `clauses`, authored under `## Invariants` and
-  required by none ([FR-005](./FR-005-executable-skeletons.md)).
+  required by none ([FR-005](./FR-005-executable-templates.md)).
 - `stage_gate`: `Stage Status` (`open` or `closed`), `Entry Criteria` and
   `Exit Criteria` (`Criterion | Met`, `Met` being `yes` or `no`), and when
   recorded `Gate Evidence` (`Reference | Date`), `Decision` (`approved`,

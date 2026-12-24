@@ -1,7 +1,7 @@
-//! Each shipped skeleton validates against this module with no error.
+//! Each shipped template validates against this module with no error.
 //!
-//! A skeleton is checked alone, so warnings that only a corpus resolves (type
-//! cells naming other skeletons, unchecked OCL) are allowed; the valid corpus
+//! A template is checked alone, so warnings that only a corpus resolves (type
+//! cells naming other templates, unchecked OCL) are allowed; the valid corpus
 //! carries the same declarations, with `filament` clauses, under `--strict`.
 
 mod support;
@@ -26,31 +26,31 @@ fn exports() -> Vec<String> {
 
 /// Implements: FR-005-AC-1, FR-003-AC-4.
 #[test]
-fn every_skeleton_validates_with_no_error() {
-    let dir = root().join("spec_objects_operational").join("skeletons");
-    let mut skeletons: Vec<_> = fs::read_dir(&dir)
-        .expect("skeletons dir")
-        .map(|entry| entry.expect("skeleton").path())
+fn every_template_validates_with_no_error() {
+    let dir = root().join("spec_objects_operational").join("templates");
+    let mut templates: Vec<_> = fs::read_dir(&dir)
+        .expect("templates dir")
+        .map(|entry| entry.expect("template").path())
         .filter(|path| path.extension().is_some_and(|ext| ext == "md"))
         .collect();
-    skeletons.sort();
+    templates.sort();
     let exported = exports();
     assert_eq!(exported.len(), 13, "{exported:?}");
     for name in &exported {
         assert!(
             dir.join(format!("{name}.md")).is_file(),
-            "no skeleton for {name}"
+            "no template for {name}"
         );
     }
     let mut failures = Vec::new();
-    for skeleton in skeletons {
+    for template in templates {
         let output = Command::new(quire())
             .arg("validate")
             .args(module_args())
-            .arg(&skeleton)
+            .arg(&template)
             .output()
             .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()));
-        let path = skeleton.display().to_string();
+        let path = template.display().to_string();
         let text = format!(
             "{}\n{}",
             String::from_utf8_lossy(&output.stdout),

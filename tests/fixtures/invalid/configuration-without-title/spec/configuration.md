@@ -3,7 +3,7 @@ id: CFG-001
 type: configuration
 object: configuration
 ---
-<!-- configuration authoring skeleton (spec-objects-operational). Fill every
+<!-- configuration authoring template (spec-objects-operational). Fill every
      section with substantive content. Contract (manifest body_extraction):
      - Frontmatter MUST carry id, title, type: configuration, AND
        object: configuration (the `object:` key is what makes Quire run the

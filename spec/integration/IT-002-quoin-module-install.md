@@ -32,7 +32,7 @@ restored.
 ## Inputs
 
 The module directory `spec_objects_operational/` from this branch, containing
-`manifest.yaml`, `schemas/`, and `skeletons/`.
+`manifest.yaml`, `schemas/`, and `templates/`.
 
 ## Test Procedure
 
