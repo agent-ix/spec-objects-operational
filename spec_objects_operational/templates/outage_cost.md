@@ -8,7 +8,7 @@ relationships:
   - {type: assesses_outage_for, target: "ix://example-org/example-kb/AST-001"}
   - {type: assessed_by, target: "ix://example-org/example-kb/PRN-001"}
 ---
-<!-- outage_cost authoring skeleton. Record the assessed system and assessor
+<!-- outage_cost authoring template. Record the assessed system and assessor
      above, then one or more impact rows at each of the four horizons. Amount
      and Currency are both present for quantified money losses and both absent
      for other impacts. -->

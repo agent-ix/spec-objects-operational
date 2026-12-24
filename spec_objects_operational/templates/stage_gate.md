@@ -4,7 +4,7 @@ title: "LedgerPilotStage"
 type: stage_gate
 object: stage_gate
 ---
-<!-- stage_gate authoring skeleton (spec-objects-operational). Contract:
+<!-- stage_gate authoring template (spec-objects-operational). Contract:
      - Each value is its own "##" section: one inline-code line, or one table.
      - Stage Status is open or closed. A closed stage carries Gate Evidence,
        Decision (approved, rejected, deferred) and Approver.

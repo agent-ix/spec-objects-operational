@@ -4,7 +4,7 @@ title: "CacheRelease"
 type: deployment
 object: deployment
 ---
-<!-- deployment authoring skeleton (spec-objects-operational). Contract
+<!-- deployment authoring template (spec-objects-operational). Contract
      (manifest body_extraction):
      - Frontmatter MUST carry id, title, type: deployment,
        object: deployment.

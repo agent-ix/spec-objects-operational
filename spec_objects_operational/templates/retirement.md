@@ -4,7 +4,7 @@ title: "OldLedgerRetirement"
 type: retirement
 object: retirement
 ---
-<!-- retirement authoring skeleton (spec-objects-operational). Contract:
+<!-- retirement authoring template (spec-objects-operational). Contract:
      - Each value is its own "##" section: one inline-code line, or one table.
      - All sections are required. Action is retained or destroyed, and each
        data row names its rule.

@@ -60,7 +60,7 @@ lexicon entry keeps its meaning.
 |----|----------|--------------|
 | FR-003-AC-1 | The loaded `semantic` block equals the eight admitted keys with the values above, and `exports` equals the seventeen object-type names. | Test |
 | FR-003-AC-3 | The `id`, `title` and `type` frontmatter locators and each object type's defining locators are `required: true`. | Test |
-| FR-003-AC-4 | The Quire CLI loads all seventeen archetypes from the module directory and each validates and extracts in the strict corpus. Linked recovery templates validate with their synthetic linked records in that corpus; standalone skeletons without linked records report no `semantic.*` load failure. | Test |
+| FR-003-AC-4 | The Quire CLI loads all seventeen archetypes from the module directory and each validates and extracts in the strict corpus. Linked recovery templates validate with their synthetic linked records in that corpus; standalone templates without linked records report no `semantic.*` load failure. | Test |
 | FR-003-AC-5 | `quoin module install path:<module dir>` exits zero and `quoin module` lists `spec-objects-operational`; the previously installed entry is restored afterwards. | Demonstration |
 | FR-003-AC-6 | A manifest copy whose `semantic` block gains a key `foo` is refused by Quire's loader naming `foo`. | Test |
 | FR-003-AC-7 | Every lexicon definition is a single whole scalar with no truncation-minted key, and the three definitions `agent-ix/spec-objects-operational#5` names carry their restored wording. | Test |

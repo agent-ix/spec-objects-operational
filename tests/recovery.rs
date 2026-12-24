@@ -108,7 +108,7 @@ fn shipped_recovery_templates_validate_with_their_synthetic_links() {
     copy_tree(&corpus(), &copied);
     for name in ["recovery_plan.md", "recovery_draft.md", "outage_cost.md"] {
         fs::copy(
-            root().join("spec_objects_operational/skeletons").join(name),
+            root().join("spec_objects_operational/templates").join(name),
             copied.join("spec").join(name),
         )
         .expect("copy shipped recovery template into the full corpus");

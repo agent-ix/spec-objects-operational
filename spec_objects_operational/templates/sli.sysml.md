@@ -4,7 +4,7 @@ title: "ArtifactStoreAvailability"
 type: sli
 object: sli
 ---
-<!-- sli authoring skeleton, alternate Properties form. Declares exactly the
+<!-- sli authoring template, alternate Properties form. Declares exactly the
      same fields as sli.md, authored as one `sysml` fence instead of the
      typed table (FR-005-AC-2). One artifact carries one form; the alternate
      is a separate file, never a second block in the same artifact. -->
