@@ -3,7 +3,7 @@ id: FR-010
 title: "Say which evidence an incident record shows"
 type: FR
 relationships:
-  - target: "ix://agent-ix/quire-rs/FR-105"
+  - target: "ix://agent-ix/quire-rs/FR-106"
     type: references
   - target: "ix://agent-ix/spec-artifacts-process/FR-029"
     type: references
@@ -46,6 +46,6 @@ where a record holds each fact.
 
 ## Dependencies
 
-- **Upstream**: [FR-007](./FR-007-incident-notices-and-recovery.md), spec-artifacts-process FR-029 for the kinds, and quire-rs FR-105
-  for how `provides` is read. An engine without FR-105 ignores `provides`.
+- **Upstream**: [FR-007](./FR-007-incident-notices-and-recovery.md), spec-artifacts-process FR-029 for the kinds, and quire-rs FR-106
+  for how `provides` is read. An engine without FR-106 ignores `provides`.
 - **Downstream**: the clause packs, which name the kinds.
