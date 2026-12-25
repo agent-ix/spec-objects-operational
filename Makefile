@@ -14,7 +14,7 @@ CARGO ?= cargo
 # FR-108, FR-109). No published quire-cli carries them. The engine is named by
 # an ssh URL because Cargo only patches a source with a different one.
 QUIRE_CLI_REV := 95af40576a3233f95c4f56dfe9889ecb8ca9c1ff
-QUIRE_RS_REV := ec3021512afacbcf728a90987f5ffcf00907b0cc
+QUIRE_RS_REV := dab1c83347a76fd9d09c95ad637f8cde9949d5da
 QUIRE_PATCH := patch."https://github.com/agent-ix/quire-rs".quire-rs
 
 .PHONY: help
