@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/BackupFrontmatter.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "backup"
+    },
+    "object": {
+      "type": "string",
+      "const": "backup"
+    },
+    "interval_minutes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PositiveAmount.json"
+    },
+    "retention_days": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PositiveAmount.json"
+    },
+    "checked_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordDate.json"
+    },
+    "check_result": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PassFail.json"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/AuthoredLink.json"
+      },
+      "description": "Exactly one `backs_up`.",
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "backs_up"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    }
+  },
+  "required": [
+    "object",
+    "interval_minutes",
+    "retention_days",
+    "relationships"
+  ],
+  "description": "Frontmatter Quire reads for a backup before extraction."
+}

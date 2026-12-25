@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillValidity.json",
+  "type": "object",
+  "properties": {
+    "start": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateOrDateTime.json"
+    },
+    "end": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateOrDateTime.json"
+    }
+  },
+  "required": [
+    "start",
+    "end"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "From the date the drill's result holds to the date the next test is due.\n\nReader rules JSON Schema cannot express: `end` is after `start`, and no later\nthan the drill's `ended` plus the target's `test_interval_days`."
+}

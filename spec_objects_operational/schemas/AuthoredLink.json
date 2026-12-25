@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/AuthoredLink.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/Identifier.json"
+    },
+    "target": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    }
+  },
+  "required": [
+    "type",
+    "target"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Frontmatter relationship as authored before Quire resolves its target."
+}

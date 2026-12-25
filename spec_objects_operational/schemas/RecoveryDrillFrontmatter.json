@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryDrillFrontmatter.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "recovery_drill"
+    },
+    "object": {
+      "type": "string",
+      "const": "recovery_drill"
+    },
+    "record_source": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillRecordSource.json"
+    },
+    "environment": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "started": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateTime.json"
+    },
+    "ended": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateTime.json"
+    },
+    "result": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PassFail.json"
+    },
+    "measured_downtime_minutes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WholeAmount.json"
+    },
+    "measured_data_loss_minutes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WholeAmount.json"
+    },
+    "validity_interval": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillValidity.json"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/AuthoredLink.json"
+      },
+      "description": "Exactly one each of `drills`, `follows`, `restores_from` and\n`measured_against`, and at least one `performed_by`.",
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "drills"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "follows"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "restores_from"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "measured_against"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "performed_by"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "object",
+    "record_source",
+    "environment",
+    "started",
+    "ended",
+    "result",
+    "measured_downtime_minutes",
+    "measured_data_loss_minutes",
+    "validity_interval",
+    "relationships"
+  ],
+  "description": "Frontmatter Quire reads for a recovery drill before extraction."
+}

@@ -1,0 +1,12 @@
+manifest_version: 1.0.0
+name: spec-objects-operational-test-governance
+version: 0.0.0
+description: 'Test-only stand-in for the governance types the recovery records link to. Never packed.'
+# Only what the recovery tests read: a system with its criticality, an owner
+# and a person.
+object_types:
+- name: governed_asset
+  allowed_links:
+    owned_by_unit: [organizational_unit]
+- name: organizational_unit
+- name: principal

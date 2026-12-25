@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryTarget.json",
+  "type": "object",
+  "properties": {
+    "max_downtime_minutes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WholeAmount.json"
+    },
+    "max_data_loss_minutes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WholeAmount.json"
+    },
+    "test_interval_days": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PositiveAmount.json"
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ClauseRef.json"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "max_downtime_minutes",
+    "max_data_loss_minutes",
+    "test_interval_days"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "How long a system may be down and how much data it may lose."
+}

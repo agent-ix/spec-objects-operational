@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryDrill.json",
+  "type": "object",
+  "properties": {
+    "record_source": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillRecordSource.json"
+    },
+    "environment": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "started": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateTime.json"
+    },
+    "ended": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateTime.json"
+    },
+    "result": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PassFail.json"
+    },
+    "measured_downtime_minutes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WholeAmount.json"
+    },
+    "measured_data_loss_minutes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WholeAmount.json"
+    },
+    "validity_interval": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillValidity.json"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillStep.json"
+      },
+      "minItems": 1
+    },
+    "corrective_actions": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/CorrectiveAction.json"
+      },
+      "minItems": 1
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ClauseRef.json"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "record_source",
+    "environment",
+    "started",
+    "ended",
+    "result",
+    "measured_downtime_minutes",
+    "measured_data_loss_minutes",
+    "validity_interval",
+    "steps"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One recovery drill of one system. A passed drill has every step passed; a\nfailed drill states its corrective actions. A later drill is a new record.\n\nReader rule JSON Schema cannot express: `ended` is not before `started`.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "passed"
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "then": {
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "result": {
+                  "const": "passed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "failed"
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "then": {
+        "required": [
+          "corrective_actions"
+        ]
+      }
+    }
+  ]
+}

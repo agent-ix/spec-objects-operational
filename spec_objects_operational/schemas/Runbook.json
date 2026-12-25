@@ -16,6 +16,14 @@
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RunbookStep.json"
       }
     },
+    "restore_order": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RestoreStep.json"
+      },
+      "minItems": 1,
+      "description": "Read from `## Restore Order`."
+    },
     "remediates": {
       "type": "array",
       "items": {
