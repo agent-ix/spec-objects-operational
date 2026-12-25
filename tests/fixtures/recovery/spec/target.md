@@ -5,7 +5,7 @@ type: recovery_target
 object: recovery_target
 max_downtime_minutes: 240
 max_data_loss_minutes: 15
-test_interval_days: 180
+test_interval_days: 36500
 relationships:
   - {type: target_for, target: "ix://example-org/example-kb/AST-001"}
   - {type: set_by, target: "ix://example-org/example-kb/PRN-001"}
@@ -19,4 +19,4 @@ relationships:
 # [RTG-001] OrderServiceRecoveryTarget
 
 The order service is back within four hours and loses at most fifteen minutes
-of orders. This is tested twice a year.
+of orders.

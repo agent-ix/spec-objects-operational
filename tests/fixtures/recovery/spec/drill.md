@@ -10,11 +10,11 @@ ended: 2026-12-01T04:30Z
 result: passed
 measured_downtime_minutes: 150
 measured_data_loss_minutes: 10
-# start is the day the result holds from; end is the date the next test is due,
-# no later than ended plus the target's test_interval_days.
+# The interval is far longer than a real one so that this example stays in
+# effect; the target's test_interval_days allows it.
 validity_interval:
   start: 2026-12-01
-  end: 2027-05-30
+  end: 2125-01-01
 relationships:
   - {type: drills, target: "ix://example-org/example-kb/AST-001"}
   - {type: follows, target: "ix://example-org/example-kb/RUN-001"}

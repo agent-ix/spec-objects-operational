@@ -6,3 +6,9 @@ object: governed_asset
 criticality: medium
 ---
 # ReportService
+
+## Relationships
+
+| Name | Verb | Target | Multiplicity |
+|---|---|---|---|
+| reads orders | depends_on | ix://example-org/example-kb/AST-001 | 0..* |

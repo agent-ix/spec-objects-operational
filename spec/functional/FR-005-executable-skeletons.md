@@ -37,7 +37,7 @@ refuse.
   each holding the file it changes or adds and an `expected-diagnostic.txt`
   naming the diagnostics it must produce.
 - The Quire CLI (`quire validate`, `quire extract --semantic`, `quire lint`),
-  pinned in `tools/package.json` (see Behavior).
+  pinned in the `Makefile` (see Behavior).
 
 ## Outputs
 
@@ -70,7 +70,7 @@ refuse.
 - Where the kernel form is the authority, no test SHALL assert agreement between it and its typed key, because the typed key is absent from every extracted record today; agreement becomes assertable only when the mapping lands.
 - Each invalid case SHALL fail `quire validate --okf --strict` over the valid corpus with a finding, on one of the case's files, that carries each line of its `expected-diagnostic.txt`, covering at least: a configuration with an identity row (`semantic.record-invalid`), a migration carrying an `applied_at` `Timestamp` row (`semantic.record-invalid`), an SLI whose only field carries no unit (`semantic.record-invalid`), an alert carrying a `## Properties` table (`semantic.record-invalid`), a runbook whose `## Operations` declares no operation (`semantic.record-invalid`), an incident with no `Timestamp` row (`semantic.record-invalid`), a `## Properties` section carrying both a table and a fence (`semantic.properties-both-forms`), an operation whose `Post:` names an undeclared clause (`semantic.dangling-clause-ref`), and a `Type` token that is not an `Identifier` (`semantic.invalid-type-token`); the last three re-check the engine's published diagnostics under this module's schemas rather than re-specify them.
 - Because many cases expect the same `semantic.record-invalid` code, each such case SHALL additionally name a substring of the failing schema location, keyword, or offending declaration, so a case cannot pass on a refusal it did not intend.
-- The module SHALL pin `@agent-ix/quire-cli` to an exact version in `tools/package.json`, installed from public npm by `make modules`. It is a test-only tool and is never packed.
+- The module SHALL pin the Quire CLI as a `quire-cli` commit and a `quire-rs` engine commit in the `Makefile`; `make modules` builds it under `target/quire-cli/`. It is a test-only tool and is never packed.
 - If the Quire CLI is absent, then every Quire test SHALL fail — not skip — with a message naming `make modules`, so that no matrix row can pass or be reported green without the engine under test.
 - Only a criterion this specification names as blocked SHALL be exempt from the previous rule, as an explicit expected failure naming the blocking issue. Today no criterion is.
 
@@ -95,7 +95,7 @@ refuse.
 | FR-005-AC-8 | Every skeleton `title` matches the `Identifier` pattern, is unique across the skeletons, and is not a `KernelScalar` name; every skeleton frontmatter carries `object` equal to `type`. (Amended 2026-12-20: the test corpus resolves every `Type` cell naming a skeleton title, which FR-005-AC-3 checks; the rest is verified by inspection.) | Inspection |
 | FR-005-AC-9 | The `sli` and `slo` skeletons each extract at least one field carrying `type.unit`, and the `incident` skeleton extracts at least one `identity` field and one field whose `type.target` is `Timestamp`. | Test |
 | FR-005-AC-10 | With the Quire CLI absent, every Quire test fails — none is skipped or reported green — with a message naming `make modules`. (Amended 2026-12-20: before, the Quire wheel and `poetry install`.) | Inspection |
-| FR-005-AC-11 | `tools/package.json` pins `@agent-ix/quire-cli` to an exact version from public npm, and the npm package does not ship `tools/`. (Amended 2026-12-20: before, `pyproject.toml` pinned the Quire wheel from `internal-pypi`.) | Inspection |
+| FR-005-AC-11 | The `Makefile` pins a full `quire-cli` commit and a full `quire-rs` commit, and the npm package ships no test tool. (Amended 2026-12-25: before, `tools/package.json` pinned a published `@agent-ix/quire-cli`, which lacks the checks of [FR-011](./FR-011-recovery-target-backup-and-drill.md).) | Inspection |
 
 ## Dependencies
 

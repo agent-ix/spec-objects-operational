@@ -137,7 +137,7 @@ schema; FR-005 makes the skeletons executable fixtures; FR-006 keeps a declarati
 the activation and Quoin-install boundaries; the third external boundary, the
 Quire engine (loader, extraction, record surface), has no IT artifact of its
 own — the FR-003 and FR-005 test harness is this module's Quire contract test,
-and the Quire CLI version is pinned once in `tools/package.json` (FR-005 Inputs). The Test Matrix in
+and the Quire CLI version is pinned once in the `Makefile` (FR-005 Inputs). The Test Matrix in
 `tests.md` records every criterion's test case.
 
 ## References

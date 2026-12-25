@@ -101,10 +101,13 @@ See https://github.com/agent-ix/quire-cli#usage-instructions.
 The tooling is the official TypeSpec compiler for the types and Rust for the
 tests. There is no Python.
 
+`make modules` builds the Quire CLI from source with the engine commit named in
+the `Makefile`, and reads that engine over SSH from GitHub.
+
 ```bash
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_operational/schemas/ from typespec/main.tsp
-make modules        # npm ci in tools/: the pinned Quire CLI
+make modules        # build the pinned Quire CLI into target/quire-cli/
 make test           # cargo test: Quire over tests/fixtures and the skeletons
 make lint           # schemas-check, cargo fmt --check, clippy
 ```

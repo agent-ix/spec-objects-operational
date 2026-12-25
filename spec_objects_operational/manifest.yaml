@@ -75,11 +75,25 @@ edge_types:
   restores_from: {description: "The backup a recovery drill restored from.", category: traceability}
   measured_against: {description: "The recovery target a drill was measured against.", category: traceability}
   performed_by: {description: "Who ran a recovery drill.", category: governance}
-# FR-011: what is reported. A critical system needs a backup and a
-# passed drill; dependency links hold no cycle.
+# FR-011: what is reported about the recovery records. A finding under a check
+# listed in `grammar_severity` is an error; the others are warnings, which
+# `--strict` also fails.
+grammar_severity:
+  trace:drill-over-target: error
+  trace:drill-valid-too-long: error
+  trace:drill-clock-order: error
+  trace:drill-of-another-system: error
+  trace:restore-order: error
 traceability:
   acyclic_edges: [depends_on]
   required_relations:
+  - name: critical-system-has-owner
+    from: governed_asset
+    where: {field: criticality, values: [critical]}
+    edges: [owned_by_unit]
+    to: [organizational_unit, team]
+    direction: outgoing
+    check: critical-system-without-owner
   - name: critical-system-has-backup
     from: governed_asset
     where: {field: criticality, values: [critical]}
@@ -93,8 +107,70 @@ traceability:
     edges: [drills]
     to: [recovery_drill]
     to_where: {field: result, values: [passed]}
+    to_require:
+    - {field: validity_interval, in_effect: true}
     direction: incoming
     check: critical-system-without-passed-drill
+  field_limits:
+  - name: drill-downtime-within-target
+    from: [recovery_drill]
+    where: {field: result, values: [passed]}
+    field: measured_downtime_minutes
+    link: {edges: [measured_against], direction: outgoing, to: [recovery_target]}
+    at_most: {amount: max_downtime_minutes}
+    check: drill-over-target
+  - name: drill-data-loss-within-target
+    from: [recovery_drill]
+    where: {field: result, values: [passed]}
+    field: measured_data_loss_minutes
+    link: {edges: [measured_against], direction: outgoing, to: [recovery_target]}
+    at_most: {amount: max_data_loss_minutes}
+    check: drill-over-target
+  - name: drill-validity-within-test-interval
+    from: [recovery_drill]
+    field: validity_interval.end
+    link: {edges: [measured_against], direction: outgoing, to: [recovery_target]}
+    at_most: {time: ended, plus: test_interval_days, unit: days}
+    check: drill-valid-too-long
+  # A wrong `ended` in the future cannot stretch the validity.
+  - name: drill-validity-from-its-start
+    from: [recovery_drill]
+    field: validity_interval.end
+    link: {edges: [measured_against], direction: outgoing, to: [recovery_target]}
+    at_most: {time: validity_interval.start, plus: test_interval_days, unit: days}
+    check: drill-valid-too-long
+  - name: drill-starts-before-it-ends
+    from: [recovery_drill]
+    field: started
+    at_most: {time: ended}
+    check: drill-clock-order
+  row_order:
+  - name: restore-order-follows-dependencies
+    from: [runbook]
+    section: Restore Order
+    order_column: Order
+    item_column: System
+    after: {edges: [depends_on], direction: outgoing, to: [governed_asset]}
+    check: restore-order
+  link_agreement:
+  - name: drill-target-is-for-the-drilled-system
+    from: [recovery_drill]
+    subject: {edges: [drills], direction: outgoing, to: [governed_asset]}
+    link: {edges: [measured_against], direction: outgoing, to: [recovery_target]}
+    reaches: {edges: [target_for], direction: outgoing, to: [governed_asset]}
+    check: drill-of-another-system
+  - name: drill-backup-is-of-the-drilled-system
+    from: [recovery_drill]
+    subject: {edges: [drills], direction: outgoing, to: [governed_asset]}
+    link: {edges: [restores_from], direction: outgoing, to: [backup]}
+    reaches: {edges: [backs_up], direction: outgoing, to: [governed_asset]}
+    check: drill-of-another-system
+  - name: drill-runbook-restores-the-drilled-system
+    from: [recovery_drill]
+    subject: {edges: [drills], direction: outgoing, to: [governed_asset]}
+    link: {edges: [follows], direction: outgoing, to: [runbook]}
+    lists: {section: Restore Order, item_column: System}
+    check: drill-of-another-system
 object_types:
 - name: configuration
   roles: [configurable]

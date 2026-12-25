@@ -3,18 +3,26 @@
 # =============================================================================
 # The types are defined once, in typespec/main.tsp, and emitted to JSON Schema
 # by the official TypeSpec emitter. The tests are Rust: `cargo test` runs the
-# Quire CLI over the fixture corpus. Node is used only to run the emitter and
-# to install the pinned Quire CLI and upstream modules from npm.
+# Quire CLI over the fixture corpus.
+# Node is used only to run the emitter.
 # =============================================================================
 
 CARGO ?= cargo
+
+# The Quire CLI the tests run: quire-cli with its engine replaced by the
+# quire-rs commit that has the checks this manifest declares (FR-105, FR-107,
+# FR-108, FR-109). No published quire-cli carries them. The engine is named by
+# an ssh URL because Cargo only patches a source with a different one.
+QUIRE_CLI_REV := 95af40576a3233f95c4f56dfe9889ecb8ca9c1ff
+QUIRE_RS_REV := ec3021512afacbcf728a90987f5ffcf00907b0cc
+QUIRE_PATCH := patch."https://github.com/agent-ix/quire-rs".quire-rs
 
 .PHONY: help
 help:
 	@echo "make install        - npm ci: the pinned TypeSpec compiler, emitter and semantic-core"
 	@echo "make schemas        - emit spec_objects_operational/schemas/ from typespec/main.tsp"
 	@echo "make schemas-check  - fail when the committed schemas differ from the source"
-	@echo "make modules        - install the pinned Quire CLI and upstream modules into tools/"
+	@echo "make modules        - build the pinned Quire CLI into target/quire-cli/"
 	@echo "make test           - cargo test: strict Quire validation of the fixture corpus"
 	@echo "make lint           - schemas-check, cargo fmt --check and clippy"
 	@echo "make format         - cargo fmt"
@@ -36,7 +44,10 @@ schemas-check:
 
 .PHONY: modules
 modules:
-	npm ci --prefix tools --no-audit --no-fund
+	$(CARGO) install --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) \
+		--root target/quire-cli \
+		--config '$(QUIRE_PATCH).git="ssh://git@github.com/agent-ix/quire-rs.git"' \
+		--config '$(QUIRE_PATCH).rev="$(QUIRE_RS_REV)"' quire-cli
 
 .PHONY: test
 test:
@@ -60,4 +71,4 @@ pack:
 
 .PHONY: clean
 clean:
-	rm -rf node_modules tools/node_modules target
+	rm -rf node_modules target

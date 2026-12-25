@@ -43,13 +43,32 @@ whole number of minutes or days. A link of the three types is a frontmatter
   `## Corrective Actions` table `Action | Reference`.
 - A passed drill with a failed or unrun step is refused.
 - A `runbook` may hold a `## Restore Order` table `Order | System`.
-- The following are reported: a critical system with no owner, no backup, or no
-  passed drill in effect; a passed drill whose measured downtime or data loss
-  exceeds its target; a drill in effect for longer than its target's test
-  interval; a restore order that restores a system before one it depends on; a
-  cycle in system dependencies.
-- One query from a system returns its target, its backup with the latest passed
-  check, its runbook, its owner and its latest drill.
+- A link of a `governed_asset`, such as `depends_on` or `owned_by_unit`, is a
+  row of its `## Relationships` table, which the governance module makes Quire
+  read.
+
+The manifest declares these checks. An amount equal to its limit is within it,
+and a value or linked record that a check needs and cannot read is a finding,
+never a pass.
+
+| Check | Reported when | Severity |
+|---|---|---|
+| `critical-system-without-owner` | a `critical` system has no `owned_by_unit` unit or team | warning |
+| `critical-system-without-backup` | a `critical` system has no backup | warning |
+| `critical-system-without-passed-drill` | a `critical` system has no passed drill whose validity covers the evaluation date | warning |
+| `drill-over-target` | a passed drill's measured downtime or data loss exceeds its target's | error |
+| `drill-valid-too-long` | `validity_interval.end` is later than `ended`, or than `validity_interval.start`, plus the target's `test_interval_days` | error |
+| `drill-clock-order` | `started` is later than `ended` | error |
+| `drill-of-another-system` | the drill's target or backup is not for the drilled system, or its runbook's restore order does not list it | error |
+| `restore-order` | a restore order does not put a system after each one it depends on, omits one, or lists a system twice or an unknown one | error |
+| `cyclic-depends_on` | system dependencies form a cycle | engine default |
+
+A warning still fails `quire validate --strict`. The checks need an engine with
+`field_limits`, `row_order`, `link_agreement` and `to_require`; an engine
+without them refuses the declarations.
+
+One query from a system returns its target, its backup with the latest passed
+check, its runbook, its owner and its latest drill.
 
 ## Acceptance Criteria
 
