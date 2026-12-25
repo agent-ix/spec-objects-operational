@@ -34,7 +34,8 @@ whole number of minutes or days. A link of the three types is a frontmatter
 - A `recovery_drill` states `record_source` (`exercise` or `imported`),
   `environment`, `started` and `ended` in UTC with seconds, `result` (`passed` or
   `failed`), `measured_downtime_minutes`, `measured_data_loss_minutes` and
-  `validity_interval`, whose `end` is the date the next test is due. It names
+  `validity_interval`, whose `start` is at or after `ended` (a date alone is its
+  00:00 UTC) and whose `end` is the date the next test is due. It names
   exactly one system (`drills`), runbook (`follows`), backup
   (`restores_from`) and target (`measured_against`), and whoever ran it
   (`performed_by`).
@@ -43,9 +44,23 @@ whole number of minutes or days. A link of the three types is a frontmatter
   `## Corrective Actions` table `Action | Reference`.
 - A passed drill with a failed or unrun step is refused.
 - A `runbook` may hold a `## Restore Order` table `Order | System`.
-- A link of a `governed_asset`, such as `depends_on` or `owned_by_unit`, is a
-  row of its `## Relationships` table, which the governance module makes Quire
-  read.
+- A link of a `governed_asset`, such as `depends_on`, `runs_on` or
+  `owned_by_unit`, is a row of its `## Relationships` table, which the
+  governance module makes Quire read.
+- A restore comes after what a system needs and what it runs on: the order and
+  the cycle checks follow both `depends_on` and `runs_on`.
+
+## Governance module
+
+The module SHALL load without the governance module, which declares
+`governed_asset`, `principal`, `organizational_unit` and `team`. It declares no
+`depends_on` on it, so a corpus that uses only the other types needs nothing
+more. The recovery links and checks take effect when governance 0.2.1 or later
+is loaded with this module; an earlier version has no `criticality` and refuses
+the `depends_on` and `runs_on` rows. Quire cannot state a version for a module
+that may be absent, so this minimum is not enforced at load. Without governance,
+bundle validation warns that the recovery checks match nothing, and `--strict`
+fails on those warnings.
 
 The manifest declares these checks. An amount equal to its limit is within it,
 and a value or linked record that a check needs and cannot read is a finding,
@@ -58,10 +73,10 @@ never a pass.
 | `critical-system-without-passed-drill` | a `critical` system has no passed drill whose validity covers the evaluation date | warning |
 | `drill-over-target` | a passed drill's measured downtime or data loss exceeds its target's | error |
 | `drill-valid-too-long` | `validity_interval.end` is later than `ended`, or than `validity_interval.start`, plus the target's `test_interval_days` | error |
-| `drill-clock-order` | `started` is later than `ended` | error |
+| `drill-clock-order` | `started` is later than `ended`, or `ended` is later than `validity_interval.start` | error |
 | `drill-of-another-system` | the drill's target or backup is not for the drilled system, or its runbook's restore order does not list it | error |
-| `restore-order` | a restore order does not put a system after each one it depends on, omits one, or lists a system twice or an unknown one | error |
-| `cyclic-depends_on` | system dependencies form a cycle | engine default |
+| `restore-order` | a restore order does not put a system after each one it depends on or runs on, omits one, or lists a system twice or an unknown one | error |
+| `cyclic-depends_on`, `cyclic-runs_on` | the `depends_on` links, or the `runs_on` links, form a cycle | engine default |
 
 A warning still fails `quire validate --strict`. The checks need an engine with
 `field_limits`, `row_order`, `link_agreement` and `to_require`; an engine
@@ -78,6 +93,8 @@ check, its runbook, its owner and its latest drill.
 | FR-011-AC-2 | A recovery target, backup or drill lacking a required value or link, or with a second system, is refused. | Test |
 | FR-011-AC-3 | A critical system with an owner, a backup and a passed drill in effect is not reported; removing each one in turn, or leaving only a failed, expired or other system's drill, is reported. | Test |
 | FR-011-AC-4 | A passed drill with all steps passed and both measures within target is not reported; one failed step, one unrun step or one missed target is refused or reported. A measure equal to its target is within it. | Test |
-| FR-011-AC-5 | A restore order that follows the dependencies is not reported; one that restores a system before its dependency, omits a dependency, or follows a dependency cycle is reported. | Test |
+| FR-011-AC-5 | A restore order that follows the dependencies is not reported; one that restores a system before one it depends on or runs on, omits one, or follows a `depends_on` or `runs_on` cycle is reported. | Test |
 | FR-011-AC-6 | A drill whose validity ends later than `ended` plus the test interval is reported; one ending on that date is not. | Test |
 | FR-011-AC-7 | One query from a system returns the five answers, and states which of them is missing. | Test |
+| FR-011-AC-8 | A drill that ends after `validity_interval.start` is reported, so a drill that has not happened is not in effect. | Test |
+| FR-011-AC-9 | The module loads without the governance module, and a corpus of the other types has no error. With governance 0.2.1 or later the example corpus passes strict validation and the recovery checks fire. | Test |
