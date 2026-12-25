@@ -51,6 +51,9 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-operati
 | Cut-over | `cutover` | A dated, approved go or no-go switch with the state before and after and the rollback point it names. |
 | Rollback | `rollback` | A return to an earlier point, executed or rehearsed, with what happened to the new system's writes and the proof. |
 | Retirement | `retirement` | A retired system with its departed readers, what was retained or destroyed under which rule, and the access removed. |
+| Recovery target | `recovery_target` | How long one system may be down, how much data it may lose, how often that is tested, and who set it. |
+| Backup | `backup` | One system's backup: where it is kept, the key it needs, where that key is held, and its last check. |
+| Recovery drill | `recovery_drill` | One restore of one system: steps, measured downtime and data loss, result, and until when it holds. |
 
 ## Contract assets
 
@@ -62,7 +65,7 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-operati
   `scripts/generate-schemas.mjs` (`make schemas`). Never edit them by hand;
   `make schemas-check` fails when they drift from the source.
 - `spec_objects_operational/manifest.yaml` is written by hand: the semantic
-  block, thirteen exported object types, their allowed links, Markdown extraction
+  block, sixteen exported object types, their allowed links, Markdown extraction
   and the `configuration-scope` lint rule.
 - `spec_objects_operational/skeletons/` holds one starter artifact per object
   type, plus `sysml` fence alternates for configuration, SLI and deployment.
@@ -91,6 +94,25 @@ quire validate spec/**/*.md --module ./spec_objects_operational
 quire extract SLO-001.md --module ./spec_objects_operational
 ```
 
+The recovery types link to records of the governance module. The module loads
+without it; the recovery links and checks take effect when
+`spec-objects-governance` 0.2.1 or later is passed with another `--module`, along
+with the modules it depends on.
+
+Without it, `quire validate --okf --strict` fails on warnings that the recovery
+checks match nothing. A repository that keeps no recovery records turns those
+warnings off:
+
+```bash
+quire validate --okf --strict --repo <org/repo>=<dir> \
+  --severity trace:undeclared-relation-vocabulary=off \
+  --module ./spec_objects_operational
+```
+
+The setting turns off that warning for every loaded module. Quoin's default
+module set has this module without the governance module, so the default set
+needs the governance module before this module is released.
+
 See https://github.com/agent-ix/quire-cli#usage-instructions.
 
 ## Development
@@ -98,11 +120,15 @@ See https://github.com/agent-ix/quire-cli#usage-instructions.
 The tooling is the official TypeSpec compiler for the types and Rust for the
 tests. There is no Python.
 
+`make modules` builds the Quire CLI from source at the `quire-cli` commit named
+in the `Makefile`.
+
 ```bash
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_operational/schemas/ from typespec/main.tsp
-make modules        # npm ci in tools/: the pinned Quire CLI
+make modules        # build the pinned Quire CLI into target/quire-cli/
 make test           # cargo test: Quire over tests/fixtures and the skeletons
+make test-governance MODULES_DIR=<dir>   # recovery tests against the real governance module
 make lint           # schemas-check, cargo fmt --check, clippy
 ```
 

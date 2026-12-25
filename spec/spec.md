@@ -30,10 +30,10 @@ security_critical: false
 ## Purpose
 
 This document specifies the requirements for `spec-objects-operational`, a
-Filament Module that contributes thirteen tier-2 ObjectTypes for runtime
+Filament Module that contributes sixteen tier-2 ObjectTypes for runtime
 operational concerns (configuration, migration, SLI, SLO, alert, runbook,
 incident, deployment, maintenance plan, stage gate, cut-over, rollback,
-retirement). Operational specs need extractable graph entities for
+retirement, recovery target, backup, recovery drill). Operational specs need extractable graph entities for
 what a system is configured to do, what it promises, how it is remediated, and
 what actually happened; this module ships those ObjectTypes (with their
 templates and schemas) so that authors, reviewers, and agent generators share
@@ -112,7 +112,7 @@ one authoritative definition of what the module activates against
 ### System Description
 
 `spec-objects-operational` is a data-only npm package that publishes a Filament
-Module manifest declaring thirteen tier-2 ObjectTypes for operational modelling,
+Module manifest declaring sixteen tier-2 ObjectTypes for operational modelling,
 with JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core` and
 authoring skeletons. It ships no runtime code. The
 manifest is activated against `filament-core-service` over its HTTP API, which
@@ -137,7 +137,7 @@ schema; FR-005 makes the skeletons executable fixtures; FR-006 keeps a declarati
 the activation and Quoin-install boundaries; the third external boundary, the
 Quire engine (loader, extraction, record surface), has no IT artifact of its
 own — the FR-003 and FR-005 test harness is this module's Quire contract test,
-and the Quire CLI version is pinned once in `tools/package.json` (FR-005 Inputs). The Test Matrix in
+and the Quire CLI version is pinned once in the `Makefile` (FR-005 Inputs). The Test Matrix in
 `tests.md` records every criterion's test case.
 
 ## References

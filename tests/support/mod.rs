@@ -1,8 +1,8 @@
 //! Shared helpers: run the Quire CLI over this module's fixture corpus.
 //!
-//! `QUIRE` names the Quire CLI and `MODULES_DIR` the installed upstream
-//! modules (one directory per module); both default to what `make modules`
-//! installs under `tools/`. This module loads from its own package directory.
+//! `QUIRE` names the Quire CLI, by default what `make modules` builds under
+//! `target/quire-cli/`. `MODULES_DIR` optionally holds upstream modules, one
+//! directory per module. This module loads from its own package directory.
 //!
 //! The corpus is one repository, `example-org/example-kb`, unless
 //! `tests/fixtures/repos.txt` names its members, one `<org>/<repo>=<subdir>`
@@ -37,20 +37,15 @@ pub fn own_name() -> String {
 }
 
 pub fn quire() -> PathBuf {
-    env::var_os("QUIRE").map_or_else(
-        || root().join("tools/node_modules/.bin/quire"),
-        PathBuf::from,
-    )
+    env::var_os("QUIRE").map_or_else(|| root().join("target/quire-cli/bin/quire"), PathBuf::from)
 }
 
 pub fn module_args() -> Vec<String> {
-    let dir = env::var_os("MODULES_DIR").map_or_else(
-        || root().join("tools/node_modules/@agent-ix"),
-        PathBuf::from,
-    );
+    let dir = env::var_os("MODULES_DIR").map(PathBuf::from);
     let own = own_name();
-    let mut names: Vec<String> = fs::read_dir(&dir)
-        .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", dir.display()))
+    let mut names: Vec<String> = dir
+        .iter()
+        .flat_map(|dir| fs::read_dir(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display())))
         .map(|entry| {
             entry
                 .expect("module entry")
@@ -62,9 +57,25 @@ pub fn module_args() -> Vec<String> {
         .collect();
     names.sort();
     let mut args = Vec::new();
-    for name in names {
+    if let Some(dir) = &dir {
+        for name in names {
+            args.push("--module".to_string());
+            args.push(dir.join(name).display().to_string());
+        }
+    }
+    // The recovery relations name governance types; a test-only stand-in
+    // declares them unless `MODULES_DIR` holds the governance module.
+    if !dir
+        .as_ref()
+        .is_some_and(|dir| dir.join("spec-objects-governance").is_dir())
+    {
         args.push("--module".to_string());
-        args.push(dir.join(name).display().to_string());
+        args.push(
+            fixtures()
+                .join("modules/spec-objects-operational-test-governance")
+                .display()
+                .to_string(),
+        );
     }
     args.push("--module".to_string());
     args.push(root().join(own.replace('-', "_")).display().to_string());

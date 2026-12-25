@@ -424,6 +424,10 @@ model Runbook {
   operations?: OperationDecl[];
 
   ordered_steps_decl?: RunbookStep[];
+
+  /** Read from `## Restore Order`. */
+  @minItems(1)
+  restore_order?: RestoreStep[];
   remediates?: SemanticId[];
   clauses?: ClauseRef[];
   ...Record<never>;
@@ -689,4 +693,276 @@ model Retirement {
   clauses?: ClauseRef[];
 
   ...Record<never>;
+}
+
+// ---------------------------------------------------------------------------
+// Recovery records (FR-011)
+//
+// A value that a check compares is a frontmatter key, declared again in the
+// type's `...Frontmatter` model: a manifest check reads frontmatter only.
+// Links are frontmatter `relationships`, because Quire builds its edges from
+// them; the `...Frontmatter` models count them. Durations are whole minutes or
+// days. A system, its dependencies and its owner are a governance
+// `governed_asset`; a plan and its steps are a `runbook`.
+// ---------------------------------------------------------------------------
+
+/** A single line holding at least one non-whitespace character. */
+@minLength(1)
+@pattern("^(?=.*\\S)[^\\r\\n]+$")
+scalar LineText extends string;
+
+/** A UTC date-time with seconds, as RFC 3339 writes it: `2026-03-14T02:00:00Z`. */
+@pattern("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?Z$")
+scalar UtcDateTime extends string;
+
+/** A UTC calendar date or a UTC date-time. */
+@pattern("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?Z)?$")
+scalar UtcDateOrDateTime extends string;
+
+/** A whole number of minutes or days, zero or more. */
+@minValue(0)
+scalar WholeAmount extends int32;
+
+/** A whole number of minutes or days, at least one. */
+@minValue(1)
+scalar PositiveAmount extends int32;
+
+/** Where a drill record came from. */
+enum DrillRecordSource {
+  exercise,
+  imported,
+}
+
+/** The outcome of a check or of a drill. */
+enum PassFail {
+  passed,
+  failed,
+}
+
+/** The outcome of one drill step. */
+enum StepResult {
+  passed,
+  failed,
+  `not-run`,
+}
+
+/**
+ * From the date the drill's result holds to the date the next test is due.
+ *
+ * Reader rules JSON Schema cannot express: `start` is at or after the drill's
+ * `ended`, and `end` is after `start` and no later than `ended` plus the
+ * target's `test_interval_days`.
+ */
+model DrillValidity {
+  start: UtcDateOrDateTime;
+  end: UtcDateOrDateTime;
+  ...Record<never>;
+}
+
+/**
+ * One row of a drill's `## Steps` table. `finished_at` is left empty for a step
+ * that did not run.
+ */
+model DrillStep {
+  step: LineText;
+  result: StepResult;
+  finished_at?: UtcDateTime | "";
+  ...Record<never>;
+}
+
+/** One row of a drill's `## Corrective Actions` table. */
+model CorrectiveAction {
+  action: LineText;
+  reference: LineText;
+  ...Record<never>;
+}
+
+/**
+ * One row of a runbook's `## Restore Order` table. Rows with a lower `order`
+ * are restored first; `system` names a governed asset by id or `ix://` address.
+ */
+model RestoreStep {
+  @pattern("^[1-9]\\d*$")
+  order: string;
+
+  system: LineText;
+  ...Record<never>;
+}
+
+/** Frontmatter relationship as authored before Quire resolves its target. */
+model AuthoredLink {
+  type: Identifier;
+  target: LineText;
+  ...Record<never>;
+}
+
+/** How long a system may be down and how much data it may lose. */
+model RecoveryTarget {
+  max_downtime_minutes: WholeAmount;
+  max_data_loss_minutes: WholeAmount;
+  test_interval_days: PositiveAmount;
+
+  @minItems(1)
+  clauses?: ClauseRef[];
+
+  ...Record<never>;
+}
+
+/** A backup of one system: where it is, the key it needs and its last check. */
+@extension(
+  "allOf",
+  #[
+    #{ dependentRequired: #{ checked_on: #["check_result"], check_result: #["checked_on"] } }
+  ]
+)
+model Backup {
+  interval_minutes: PositiveAmount;
+  retention_days: PositiveAmount;
+  checked_on?: RecordDate;
+  check_result?: PassFail;
+  location: LineText;
+  key: LineText;
+  key_held_at: LineText;
+
+  @minItems(1)
+  clauses?: ClauseRef[];
+
+  ...Record<never>;
+}
+
+/**
+ * One recovery drill of one system. A passed drill has every step passed; a
+ * failed drill states its corrective actions. A later drill is a new record.
+ *
+ * Reader rule JSON Schema cannot express: `ended` is not before `started`.
+ */
+@extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{ properties: #{ result: #{ `const`: "passed" } }, required: #["result"] },
+      `then`: #{
+        properties: #{
+          steps: #{ items: #{ properties: #{ result: #{ `const`: "passed" } } } },
+        },
+      },
+    },
+    #{
+      `if`: #{ properties: #{ result: #{ `const`: "failed" } }, required: #["result"] },
+      `then`: #{ required: #["corrective_actions"] },
+    }
+  ]
+)
+model RecoveryDrill {
+  record_source: DrillRecordSource;
+  environment: LineText;
+  started: UtcDateTime;
+  ended: UtcDateTime;
+  result: PassFail;
+  measured_downtime_minutes: WholeAmount;
+  measured_data_loss_minutes: WholeAmount;
+  validity_interval: DrillValidity;
+
+  @minItems(1)
+  steps: DrillStep[];
+
+  @minItems(1)
+  corrective_actions?: CorrectiveAction[];
+
+  @minItems(1)
+  clauses?: ClauseRef[];
+
+  ...Record<never>;
+}
+
+/** Frontmatter Quire reads for a recovery target before extraction. */
+model RecoveryTargetFrontmatter {
+  type?: "recovery_target";
+  object: "recovery_target";
+  max_downtime_minutes: WholeAmount;
+  max_data_loss_minutes: WholeAmount;
+  test_interval_days: PositiveAmount;
+
+  /** Exactly one `target_for`, and at least one `set_by`. */
+  @extension(
+    "allOf",
+    #[
+      #{
+        contains: #{ properties: #{ `type`: #{ `const`: "target_for" } }, required: #["type"] },
+        minContains: 1,
+        maxContains: 1,
+      },
+      #{ contains: #{ properties: #{ `type`: #{ `const`: "set_by" } }, required: #["type"] } }
+    ]
+  )
+  relationships: AuthoredLink[];
+}
+
+/** Frontmatter Quire reads for a backup before extraction. */
+model BackupFrontmatter {
+  type?: "backup";
+  object: "backup";
+  interval_minutes: PositiveAmount;
+  retention_days: PositiveAmount;
+  checked_on?: RecordDate;
+  check_result?: PassFail;
+
+  /** Exactly one `backs_up`. */
+  @extension(
+    "allOf",
+    #[
+      #{
+        contains: #{ properties: #{ `type`: #{ `const`: "backs_up" } }, required: #["type"] },
+        minContains: 1,
+        maxContains: 1,
+      }
+    ]
+  )
+  relationships: AuthoredLink[];
+}
+
+/** Frontmatter Quire reads for a recovery drill before extraction. */
+model RecoveryDrillFrontmatter {
+  type?: "recovery_drill";
+  object: "recovery_drill";
+  record_source: DrillRecordSource;
+  environment: LineText;
+  started: UtcDateTime;
+  ended: UtcDateTime;
+  result: PassFail;
+  measured_downtime_minutes: WholeAmount;
+  measured_data_loss_minutes: WholeAmount;
+  validity_interval: DrillValidity;
+
+  /**
+   * Exactly one each of `drills`, `follows`, `restores_from` and
+   * `measured_against`, and at least one `performed_by`.
+   */
+  @extension(
+    "allOf",
+    #[
+      #{
+        contains: #{ properties: #{ `type`: #{ `const`: "drills" } }, required: #["type"] },
+        minContains: 1,
+        maxContains: 1,
+      },
+      #{
+        contains: #{ properties: #{ `type`: #{ `const`: "follows" } }, required: #["type"] },
+        minContains: 1,
+        maxContains: 1,
+      },
+      #{
+        contains: #{ properties: #{ `type`: #{ `const`: "restores_from" } }, required: #["type"] },
+        minContains: 1,
+        maxContains: 1,
+      },
+      #{
+        contains: #{ properties: #{ `type`: #{ `const`: "measured_against" } }, required: #["type"] },
+        minContains: 1,
+        maxContains: 1,
+      },
+      #{ contains: #{ properties: #{ `type`: #{ `const`: "performed_by" } }, required: #["type"] } }
+    ]
+  )
+  relationships: AuthoredLink[];
 }

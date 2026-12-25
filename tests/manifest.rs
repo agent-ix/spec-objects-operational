@@ -9,7 +9,7 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
-use support::{copy_tree, fixtures, quire, root, scratch};
+use support::{copy_tree, fixtures, module_args, quire, root, scratch};
 
 const MODULE_DIR: &str = "spec_objects_operational";
 
@@ -40,9 +40,13 @@ fn an_unknown_semantic_key_is_refused_naming_the_key() {
     );
     assert_ne!(changed, text);
     fs::write(&manifest, changed).expect("write manifest");
+    // The changed copy stands in for this module, last in the list, beside the
+    // module it depends on.
+    let mut modules = module_args();
+    *modules.last_mut().expect("own module") = module.display().to_string();
     let (success, output) = run(Command::new(quire())
-        .args(["validate", "--okf", "--strict", "--module"])
-        .arg(&module)
+        .args(["validate", "--okf", "--strict"])
+        .args(modules)
         .arg("--repo")
         .arg(format!(
             "example-org/example-kb={}",

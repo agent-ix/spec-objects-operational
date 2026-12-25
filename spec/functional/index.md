@@ -16,3 +16,4 @@ description: "Index of artifacts in this directory."
 * [FR-007: Record an incident's notices and recovery steps](./FR-007-incident-notices-and-recovery.md)
 * [FR-008: Record stage gates, cut-overs, rollbacks and retirements](./FR-008-stage-cutover-rollback-retirement.md)
 * [FR-010: Say which evidence an incident record shows](./FR-010-say-which-evidence-an-incident-record-shows.md)
+* [FR-011: Record recovery targets, backups and recovery drills](./FR-011-recovery-target-backup-and-drill.md)

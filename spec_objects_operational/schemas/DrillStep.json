@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillStep.json",
+  "type": "object",
+  "properties": {
+    "step": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "result": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/StepResult.json"
+    },
+    "finished_at": {
+      "anyOf": [
+        {
+          "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateTime.json"
+        },
+        {
+          "type": "string",
+          "const": ""
+        }
+      ]
+    }
+  },
+  "required": [
+    "step",
+    "result"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One row of a drill's `## Steps` table. `finished_at` is left empty for a step\nthat did not run."
+}

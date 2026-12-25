@@ -1,0 +1,56 @@
+manifest_version: 1.0.0
+# It carries the governance module's name and version line, which Quire checks
+# against this module's `depends_on`.
+name: spec-objects-governance
+version: 0.2.1
+description: 'Test-only stand-in for the governance types the recovery records link to. Never packed.'
+# Only what the recovery tests read: a system with its criticality, its
+# dependencies and owner as `## Relationships` rows, a unit and a person. It
+# requires what the real types require: `asset_kind` and a Properties table.
+# The `semantic` block is what makes Quire read those rows as links.
+semantic:
+  contract_version: 1.0.0
+  package: agent-ix/spec-objects-operational-test-governance
+  exports: [governed_asset]
+  imports: {}
+  targets: [json-schema, markdown]
+  mappings: [typed-table, relationships]
+  compatibility_posture: additive
+  legacy_forms: warning
+edge_types:
+  depends_on: {description: "What a system needs.", category: dependency}
+  owned_by_unit: {description: "The unit that owns a system.", category: structural}
+  runs_on: {description: "What a system runs on.", category: dependency}
+object_types:
+- name: governed_asset
+  frontmatter_schema_ref: schemas/GovernedAssetFrontmatter.json
+  allowed_links:
+    owned_by_unit: [organizational_unit, team]
+    depends_on: [governed_asset]
+    runs_on: [governed_asset]
+  body_extraction:
+    yield_pattern:
+      match:
+        id: {from: frontmatter_field, path: [id], required: true}
+        title: {from: frontmatter_field, path: [title], required: true}
+        type: {from: frontmatter_field, path: [type], required: true}
+        asset_kind: {from: frontmatter_field, path: [asset_kind], required: true}
+        properties: {from: section_body, after_heading: Properties, required: true}
+        relationships:
+          from: table_row
+          under_section: Relationships
+          required: false
+          assert:
+            columns: [Name, Verb, Target, Multiplicity]
+            min_rows: 1
+- name: organizational_unit
+  body_extraction:
+    yield_pattern:
+      match:
+        properties: {from: section_body, after_heading: Properties, required: true}
+- name: team
+- name: principal
+  body_extraction:
+    yield_pattern:
+      match:
+        properties: {from: section_body, after_heading: Properties, required: true}

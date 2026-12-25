@@ -16,6 +16,8 @@ object: runbook
        lines naming clause ids declared in this same artifact.
      - "## Invariants" (H2): one `### <clauseId>` per clause, each owning one
        `ocl` fence.
+     - "## Restore Order" (H2, optional): Order | System, the order systems
+       are restored in; lower numbers first.
      - "## Steps" (H2) is REQUIRED; its body is extracted as `steps`. It is
        the human-facing ordered view of the operations above, which are the
        authority. -->
@@ -99,6 +101,12 @@ context RestoreArtifactStoreAvailability
 inv PageResolvedOnlyAfterRecovery:
   self.recoveredMinutes >= 15
 ```
+
+## Restore Order
+
+| Order | System |
+|---|---|
+| 1 | ix://example-org/example-kb/AST-001 |
 
 ## Steps
 

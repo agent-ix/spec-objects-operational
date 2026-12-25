@@ -6,7 +6,7 @@
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_operational/schemas/ from typespec/main.tsp
 make schemas-check  # fail when the committed schemas differ from the source
-make modules        # npm ci in tools/: the pinned Quire CLI
+make modules        # build the pinned Quire CLI into target/quire-cli/
 make test           # cargo test: Quire over tests/fixtures and the skeletons
 make lint           # schemas-check, cargo fmt --check, clippy
 make format         # cargo fmt

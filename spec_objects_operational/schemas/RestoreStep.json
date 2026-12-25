@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RestoreStep.json",
+  "type": "object",
+  "properties": {
+    "order": {
+      "type": "string",
+      "pattern": "^[1-9]\\d*$"
+    },
+    "system": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    }
+  },
+  "required": [
+    "order",
+    "system"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One row of a runbook's `## Restore Order` table. Rows with a lower `order`\nare restored first; `system` names a governed asset by id or `ix://` address."
+}

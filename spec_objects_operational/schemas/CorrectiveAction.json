@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/CorrectiveAction.json",
+  "type": "object",
+  "properties": {
+    "action": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "reference": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    }
+  },
+  "required": [
+    "action",
+    "reference"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One row of a drill's `## Corrective Actions` table."
+}

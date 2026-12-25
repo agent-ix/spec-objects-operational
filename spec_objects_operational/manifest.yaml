@@ -1,7 +1,10 @@
 manifest_version: 1.0.0
 name: spec-objects-operational
 version: 0.3.0
-description: 'Filament Module: tier-2 operational ObjectTypes (configuration, migration, sli, slo, alert, runbook, incident, deployment, maintenance_plan, stage_gate, cutover, rollback, retirement)'
+description: 'Filament Module: tier-2 operational ObjectTypes (configuration, migration, sli, slo, alert, runbook, incident, deployment, maintenance_plan, stage_gate, cutover, rollback, retirement, recovery_target, backup, recovery_drill)'
+# FR-011: recovery records link a system (`governed_asset`), its owner and the
+# people who act, all declared by the governance module (0.2.1 or later). There
+# is no `depends_on`: this module loads without it, for its other types.
 semantic:
   contract_version: 1.0.0
   package: agent-ix/spec-objects-operational
@@ -19,6 +22,9 @@ semantic:
   - cutover
   - rollback
   - retirement
+  - recovery_target
+  - backup
+  - recovery_drill
   imports: {}
   targets: [json-schema, markdown]
   mappings: [typed-table, sysml-fence, ocl-clause, record-sections]
@@ -57,6 +63,118 @@ lint_rules:
   column: Scope
   allowed: [creation, runtime, session]
   severity: warning
+# FR-011: verbs this module owns.
+edge_types:
+  target_for: {description: "The system a recovery target is set for.", category: traceability}
+  set_by: {description: "Who set a recovery target.", category: governance}
+  backs_up: {description: "The system a backup holds.", category: traceability}
+  drills: {description: "The system a recovery drill restored.", category: traceability}
+  follows: {description: "The runbook a recovery drill followed.", category: traceability}
+  restores_from: {description: "The backup a recovery drill restored from.", category: traceability}
+  measured_against: {description: "The recovery target a drill was measured against.", category: traceability}
+  performed_by: {description: "Who ran a recovery drill.", category: governance}
+# FR-011: what is reported about the recovery records. A finding under a check
+# listed in `grammar_severity` is an error; the others are warnings, which
+# `--strict` also fails.
+grammar_severity:
+  trace:drill-over-target: error
+  trace:drill-valid-too-long: error
+  trace:drill-clock-order: error
+  trace:drill-of-another-system: error
+  trace:restore-order: error
+traceability:
+  acyclic_edges: [depends_on, runs_on]
+  required_relations:
+  - name: critical-system-has-owner
+    from: governed_asset
+    where: {field: criticality, values: [critical]}
+    edges: [owned_by_unit]
+    to: [organizational_unit, team]
+    direction: outgoing
+    check: critical-system-without-owner
+  - name: critical-system-has-backup
+    from: governed_asset
+    where: {field: criticality, values: [critical]}
+    edges: [backs_up]
+    to: [backup]
+    direction: incoming
+    check: critical-system-without-backup
+  - name: critical-system-has-passed-drill
+    from: governed_asset
+    where: {field: criticality, values: [critical]}
+    edges: [drills]
+    to: [recovery_drill]
+    to_where: {field: result, values: [passed]}
+    to_require:
+    - {field: validity_interval, in_effect: true}
+    direction: incoming
+    check: critical-system-without-passed-drill
+  field_limits:
+  - name: drill-downtime-within-target
+    from: [recovery_drill]
+    where: {field: result, values: [passed]}
+    field: measured_downtime_minutes
+    link: {edges: [measured_against], direction: outgoing, to: [recovery_target]}
+    at_most: {amount: max_downtime_minutes}
+    check: drill-over-target
+  - name: drill-data-loss-within-target
+    from: [recovery_drill]
+    where: {field: result, values: [passed]}
+    field: measured_data_loss_minutes
+    link: {edges: [measured_against], direction: outgoing, to: [recovery_target]}
+    at_most: {amount: max_data_loss_minutes}
+    check: drill-over-target
+  - name: drill-validity-within-test-interval
+    from: [recovery_drill]
+    field: validity_interval.end
+    link: {edges: [measured_against], direction: outgoing, to: [recovery_target]}
+    at_most: {time: ended, plus: test_interval_days, unit: days}
+    check: drill-valid-too-long
+  # A wrong `ended` in the future cannot stretch the validity.
+  - name: drill-validity-from-its-start
+    from: [recovery_drill]
+    field: validity_interval.end
+    link: {edges: [measured_against], direction: outgoing, to: [recovery_target]}
+    at_most: {time: validity_interval.start, plus: test_interval_days, unit: days}
+    check: drill-valid-too-long
+  - name: drill-starts-before-it-ends
+    from: [recovery_drill]
+    field: started
+    at_most: {time: ended}
+    check: drill-clock-order
+  # A drill that has not happened holds for nothing.
+  - name: drill-ends-before-its-validity
+    from: [recovery_drill]
+    field: ended
+    at_most: {time: validity_interval.start}
+    check: drill-clock-order
+  row_order:
+  - name: restore-order-follows-dependencies
+    from: [runbook]
+    section: Restore Order
+    order_column: Order
+    item_column: System
+    after: {edges: [depends_on, runs_on], direction: outgoing, to: [governed_asset]}
+    check: restore-order
+  link_agreement:
+  - name: drill-target-is-for-the-drilled-system
+    from: [recovery_drill]
+    subject: {edges: [drills], direction: outgoing, to: [governed_asset]}
+    link: {edges: [measured_against], direction: outgoing, to: [recovery_target]}
+    reaches: {edges: [target_for], direction: outgoing, to: [governed_asset]}
+    check: drill-of-another-system
+  - name: drill-backup-is-of-the-drilled-system
+    from: [recovery_drill]
+    subject: {edges: [drills], direction: outgoing, to: [governed_asset]}
+    link: {edges: [restores_from], direction: outgoing, to: [backup]}
+    reaches: {edges: [backs_up], direction: outgoing, to: [governed_asset]}
+    check: drill-of-another-system
+  - name: drill-runbook-restores-the-drilled-system
+    from: [recovery_drill]
+    subject: {edges: [drills], direction: outgoing, to: [governed_asset]}
+    link: {edges: [follows], direction: outgoing, to: [runbook]}
+    lists: {section: Restore Order, item_column: System}
+    check: drill-of-another-system
 object_types:
 - name: configuration
   roles: [configurable]
@@ -261,6 +379,7 @@ object_types:
         id: *id004
         title: *id005
         type: *id006
+        restore_order: {from: section_body, after_heading: Restore Order, required: false}
         steps:
           from: section_body
           after_heading: Steps
@@ -515,6 +634,72 @@ object_types:
         readers: {from: section_body, after_heading: Readers, required: true}
         data_disposition: {from: section_body, after_heading: Data Disposition, required: true}
         access_removed: {from: section_body, after_heading: Access Removed, required: true}
+        invariants: {from: section_body, after_heading: Invariants, required: false}
+
+# FR-011: recovery records. A value a check compares is frontmatter.
+- name: recovery_target
+  frontmatter_schema_ref: schemas/RecoveryTargetFrontmatter.json
+  allowed_links:
+    target_for: [governed_asset]
+    set_by: [principal, position, team, organizational_unit]
+  data_schema:
+    schema: schemas/RecoveryTarget.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        max_downtime_minutes: {from: frontmatter_field, path: [max_downtime_minutes], required: true}
+        max_data_loss_minutes: {from: frontmatter_field, path: [max_data_loss_minutes], required: true}
+        test_interval_days: {from: frontmatter_field, path: [test_interval_days], required: true}
+        invariants: {from: section_body, after_heading: Invariants, required: false}
+- name: backup
+  frontmatter_schema_ref: schemas/BackupFrontmatter.json
+  allowed_links:
+    backs_up: [governed_asset]
+  data_schema:
+    schema: schemas/Backup.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        interval_minutes: {from: frontmatter_field, path: [interval_minutes], required: true}
+        retention_days: {from: frontmatter_field, path: [retention_days], required: true}
+        checked_on: {from: frontmatter_field, path: [checked_on], required: false}
+        check_result: {from: frontmatter_field, path: [check_result], required: false}
+        location: {from: section_body, after_heading: Location, required: true}
+        key: {from: section_body, after_heading: Key, required: true}
+        key_held_at: {from: section_body, after_heading: Key Held At, required: true}
+        invariants: {from: section_body, after_heading: Invariants, required: false}
+- name: recovery_drill
+  frontmatter_schema_ref: schemas/RecoveryDrillFrontmatter.json
+  allowed_links:
+    drills: [governed_asset]
+    follows: [runbook]
+    restores_from: [backup]
+    measured_against: [recovery_target]
+    performed_by: [principal, position, team, organizational_unit]
+  data_schema:
+    schema: schemas/RecoveryDrill.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        record_source: {from: frontmatter_field, path: [record_source], required: true}
+        environment: {from: frontmatter_field, path: [environment], required: true}
+        started: {from: frontmatter_field, path: [started], required: true}
+        ended: {from: frontmatter_field, path: [ended], required: true}
+        result: {from: frontmatter_field, path: [result], required: true}
+        measured_downtime_minutes: {from: frontmatter_field, path: [measured_downtime_minutes], required: true}
+        measured_data_loss_minutes: {from: frontmatter_field, path: [measured_data_loss_minutes], required: true}
+        validity_interval: {from: frontmatter_field, path: [validity_interval], required: true}
+        steps: {from: section_body, after_heading: Steps, required: true}
+        corrective_actions: {from: section_body, after_heading: Corrective Actions, required: false}
         invariants: {from: section_body, after_heading: Invariants, required: false}
 
 # FR-043: concrete-term lexicon — operational / SRE / deployment objects.

@@ -35,7 +35,7 @@ fn every_skeleton_validates_with_no_error() {
         .collect();
     skeletons.sort();
     let exported = exports();
-    assert_eq!(exported.len(), 13, "{exported:?}");
+    assert_eq!(exported.len(), 16, "{exported:?}");
     for name in &exported {
         assert!(
             dir.join(format!("{name}.md")).is_file(),

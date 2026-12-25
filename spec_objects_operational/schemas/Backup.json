@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/Backup.json",
+  "type": "object",
+  "properties": {
+    "interval_minutes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PositiveAmount.json"
+    },
+    "retention_days": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PositiveAmount.json"
+    },
+    "checked_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordDate.json"
+    },
+    "check_result": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PassFail.json"
+    },
+    "location": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "key": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "key_held_at": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ClauseRef.json"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "interval_minutes",
+    "retention_days",
+    "location",
+    "key",
+    "key_held_at"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A backup of one system: where it is, the key it needs and its last check.",
+  "allOf": [
+    {
+      "dependentRequired": {
+        "checked_on": [
+          "check_result"
+        ],
+        "check_result": [
+          "checked_on"
+        ]
+      }
+    }
+  ]
+}
