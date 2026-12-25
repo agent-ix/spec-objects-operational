@@ -9,13 +9,9 @@
 
 CARGO ?= cargo
 
-# The Quire CLI the tests run: quire-cli with its engine replaced by the
-# quire-rs commit that has the checks this manifest declares (FR-105, FR-107,
-# FR-108, FR-109). No published quire-cli carries them. The engine is named by
-# an ssh URL because Cargo only patches a source with a different one.
-QUIRE_CLI_REV := 95af40576a3233f95c4f56dfe9889ecb8ca9c1ff
-QUIRE_RS_REV := ec3021512afacbcf728a90987f5ffcf00907b0cc
-QUIRE_PATCH := patch."https://github.com/agent-ix/quire-rs".quire-rs
+# The Quire CLI the tests run: the quire-cli commit on main whose engine has the
+# checks this manifest declares. No published quire-cli carries them.
+QUIRE_CLI_REV := f5f9b50f3e0f814db4739767ada9a7c6d00311c6
 
 .PHONY: help
 help:
@@ -46,9 +42,7 @@ schemas-check:
 .PHONY: modules
 modules:
 	$(CARGO) install --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) \
-		--root target/quire-cli \
-		--config '$(QUIRE_PATCH).git="ssh://git@github.com/agent-ix/quire-rs.git"' \
-		--config '$(QUIRE_PATCH).rev="$(QUIRE_RS_REV)"' quire-cli
+		--root target/quire-cli --locked quire-cli
 
 .PHONY: test
 test:

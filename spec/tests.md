@@ -141,7 +141,7 @@ those fail when the engine is absent (FR-005-AC-10).
 | TC-069 | The repository tracks no corpus path, no vendored semantic-module fixture and no vendor tree — a merge-invariant tree assertion over `git ls-files`, not a diff against a moving ref | Integration | P2 | FR-005-CON-1 | ✅ |
 | TC-070 | A Properties section holding both a table and a fence is refused at the second form | Integration | P1 | FR-005-CON-2 | ✅ |
 | TC-071 | With the Quire CLI absent, every Quire test fails naming `make modules`; none skips | Inspection | P0 | FR-005-AC-10 | ✅ |
-| TC-072 | The `Makefile` pins the `quire-cli` and `quire-rs` commits; no test tool is packed | Inspection | P1 | FR-005-AC-11 | ✅ |
+| TC-072 | The `Makefile` pins the `quire-cli` commit; no test tool is packed | Inspection | P1 | FR-005-AC-11 | ✅ |
 | TC-091 | Quoin install roundtrip: record, install, list, derive, restore | Manual | P1 | IT-002-SC-01, IT-002-SC-02, IT-002-SC-03, IT-002-SC-04, IT-002-SC-05, IT-002-SC-06 | 🚧 the Quoin build is now available; the row waits on the operator opt-in |
 | TC-092 | A record lacking the optional section key validates against all nine schemas; a present key is still checked by its item rules | Unit | P0 | FR-006-AC-1, FR-006-AC-2 | ✅ |
 | TC-093 | An incident's `hazards_decl` and `anomalies_decl` are `SemanticId` lists, declared by `Incident.json` alone; a bare token fails | Unit | P0 | FR-004-AC-16 | ✅ |

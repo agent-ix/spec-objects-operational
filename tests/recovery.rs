@@ -382,6 +382,32 @@ fn a_passed_drill_has_no_failed_or_unrun_step() {
     ]);
 }
 
+#[trace("FR-011-AC-4")]
+#[test]
+fn a_step_cut_off_by_a_blank_line_is_reported() {
+    let step = "| Check order totals | passed | 2026-12-01T04:30:00Z |";
+    for (label, row) in [
+        (
+            "cut-off-failed",
+            "| Check order totals | failed | 2026-12-01T04:30:00Z |",
+        ),
+        ("cut-off-unrun", "| Check order totals | not-run | |"),
+    ] {
+        let run = changed(label, |spec| {
+            replace(&spec.join("drill.md"), step, &format!("\n{row}"));
+        });
+        let reported = run
+            .findings
+            .iter()
+            .any(|line| line.contains("drill.md") && line.contains("row-outside-table"));
+        assert!(
+            !run.success && reported,
+            "{label}: {}",
+            run.findings.join("\n")
+        );
+    }
+}
+
 #[trace("FR-011-AC-2", "FR-011-AC-4")]
 #[test]
 fn a_failed_drill_states_its_corrective_actions() {
@@ -932,13 +958,10 @@ fn a_cycle_of_system_dependencies_is_reported() {
 #[test]
 fn the_module_loads_without_the_governance_module() {
     let dir = fixtures().join("valid");
-    let run = |strict: bool| {
-        let mut command = Command::new(quire());
-        command.args(["validate", "--okf"]);
-        if strict {
-            command.arg("--strict");
-        }
-        let output = command
+    let run = |flags: &[&str]| {
+        let output = Command::new(quire())
+            .args(["validate", "--okf"])
+            .args(flags)
             .arg("--module")
             .arg(root().join("spec_objects_operational"))
             .arg("--repo")
@@ -953,15 +976,22 @@ fn the_module_loads_without_the_governance_module() {
         let lines: Vec<String> = text.lines().map(str::to_string).collect();
         (output.status.success(), corpus_findings(&lines, &dir), text)
     };
-    let (success, _, text) = run(false);
+    let (success, _, text) = run(&[]);
     assert!(success, "{text}");
     // Under `--strict` the only findings are the recovery checks matching nothing.
-    let (_, findings, text) = run(true);
+    let (_, findings, text) = run(&["--strict"]);
     let other: Vec<&String> = findings
         .iter()
         .filter(|line| !line.ends_with("[undeclared-relation-vocabulary]"))
         .collect();
     assert!(!findings.is_empty() && other.is_empty(), "{text}");
+    // The documented setting for a repository that keeps no recovery records.
+    let (success, findings, text) = run(&[
+        "--strict",
+        "--severity",
+        "trace:undeclared-relation-vocabulary=off",
+    ]);
+    assert!(success && findings.is_empty(), "{text}");
 }
 
 #[trace("FR-011-AC-9")]

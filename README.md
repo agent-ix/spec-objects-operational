@@ -97,8 +97,21 @@ quire extract SLO-001.md --module ./spec_objects_operational
 The recovery types link to records of the governance module. The module loads
 without it; the recovery links and checks take effect when
 `spec-objects-governance` 0.2.1 or later is passed with another `--module`, along
-with the modules it depends on. Without it, `quire validate --okf --strict` fails
-on warnings that the recovery checks match nothing.
+with the modules it depends on.
+
+Without it, `quire validate --okf --strict` fails on warnings that the recovery
+checks match nothing. A repository that keeps no recovery records turns those
+warnings off:
+
+```bash
+quire validate --okf --strict --repo <org/repo>=<dir> \
+  --severity trace:undeclared-relation-vocabulary=off \
+  --module ./spec_objects_operational
+```
+
+The setting turns off that warning for every loaded module. Quoin's default
+module set has this module without the governance module, so the default set
+needs the governance module before this module is released.
 
 See https://github.com/agent-ix/quire-cli#usage-instructions.
 
@@ -107,8 +120,8 @@ See https://github.com/agent-ix/quire-cli#usage-instructions.
 The tooling is the official TypeSpec compiler for the types and Rust for the
 tests. There is no Python.
 
-`make modules` builds the Quire CLI from source with the engine commit named in
-the `Makefile`, and reads that engine over SSH from GitHub.
+`make modules` builds the Quire CLI from source at the `quire-cli` commit named
+in the `Makefile`.
 
 ```bash
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core

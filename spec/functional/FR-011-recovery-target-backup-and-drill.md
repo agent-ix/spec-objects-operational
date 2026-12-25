@@ -54,13 +54,16 @@ whole number of minutes or days. A link of the three types is a frontmatter
 
 The module SHALL load without the governance module, which declares
 `governed_asset`, `principal`, `organizational_unit` and `team`. It declares no
-`depends_on` on it, so a corpus that uses only the other types needs nothing
-more. The recovery links and checks take effect when governance 0.2.1 or later
+`depends_on` on it, so a corpus that uses only the other types validates without
+an error. The recovery links and checks take effect when governance 0.2.1 or later
 is loaded with this module; an earlier version has no `criticality` and refuses
 the `depends_on` and `runs_on` rows. Quire cannot state a version for a module
 that may be absent, so this minimum is not enforced at load. Without governance,
 bundle validation warns that the recovery checks match nothing, and `--strict`
-fails on those warnings.
+fails on those warnings unless it is given
+`--severity trace:undeclared-relation-vocabulary=off`. Quoin's default module
+set has this module without governance, so the default set needs governance
+before this module is released.
 
 The manifest declares these checks. An amount equal to its limit is within it,
 and a value or linked record that a check needs and cannot read is a finding,
@@ -92,9 +95,9 @@ check, its runbook, its owner and its latest drill.
 | FR-011-AC-1 | A template and an example of each of the three types pass strict validation. | Test |
 | FR-011-AC-2 | A recovery target, backup or drill lacking a required value or link, or with a second system, is refused. | Test |
 | FR-011-AC-3 | A critical system with an owner, a backup and a passed drill in effect is not reported; removing each one in turn, or leaving only a failed, expired or other system's drill, is reported. | Test |
-| FR-011-AC-4 | A passed drill with all steps passed and both measures within target is not reported; one failed step, one unrun step or one missed target is refused or reported. A measure equal to its target is within it. | Test |
+| FR-011-AC-4 | A passed drill with all steps passed and both measures within target is not reported; one failed step, one unrun step or one missed target is refused or reported, as is a failed or unrun step cut off from the `## Steps` table by a blank line. A measure equal to its target is within it. | Test |
 | FR-011-AC-5 | A restore order that follows the dependencies is not reported; one that restores a system before one it depends on or runs on, omits one, or follows a `depends_on` or `runs_on` cycle is reported. | Test |
 | FR-011-AC-6 | A drill whose validity ends later than `ended` plus the test interval is reported; one ending on that date is not. | Test |
 | FR-011-AC-7 | One query from a system returns the five answers, and states which of them is missing. | Test |
 | FR-011-AC-8 | A drill that ends after `validity_interval.start` is reported, so a drill that has not happened is not in effect. | Test |
-| FR-011-AC-9 | The module loads without the governance module, and a corpus of the other types has no error. With governance 0.2.1 or later the example corpus passes strict validation and the recovery checks fire. | Test |
+| FR-011-AC-9 | The module loads without the governance module, and a corpus of the other types has no error. Under `--strict` its only findings are the recovery checks matching nothing, and none with those warnings off. With governance 0.2.1 or later the example corpus passes strict validation and the recovery checks fire. | Test |
