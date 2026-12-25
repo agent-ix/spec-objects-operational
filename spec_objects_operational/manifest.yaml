@@ -285,6 +285,11 @@ object_types:
     references: [deployment, hazard, soup_record, vulnerability]
   data_schema:
     schema: schemas/Incident.json
+  provides:
+    incident-report:
+      what_happened: timeline
+      notice: notices
+      recovery: recovery
   body_extraction:
     yield_pattern:
       match:
