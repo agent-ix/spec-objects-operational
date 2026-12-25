@@ -383,7 +383,9 @@ fn a_failed_drill_states_its_corrective_actions() {
             fs::write(&drill, format!("{text}\n{tail}")).expect("drill");
         })
     };
-    // The only drill has failed, so the critical system is still reported.
+    // The only drill has failed, so the critical system is still reported, and
+    // nothing else is.
+    assert!(kept.success && !kept.findings.is_empty());
     let kept = failed("failed-kept", actions);
     assert!(
         kept.findings
@@ -432,7 +434,6 @@ fn remove(spec: &Path, document: &str) {
     fs::remove_file(spec.join(document)).expect("remove fixture");
 }
 
-#[trace("FR-011-AC-3")]
 #[test]
 fn a_critical_system_without_a_backup_or_passed_drill_is_reported() {
     assert_eq!(reported("complete", |_| {}), Vec::<&str>::new());
@@ -479,7 +480,6 @@ fn a_critical_system_without_a_backup_or_passed_drill_is_reported() {
     );
 }
 
-#[trace("FR-011-AC-5")]
 #[test]
 fn a_restore_order_is_a_positive_number_and_a_system() {
     let doc = "runbook.md";
@@ -498,7 +498,6 @@ fn a_restore_order_is_a_positive_number_and_a_system() {
     )]);
 }
 
-#[trace("FR-011-AC-5")]
 #[test]
 fn a_dependency_cycle_is_reported() {
     let link = |spec: &Path, from: &str, to: &str| {

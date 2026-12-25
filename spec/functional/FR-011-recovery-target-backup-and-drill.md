@@ -18,7 +18,8 @@ The operational module SHALL provide three object types for recovering a
 system: `recovery_target`, `backup` and `recovery_drill`. A system, its
 dependencies and its owner are a `governed_asset`; the plan and its steps are a
 `runbook`. A value that a check compares is a frontmatter key. A duration is a
-whole number of minutes or days.
+whole number of minutes or days. A link of the three types is a frontmatter
+`relationships` entry, which is what Quire builds its edges from.
 
 ## Behavior
 

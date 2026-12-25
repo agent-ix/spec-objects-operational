@@ -51,6 +51,9 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-operati
 | Cut-over | `cutover` | A dated, approved go or no-go switch with the state before and after and the rollback point it names. |
 | Rollback | `rollback` | A return to an earlier point, executed or rehearsed, with what happened to the new system's writes and the proof. |
 | Retirement | `retirement` | A retired system with its departed readers, what was retained or destroyed under which rule, and the access removed. |
+| Recovery target | `recovery_target` | How long one system may be down, how much data it may lose, how often that is tested, and who set it. |
+| Backup | `backup` | One system's backup: where it is kept, the key it needs, where that key is held, and its last check. |
+| Recovery drill | `recovery_drill` | One restore of one system: steps, measured downtime and data loss, result, and until when it holds. |
 
 ## Contract assets
 
@@ -62,7 +65,7 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-operati
   `scripts/generate-schemas.mjs` (`make schemas`). Never edit them by hand;
   `make schemas-check` fails when they drift from the source.
 - `spec_objects_operational/manifest.yaml` is written by hand: the semantic
-  block, thirteen exported object types, their allowed links, Markdown extraction
+  block, sixteen exported object types, their allowed links, Markdown extraction
   and the `configuration-scope` lint rule.
 - `spec_objects_operational/skeletons/` holds one starter artifact per object
   type, plus `sysml` fence alternates for configuration, SLI and deployment.
