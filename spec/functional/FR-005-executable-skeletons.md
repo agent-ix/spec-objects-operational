@@ -85,7 +85,7 @@ refuse.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-005-AC-1 | Every skeleton file (thirteen types plus three alternates) passes `quire validate` against this module with no error finding. | Test |
+| FR-005-AC-1 | Every skeleton file (sixteen types plus three alternates) passes `quire validate` against this module with no error finding. | Test |
 | FR-005-AC-2 | For `configuration`, `sli`, and `deployment`, the table and `sysml` skeletons extract to identical normalized `fields` with `fieldsForm` `table` and `fence` respectively. | Test |
 | FR-005-AC-3 | In a bundle holding the skeletons' declarations (the test corpus), every declaration extracts with no diagnostic, so no `semantic.unresolved-type` finding, and every non-kernel `type.target` starts with that bundle's `ix://<org>/<repo>/type/`. | Test |
 | FR-005-AC-4 | Each skeleton's `availability` states match its type: `fields` `available` for the six types that declare `fields` and `not_applicable` for `alert`, `runbook`, `maintenance_plan`, `stage_gate`, `cutover`, `rollback` and `retirement`; `operations` `available` for `runbook`, `deployment` and `maintenance_plan`; `clauses` `available` for every skeleton. | Test |

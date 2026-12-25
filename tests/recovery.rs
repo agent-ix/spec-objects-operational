@@ -385,8 +385,8 @@ fn a_failed_drill_states_its_corrective_actions() {
     };
     // The only drill has failed, so the critical system is still reported, and
     // nothing else is.
-    assert!(kept.success && !kept.findings.is_empty());
     let kept = failed("failed-kept", actions);
+    assert!(kept.success && !kept.findings.is_empty());
     assert!(
         kept.findings
             .iter()
