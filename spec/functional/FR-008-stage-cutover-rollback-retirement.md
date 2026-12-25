@@ -54,6 +54,8 @@ a relationship.
   is required.
 - Each type may `references` a `migration` or a `deployment`; a `cutover` may
   also reference a `rollback` or a `stage_gate`, and a `rollback` a `cutover`.
+  A `retirement` may also reference the record it is about
+  ([FR-009](./FR-009-name-the-record-an-incident-or-retirement-is-about.md)).
   The module declares no new verb and no new module dependency.
 - The module SHALL NOT decide whether a criterion should have been met, whether
   an approver had authority, or whether the evidence is sufficient.

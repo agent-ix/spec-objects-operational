@@ -15,3 +15,4 @@ description: "Index of artifacts in this directory."
 * [FR-006: Require a declaration key only when its source section is required](./FR-006-optional-sections-optional-keys.md)
 * [FR-007: Record an incident's notices and recovery steps](./FR-007-incident-notices-and-recovery.md)
 * [FR-008: Record stage gates, cut-overs, rollbacks and retirements](./FR-008-stage-cutover-rollback-retirement.md)
+* [FR-009: Name the record an incident or a retirement is about](./FR-009-name-the-record-an-incident-or-retirement-is-about.md)

@@ -197,7 +197,13 @@ fn valid_corpus_passes_strict_validation() {
     );
 }
 
-#[trace("FR-008-AC-2", "FR-008-AC-3", "FR-008-AC-4", "FR-008-AC-5")]
+#[trace(
+    "FR-008-AC-2",
+    "FR-008-AC-3",
+    "FR-008-AC-4",
+    "FR-008-AC-5",
+    "FR-009-AC-1"
+)]
 #[test]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");
@@ -298,4 +304,17 @@ fn headings_of_the_declaration_types_stay_prose() {
         "sections of the declaration types should stay prose:\n{}",
         findings.join("\n")
     );
+}
+
+/// An incident and a retirement name another module's records by the
+/// `assessable` role, so no such module has to be loaded.
+#[trace("FR-009-AC-2")]
+#[test]
+fn the_module_declares_the_role_it_links_by() {
+    let unknown: Vec<String> = validate(&fixtures().join("valid"))
+        .lines
+        .into_iter()
+        .filter(|line| line.starts_with("UnknownRole") && line.contains("'assessable'"))
+        .collect();
+    assert_eq!(unknown, [""; 0]);
 }

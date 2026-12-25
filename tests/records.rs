@@ -510,8 +510,8 @@ fn incident_can_reference_a_vulnerability() {
     let denied_module = scratch("incident-vulnerability-reference-disallowed");
     copy_tree(&root().join("spec_objects_operational"), &denied_module);
     let changed_manifest = original_manifest.replacen(
-        "    references: [deployment, hazard, soup_record, vulnerability]",
-        "    references: [deployment, hazard, soup_record]",
+        "    references: [deployment, hazard, soup_record, vulnerability, assessable]",
+        "    references: [deployment, hazard, soup_record, assessable]",
         1,
     );
     assert_ne!(
