@@ -206,9 +206,9 @@ fn a_backup_missing_a_value_or_link_is_refused() {
             "checked_on: 2026-12-01",
             "checked_on: 2026-13-01",
         ),
-        ("no-location", doc, "## Location", "## Place"),
-        ("no-key", doc, "## Key\n", "## Secret\n"),
-        ("no-key-holder", doc, "## Key Held At", "## Holder"),
+        ("no-location", doc, "\n## Location\n", "\n## Place\n"),
+        ("no-key", doc, "\n## Key\n", "\n## Secret\n"),
+        ("no-key-holder", doc, "\n## Key Held At\n", "\n## Holder\n"),
         (
             "empty-location",
             doc,
@@ -279,7 +279,7 @@ fn a_recovery_drill_missing_a_value_is_refused() {
         ),
         ("no-validity-end", doc, end, ""),
         ("no-validity-start", doc, "  start: 2026-12-01\n", ""),
-        ("no-steps", doc, "## Steps", "## Notes"),
+        ("no-steps", doc, "\n## Steps\n", "\n## Notes\n"),
     ]);
 }
 
@@ -490,7 +490,12 @@ fn a_restore_order_is_a_positive_number_and_a_system() {
         ("no-system", doc, row, "| 2 | |"),
     ]);
     // The section is optional.
-    assert_each_accepted(&[("no-order", doc, "## Restore Order", "## Order Notes")]);
+    assert_each_accepted(&[(
+        "no-order",
+        doc,
+        "\n## Restore Order\n",
+        "\n## Order Notes\n",
+    )]);
 }
 
 #[trace("FR-011-AC-5")]
