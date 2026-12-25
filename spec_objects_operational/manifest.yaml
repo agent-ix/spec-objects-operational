@@ -63,6 +63,16 @@ lint_rules:
   column: Scope
   allowed: [creation, runtime, session]
   severity: warning
+# FR-012: the kind of evidence that a recovery drill is. A clause pack names it
+# and the parts of the record that the clause needs.
+evidence_kinds:
+  recovery-drill:
+    description: "A recovery drill that restored a system from a backup, against its recovery target."
+    facts:
+      plan: "The runbook that the drill followed."
+      backup_check: "The backup that the drill restored from, and that its copy was good."
+      timed_restore: "A restore that passed, with the time and data loss measured."
+      lessons: "What the drill found, and what was fixed or is to be fixed."
 # FR-011: verbs this module owns.
 edge_types:
   target_for: {description: "The system a recovery target is set for.", category: traceability}
@@ -684,6 +694,12 @@ object_types:
     performed_by: [principal, position, team, organizational_unit]
   data_schema:
     schema: schemas/RecoveryDrill.json
+  provides:
+    recovery-drill:
+      plan: {link: follows}
+      backup_check: {link: restores_from}
+      timed_restore: {field: result, is: [passed]}
+      lessons: corrective_actions
   body_extraction:
     yield_pattern:
       match:
