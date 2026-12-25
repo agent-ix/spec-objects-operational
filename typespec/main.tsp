@@ -749,8 +749,9 @@ enum StepResult {
 /**
  * From the date the drill's result holds to the date the next test is due.
  *
- * Reader rules JSON Schema cannot express: `end` is after `start`, and no later
- * than the drill's `ended` plus the target's `test_interval_days`.
+ * Reader rules JSON Schema cannot express: `start` is at or after the drill's
+ * `ended`, and `end` is after `start` and no later than `ended` plus the
+ * target's `test_interval_days`.
  */
 model DrillValidity {
   start: UtcDateOrDateTime;

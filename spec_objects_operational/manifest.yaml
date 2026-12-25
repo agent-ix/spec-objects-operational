@@ -3,10 +3,8 @@ name: spec-objects-operational
 version: 0.3.0
 description: 'Filament Module: tier-2 operational ObjectTypes (configuration, migration, sli, slo, alert, runbook, incident, deployment, maintenance_plan, stage_gate, cutover, rollback, retirement, recovery_target, backup, recovery_drill)'
 # FR-011: recovery records link a system (`governed_asset`), its owner and the
-# people who act, all declared by the governance module.
-depends_on:
-- name: spec-objects-governance
-  version_range: ^0.2.0
+# people who act, all declared by the governance module (0.2.1 or later). There
+# is no `depends_on`: this module loads without it, for its other types.
 semantic:
   contract_version: 1.0.0
   package: agent-ix/spec-objects-operational
@@ -85,7 +83,7 @@ grammar_severity:
   trace:drill-of-another-system: error
   trace:restore-order: error
 traceability:
-  acyclic_edges: [depends_on]
+  acyclic_edges: [depends_on, runs_on]
   required_relations:
   - name: critical-system-has-owner
     from: governed_asset
@@ -144,13 +142,19 @@ traceability:
     field: started
     at_most: {time: ended}
     check: drill-clock-order
+  # A drill that has not happened holds for nothing.
+  - name: drill-ends-before-its-validity
+    from: [recovery_drill]
+    field: ended
+    at_most: {time: validity_interval.start}
+    check: drill-clock-order
   row_order:
   - name: restore-order-follows-dependencies
     from: [runbook]
     section: Restore Order
     order_column: Order
     item_column: System
-    after: {edges: [depends_on], direction: outgoing, to: [governed_asset]}
+    after: {edges: [depends_on, runs_on], direction: outgoing, to: [governed_asset]}
     check: restore-order
   link_agreement:
   - name: drill-target-is-for-the-drilled-system

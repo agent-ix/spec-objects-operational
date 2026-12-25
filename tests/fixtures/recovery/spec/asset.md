@@ -3,9 +3,16 @@ id: AST-001
 title: "OrderService"
 type: governed_asset
 object: governed_asset
+asset_kind: system
 criticality: critical
 ---
 # OrderService
+
+## Properties
+
+| Field | Type | Multiplicity | Constraints |
+|---|---|---|---|
+| name | String | 1..1 | |
 
 ## Relationships
 

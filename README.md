@@ -94,6 +94,12 @@ quire validate spec/**/*.md --module ./spec_objects_operational
 quire extract SLO-001.md --module ./spec_objects_operational
 ```
 
+The recovery types link to records of the governance module. The module loads
+without it; the recovery links and checks take effect when
+`spec-objects-governance` 0.2.1 or later is passed with another `--module`, along
+with the modules it depends on. Without it, `quire validate --okf --strict` fails
+on warnings that the recovery checks match nothing.
+
 See https://github.com/agent-ix/quire-cli#usage-instructions.
 
 ## Development
@@ -109,6 +115,7 @@ make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-c
 make schemas        # emit spec_objects_operational/schemas/ from typespec/main.tsp
 make modules        # build the pinned Quire CLI into target/quire-cli/
 make test           # cargo test: Quire over tests/fixtures and the skeletons
+make test-governance MODULES_DIR=<dir>   # recovery tests against the real governance module
 make lint           # schemas-check, cargo fmt --check, clippy
 ```
 

@@ -24,6 +24,7 @@ help:
 	@echo "make schemas-check  - fail when the committed schemas differ from the source"
 	@echo "make modules        - build the pinned Quire CLI into target/quire-cli/"
 	@echo "make test           - cargo test: strict Quire validation of the fixture corpus"
+	@echo "make test-governance - recovery tests against the governance module in MODULES_DIR"
 	@echo "make lint           - schemas-check, cargo fmt --check and clippy"
 	@echo "make format         - cargo fmt"
 	@echo "make ci             - everything CI runs"
@@ -52,6 +53,11 @@ modules:
 .PHONY: test
 test:
 	$(CARGO) test --locked
+
+.PHONY: test-governance
+test-governance:
+	@test -d "$(MODULES_DIR)/spec-objects-governance" || { echo "set MODULES_DIR to a directory holding spec-objects-governance 0.2.1 or later and the modules it depends on"; exit 1; }
+	MODULES_DIR="$(MODULES_DIR)" $(CARGO) test --locked --test recovery -- --include-ignored --test-threads=4
 
 .PHONY: lint
 lint: schemas-check

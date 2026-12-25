@@ -13,7 +13,7 @@ measured_data_loss_minutes: 10
 # start is the day the result holds from; end is the date the next test is due,
 # no later than ended plus the target's test_interval_days.
 validity_interval:
-  start: 2026-12-01
+  start: 2026-12-01T04:30:00Z
   end: 2027-05-30
 relationships:
   - {type: drills, target: "ix://example-org/example-kb/AST-001"}
@@ -25,6 +25,7 @@ relationships:
 <!-- recovery_drill authoring skeleton (spec-objects-operational). Contract:
      - record_source is exercise, or imported for a signed restore result taken
        from elsewhere. started and ended are UTC with seconds. result is passed or failed.
+       validity_interval.start is at or after ended; a date alone is its 00:00 UTC.
      - "## Steps": Step | Result (passed, failed, not-run) | Finished At (UTC,
        empty for a step that did not run). A passed drill has every step passed.
      - "## Corrective Actions": Action | Reference, required when failed.

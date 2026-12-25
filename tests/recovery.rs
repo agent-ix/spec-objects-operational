@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use support::{copy_tree, corpus_findings, fixtures, module_args, quire, scratch};
+use support::{copy_tree, corpus_findings, fixtures, module_args, quire, root, scratch};
 
 fn corpus() -> PathBuf {
     fixtures().join("recovery")
@@ -285,11 +285,16 @@ fn a_recovery_drill_missing_a_value_is_refused() {
         (
             "no-validity",
             doc,
-            "validity_interval:\n  start: 2026-12-01\n  end: 2125-01-01\n",
+            "validity_interval:\n  start: 2026-12-01T04:30:00Z\n  end: 2125-01-01\n",
             "",
         ),
         ("no-validity-end", doc, end, ""),
-        ("no-validity-start", doc, "  start: 2026-12-01\n", ""),
+        (
+            "no-validity-start",
+            doc,
+            "  start: 2026-12-01T04:30:00Z\n",
+            "",
+        ),
         ("no-steps", doc, "\n## Steps\n", "\n## Notes\n"),
     ]);
 }
@@ -547,7 +552,7 @@ fn a_critical_system_without_an_owner_backup_or_passed_drill_is_reported() {
         edit("failed", "drill.md", "result: passed\n", "result: failed\n"),
         drill
     );
-    let validity = "start: 2026-12-01\n  end: 2125-01-01";
+    let validity = "start: 2026-12-01T04:30:00Z\n  end: 2125-01-01";
     for (label, interval) in [
         ("expired", "start: 2020-01-01\n  end: 2020-06-01"),
         ("not-yet-valid", "start: 2100-01-01\n  end: 2125-01-01"),
@@ -661,16 +666,7 @@ fn a_drill_in_effect_longer_than_the_test_interval_is_reported() {
         ("end-on-the-limit-day", "end: 2027-05-30"),
         ("end-at-the-limit", "end: 2027-05-30T04:30:00Z"),
     ] {
-        // Measured from the start date the limit is that day at midnight.
-        let run = edited(
-            label,
-            &[
-                interval,
-                (doc, end, to),
-                (doc, "start: 2026-12-01", "start: 2026-12-01T04:30:00Z"),
-            ],
-        );
-        assert_clean(&run);
+        assert_clean(&edited(label, &[interval, (doc, end, to)]));
     }
     for (label, to) in [
         ("a-second-late", "end: 2027-05-30T04:30:01Z"),
@@ -701,7 +697,11 @@ fn a_drill_in_effect_longer_than_the_test_interval_is_reported() {
             ),
         ],
     );
-    assert_only(&stretched, doc, &["drill-valid-too-long"]);
+    assert_only(
+        &stretched,
+        doc,
+        &["drill-valid-too-long", "drill-clock-order"],
+    );
 }
 
 #[trace("FR-011-AC-4")]
@@ -718,6 +718,39 @@ fn a_drill_that_ends_before_it_starts_is_reported() {
         &[(doc, started, "started: 2026-12-01T04:31:00Z")],
     );
     assert_only(&run, doc, &["drill-clock-order"]);
+}
+
+#[trace("FR-011-AC-8")]
+#[test]
+fn a_drill_that_ends_after_its_validity_starts_is_reported() {
+    let doc = "drill.md";
+    let start = "start: 2026-12-01T04:30:00Z";
+    assert_clean(&edited("next-day", &[(doc, start, "start: 2026-12-02")]));
+    for (label, to) in [
+        ("a-second-early", "start: 2026-12-01T04:29:59Z"),
+        // A date alone is its midnight, before the drill ended.
+        ("same-date", "start: 2026-12-01"),
+    ] {
+        let run = edited(label, &[(doc, start, to)]);
+        assert_only(&run, doc, &["drill-clock-order"]);
+    }
+    // A drill still to come, with a validity that has already started.
+    let planned = edited(
+        "planned",
+        &[
+            (
+                doc,
+                "ended: 2026-12-01T04:30:00Z",
+                "ended: 2124-12-01T04:30:00Z",
+            ),
+            (
+                doc,
+                "started: 2026-12-01T02:00:00Z",
+                "started: 2124-12-01T02:00:00Z",
+            ),
+        ],
+    );
+    assert_only(&planned, doc, &["drill-clock-order"]);
 }
 
 const ORDER_ROWS: &str = "| 1 | AST-001 |\n| 2 | AST-002 |";
@@ -818,6 +851,49 @@ fn a_restore_order_that_ignores_a_dependency_is_reported() {
     );
 }
 
+#[trace("FR-011-AC-5")]
+#[test]
+fn a_restore_order_that_ignores_what_a_system_runs_on_is_reported() {
+    // AST-002 runs on AST-001.
+    let runs_on = ("asset-other.md", "| depends_on |", "| runs_on |");
+    assert_clean(&edited("runs-on-ordered", &[runs_on]));
+    let swapped = edited(
+        "runs-on-swapped",
+        &[
+            runs_on,
+            ("runbook.md", ORDER_ROWS, "| 2 | AST-001 |\n| 1 | AST-002 |"),
+        ],
+    );
+    assert_only(&swapped, "runbook.md", &["restore-order"]);
+}
+
+#[trace("FR-011-AC-5")]
+#[test]
+fn a_cycle_of_runs_on_links_is_reported() {
+    let cycle = changed("runs-on-cycle", |spec| {
+        replace(
+            &spec.join("asset-other.md"),
+            "| depends_on |",
+            "| runs_on |",
+        );
+        replace(
+            &spec.join("asset.md"),
+            OWNER_ROW,
+            &format!(
+                "{OWNER_ROW}\n| host | runs_on | ix://example-org/example-kb/AST-002 | 0..* |"
+            ),
+        );
+    });
+    assert!(!cycle.success);
+    for check in ["cyclic-runs_on", "restore-order"] {
+        assert!(
+            cycle.findings.iter().any(|line| line.contains(check)),
+            "{check}: {}",
+            cycle.findings.join("\n")
+        );
+    }
+}
+
 #[trace("FR-011-AC-2")]
 #[test]
 fn a_restore_order_is_a_number_and_a_system() {
@@ -850,4 +926,80 @@ fn a_cycle_of_system_dependencies_is_reported() {
             cycle.findings.join("\n")
         );
     }
+}
+
+#[trace("FR-011-AC-9")]
+#[test]
+fn the_module_loads_without_the_governance_module() {
+    let dir = fixtures().join("valid");
+    let run = |strict: bool| {
+        let mut command = Command::new(quire());
+        command.args(["validate", "--okf"]);
+        if strict {
+            command.arg("--strict");
+        }
+        let output = command
+            .arg("--module")
+            .arg(root().join("spec_objects_operational"))
+            .arg("--repo")
+            .arg(format!("example-org/example-kb={}", dir.display()))
+            .output()
+            .expect("run quire validate; run `make modules`");
+        let text = format!(
+            "{}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let lines: Vec<String> = text.lines().map(str::to_string).collect();
+        (output.status.success(), corpus_findings(&lines, &dir), text)
+    };
+    let (success, _, text) = run(false);
+    assert!(success, "{text}");
+    // Under `--strict` the only findings are the recovery checks matching nothing.
+    let (_, findings, text) = run(true);
+    let other: Vec<&String> = findings
+        .iter()
+        .filter(|line| !line.ends_with("[undeclared-relation-vocabulary]"))
+        .collect();
+    assert!(!findings.is_empty() && other.is_empty(), "{text}");
+}
+
+#[trace("FR-011-AC-9")]
+#[test]
+#[ignore = "needs MODULES_DIR holding the governance module; run `make test-governance`"]
+fn the_checks_fire_against_the_real_governance_module() {
+    let modules = std::env::var_os("MODULES_DIR").map(PathBuf::from);
+    assert!(
+        modules.is_some_and(|dir| dir.join("spec-objects-governance/manifest.yaml").is_file()),
+        "MODULES_DIR holds no spec-objects-governance module"
+    );
+    assert_clean(&validate(&corpus()));
+    assert_eq!(
+        reported("real-no-owner", |spec| replace(
+            &spec.join("asset.md"),
+            OWNER_ROW,
+            &OWNER_ROW.replace("owned_by_unit", "depends_on"),
+        )),
+        ["critical-system-without-owner"]
+    );
+    assert_eq!(
+        reported("real-no-backup", |spec| remove(spec, "backup.md")),
+        ["critical-system-without-backup"]
+    );
+    assert_eq!(
+        reported("real-no-drill", |spec| remove(spec, "drill.md")),
+        ["critical-system-without-passed-drill"]
+    );
+    let swapped = ("runbook.md", ORDER_ROWS, "| 2 | AST-001 |\n| 1 | AST-002 |");
+    assert_only(
+        &edited("real-depends-on", &[swapped]),
+        "runbook.md",
+        &["restore-order"],
+    );
+    let runs_on = ("asset-other.md", "| depends_on |", "| runs_on |");
+    assert_only(
+        &edited("real-runs-on", &[runs_on, swapped]),
+        "runbook.md",
+        &["restore-order"],
+    );
 }

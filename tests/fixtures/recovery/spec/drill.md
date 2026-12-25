@@ -13,7 +13,7 @@ measured_data_loss_minutes: 10
 # The interval is far longer than a real one so that this example stays in
 # effect; the target's test_interval_days allows it.
 validity_interval:
-  start: 2026-12-01
+  start: 2026-12-01T04:30:00Z
   end: 2125-01-01
 relationships:
   - {type: drills, target: "ix://example-org/example-kb/AST-001"}

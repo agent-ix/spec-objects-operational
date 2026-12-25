@@ -1,8 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
+  "required": ["asset_kind"],
   "properties": {
     "object": { "const": "governed_asset" },
+    "asset_kind": { "type": "string" },
     "criticality": { "enum": ["low", "medium", "high", "critical"] }
   }
 }
