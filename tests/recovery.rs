@@ -2,7 +2,7 @@
 //! state, and what is reported about a critical system.
 //!
 //! The corpus is `tests/fixtures/recovery`. The governance types its records
-//! link to come from a test-only stand-in module. Each case changes one thing
+//! link to come from the stand-in module `support` loads. Each case changes one thing
 //! in a copy of the corpus.
 
 mod support;
@@ -13,23 +13,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use support::{copy_tree, corpus_findings, fixtures, module_args, quire, root, scratch};
+use support::{copy_tree, corpus_findings, fixtures, module_args, quire, scratch};
 
 fn corpus() -> PathBuf {
     fixtures().join("recovery")
-}
-
-/// The usual modules, then the stand-in; this worktree's module is among them.
-fn args() -> Vec<String> {
-    let mut args = module_args();
-    args.push("--module".to_string());
-    args.push(
-        root()
-            .join("tests/fixtures/modules/spec-objects-operational-test-governance")
-            .display()
-            .to_string(),
-    );
-    args
 }
 
 struct Run {
@@ -40,7 +27,7 @@ struct Run {
 fn validate(dir: &Path) -> Run {
     let output = Command::new(quire())
         .args(["validate", "--okf", "--strict"])
-        .args(args())
+        .args(module_args())
         .arg("--repo")
         .arg(format!("example-org/example-kb={}", dir.display()))
         .output()
@@ -116,7 +103,7 @@ fn record(document: &str) -> Value {
         .args(["--diagnostics-format", "json", "extract"])
         .arg(corpus.join("spec").join(document))
         .arg("--semantic")
-        .args(args())
+        .args(module_args())
         .arg("--repo")
         .arg(format!("example-org/example-kb={}", corpus.display()))
         .output()
@@ -177,7 +164,12 @@ fn a_recovery_target_missing_a_value_or_link_is_refused() {
         ("no-system", doc, system, ""),
         ("two-systems", doc, system, two),
         ("no-set-by", doc, set_by, ""),
-        ("wrong-kind", doc, "example-kb/AST-001", "example-kb/RUN-001"),
+        (
+            "wrong-kind",
+            doc,
+            "example-kb/AST-001",
+            "example-kb/RUN-001",
+        ),
     ]);
     assert_each_accepted(&[
         ("zero-loss", doc, "loss_minutes: 15", "loss_minutes: 0"),
@@ -194,18 +186,43 @@ fn a_backup_missing_a_value_or_link_is_refused() {
     assert_each_refused(&[
         ("no-interval", doc, "interval_minutes: 15\n", ""),
         ("no-retention", doc, "retention_days: 35\n", ""),
-        ("zero-retention", doc, "retention_days: 35", "retention_days: 0"),
+        (
+            "zero-retention",
+            doc,
+            "retention_days: 35",
+            "retention_days: 0",
+        ),
         ("date-without-result", doc, "check_result: passed\n", ""),
         ("result-without-date", doc, "checked_on: 2026-12-01\n", ""),
-        ("unknown-result", doc, "check_result: passed", "check_result: ok"),
-        ("month-13", doc, "checked_on: 2026-12-01", "checked_on: 2026-13-01"),
+        (
+            "unknown-result",
+            doc,
+            "check_result: passed",
+            "check_result: ok",
+        ),
+        (
+            "month-13",
+            doc,
+            "checked_on: 2026-12-01",
+            "checked_on: 2026-13-01",
+        ),
         ("no-location", doc, "## Location", "## Place"),
         ("no-key", doc, "## Key\n", "## Secret\n"),
         ("no-key-holder", doc, "## Key Held At", "## Holder"),
-        ("empty-location", doc, "`Backup account, second region, bucket orders-db`", ""),
+        (
+            "empty-location",
+            doc,
+            "`Backup account, second region, bucket orders-db`",
+            "",
+        ),
         ("no-system", doc, system, ""),
         ("two-systems", doc, system, two),
-        ("same-system-twice", doc, system, &format!("{system}{system}")),
+        (
+            "same-system-twice",
+            doc,
+            system,
+            &format!("{system}{system}"),
+        ),
     ]);
     // A backup that was never checked states neither key.
     assert_each_accepted(&[(
@@ -223,18 +240,43 @@ fn a_recovery_drill_missing_a_value_is_refused() {
     let end = "  end: 2027-05-30\n";
     assert_each_refused(&[
         ("no-source", doc, "record_source: exercise\n", ""),
-        ("other-source", doc, "record_source: exercise", "record_source: guess"),
-        ("no-environment", doc, "environment: \"recovery sandbox\"\n", ""),
+        (
+            "other-source",
+            doc,
+            "record_source: exercise",
+            "record_source: guess",
+        ),
+        (
+            "no-environment",
+            doc,
+            "environment: \"recovery sandbox\"\n",
+            "",
+        ),
         ("blank-environment", doc, "\"recovery sandbox\"", "\"  \""),
         ("no-started", doc, "started: 2026-12-01T02:00Z\n", ""),
         ("no-ended", doc, "ended: 2026-12-01T04:30Z\n", ""),
-        ("local-time", doc, "started: 2026-12-01T02:00Z", "started: 2026-12-01T02:00+02:00"),
-        ("date-only", doc, "ended: 2026-12-01T04:30Z", "ended: 2026-12-01"),
+        (
+            "local-time",
+            doc,
+            "started: 2026-12-01T02:00Z",
+            "started: 2026-12-01T02:00+02:00",
+        ),
+        (
+            "date-only",
+            doc,
+            "ended: 2026-12-01T04:30Z",
+            "ended: 2026-12-01",
+        ),
         ("no-result", doc, "result: passed\n", ""),
         ("other-result", doc, "result: passed\n", "result: partial\n"),
         ("no-downtime", doc, "measured_downtime_minutes: 150\n", ""),
         ("no-data-loss", doc, "measured_data_loss_minutes: 10\n", ""),
-        ("no-validity", doc, "validity_interval:\n  start: 2026-12-01\n  end: 2027-05-30\n", ""),
+        (
+            "no-validity",
+            doc,
+            "validity_interval:\n  start: 2026-12-01\n  end: 2027-05-30\n",
+            "",
+        ),
         ("no-validity-end", doc, end, ""),
         ("no-validity-start", doc, "  start: 2026-12-01\n", ""),
         ("no-steps", doc, "## Steps", "## Notes"),
@@ -270,8 +312,18 @@ fn a_recovery_drill_with_a_missing_or_second_link_is_refused() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     assert_each_refused(&[
-        ("drills-a-runbook", "drill.md", "example-kb/AST-001", "example-kb/RUN-001"),
-        ("restores-from-a-target", "drill.md", "example-kb/BKP-001", "example-kb/RTG-001"),
+        (
+            "drills-a-runbook",
+            "drill.md",
+            "example-kb/AST-001",
+            "example-kb/RUN-001",
+        ),
+        (
+            "restores-from-a-target",
+            "drill.md",
+            "example-kb/BKP-001",
+            "example-kb/RTG-001",
+        ),
     ]);
 }
 
@@ -281,11 +333,36 @@ fn a_passed_drill_has_no_failed_or_unrun_step() {
     let doc = "drill.md";
     let step = "| Check order totals | passed | 2026-12-01T04:30Z |";
     assert_each_refused(&[
-        ("failed-step", doc, step, "| Check order totals | failed | 2026-12-01T04:30Z |"),
-        ("unrun-step", doc, step, "| Check order totals | not-run | |"),
-        ("unknown-step-result", doc, step, "| Check order totals | skipped | |"),
-        ("nameless-step", doc, step, "| | passed | 2026-12-01T04:30Z |"),
-        ("bad-finish", doc, step, "| Check order totals | passed | soon |"),
+        (
+            "failed-step",
+            doc,
+            step,
+            "| Check order totals | failed | 2026-12-01T04:30Z |",
+        ),
+        (
+            "unrun-step",
+            doc,
+            step,
+            "| Check order totals | not-run | |",
+        ),
+        (
+            "unknown-step-result",
+            doc,
+            step,
+            "| Check order totals | skipped | |",
+        ),
+        (
+            "nameless-step",
+            doc,
+            step,
+            "| | passed | 2026-12-01T04:30Z |",
+        ),
+        (
+            "bad-finish",
+            doc,
+            step,
+            "| Check order totals | passed | soon |",
+        ),
     ]);
 }
 
@@ -317,8 +394,14 @@ fn a_failed_drill_states_its_corrective_actions() {
     );
     for (label, tail) in [
         ("no-actions", ""),
-        ("header-only", "## Corrective Actions\n\n| Action | Reference |\n|---|---|\n"),
-        ("no-reference", "## Corrective Actions\n\n| Action | Reference |\n|---|---|\n| Retry | |\n"),
+        (
+            "header-only",
+            "## Corrective Actions\n\n| Action | Reference |\n|---|---|\n",
+        ),
+        (
+            "no-reference",
+            "## Corrective Actions\n\n| Action | Reference |\n|---|---|\n| Retry | |\n",
+        ),
     ] {
         let run = failed(label, tail);
         assert!(
@@ -363,13 +446,21 @@ fn a_critical_system_without_a_backup_or_passed_drill_is_reported() {
     );
     assert_eq!(
         reported("other-systems-drill", |spec| {
-            replace(&spec.join("drill.md"), "example-kb/AST-001", "example-kb/AST-002");
+            replace(
+                &spec.join("drill.md"),
+                "example-kb/AST-001",
+                "example-kb/AST-002",
+            );
         }),
         ["critical-system-without-passed-drill"]
     );
     assert_eq!(
         reported("other-systems-backup", |spec| {
-            replace(&spec.join("backup.md"), "example-kb/AST-001", "example-kb/AST-002");
+            replace(
+                &spec.join("backup.md"),
+                "example-kb/AST-001",
+                "example-kb/AST-002",
+            );
         }),
         ["critical-system-without-backup"]
     );
@@ -378,7 +469,11 @@ fn a_critical_system_without_a_backup_or_passed_drill_is_reported() {
         reported("not-critical", |spec| {
             remove(spec, "backup.md");
             remove(spec, "drill.md");
-            replace(&spec.join("asset.md"), "criticality: critical", "criticality: high");
+            replace(
+                &spec.join("asset.md"),
+                "criticality: critical",
+                "criticality: high",
+            );
         }),
         Vec::<&str>::new()
     );

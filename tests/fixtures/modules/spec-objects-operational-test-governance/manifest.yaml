@@ -6,6 +6,7 @@ description: 'Test-only stand-in for the governance types the recovery records l
 # and a person.
 object_types:
 - name: governed_asset
+  frontmatter_schema_ref: schemas/GovernedAssetFrontmatter.json
   allowed_links:
     owned_by_unit: [organizational_unit]
 - name: organizational_unit

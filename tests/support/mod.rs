@@ -66,6 +66,17 @@ pub fn module_args() -> Vec<String> {
         args.push("--module".to_string());
         args.push(dir.join(name).display().to_string());
     }
+    // The recovery relations name governance types; a test-only stand-in
+    // declares them unless `MODULES_DIR` holds the governance module.
+    if !dir.join("spec-objects-governance").is_dir() {
+        args.push("--module".to_string());
+        args.push(
+            fixtures()
+                .join("modules/spec-objects-operational-test-governance")
+                .display()
+                .to_string(),
+        );
+    }
     args.push("--module".to_string());
     args.push(root().join(own.replace('-', "_")).display().to_string());
     args
