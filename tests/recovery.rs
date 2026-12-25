@@ -756,7 +756,10 @@ fn a_drill_that_uses_another_systems_records_is_reported() {
     // AST-002 loses its dependency, so no order rule adds a second finding.
     let unlisted = changed("unlisted", |spec| {
         replace(&spec.join("runbook.md"), ORDER_ROWS, "| 1 | AST-002 |");
-        replace(&spec.join("asset-other.md"), "## Relationships", "## Notes");
+        let other = spec.join("asset-other.md");
+        let text = fs::read_to_string(&other).expect("asset-other.md");
+        let (kept, _) = text.split_once("\n## Relationships\n").expect("dependency");
+        fs::write(&other, kept).expect("asset-other.md");
     });
     assert_only(&unlisted, "drill.md", &["drill-of-another-system"]);
 }
