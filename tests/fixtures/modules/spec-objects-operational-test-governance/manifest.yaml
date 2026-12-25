@@ -17,6 +17,7 @@ semantic:
   compatibility_posture: additive
   legacy_forms: warning
 edge_types:
+  depends_on: {description: "What a system needs.", category: dependency}
   owned_by_unit: {description: "The unit that owns a system.", category: structural}
 object_types:
 - name: governed_asset

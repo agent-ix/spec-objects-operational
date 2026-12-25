@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use support::{copy_tree, corpus_findings, fixtures, module_args, quire, scratch};
 
@@ -46,7 +47,10 @@ fn validate(dir: &Path) -> Run {
 
 /// Validate a copy of the corpus after `change` has edited it.
 fn changed(label: &str, change: impl FnOnce(&Path)) -> Run {
-    let dir = scratch(&format!("recovery-{label}"));
+    // Tests run together and reuse labels, so each copy has its own number.
+    static COPIES: AtomicUsize = AtomicUsize::new(0);
+    let copy = COPIES.fetch_add(1, Ordering::Relaxed);
+    let dir = scratch(&format!("recovery-{label}-{copy}"));
     copy_tree(&corpus(), &dir);
     change(&dir.join("spec"));
     let run = validate(&dir);
@@ -749,9 +753,10 @@ fn a_drill_that_uses_another_systems_records_is_reported() {
         &[("runbook.md", "\n## Restore Order\n", "\n## Order Notes\n")],
     );
     assert_only(&no_section, "drill.md", &["drill-of-another-system"]);
+    // AST-002 loses its dependency, so no order rule adds a second finding.
     let unlisted = changed("unlisted", |spec| {
         replace(&spec.join("runbook.md"), ORDER_ROWS, "| 1 | AST-002 |");
-        replace(&spec.join("asset-other.md"), "depends_on", "reads");
+        replace(&spec.join("asset-other.md"), "## Relationships", "## Notes");
     });
     assert_only(&unlisted, "drill.md", &["drill-of-another-system"]);
 }
@@ -776,11 +781,22 @@ fn a_restore_order_that_ignores_a_dependency_is_reported() {
         ("swapped", "| 2 | AST-001 |\n| 1 | AST-002 |"),
         ("same-number", "| 1 | AST-001 |\n| 1 | AST-002 |"),
         ("twice", "| 1 | AST-001 |\n| 2 | AST-002 |\n| 3 | AST-002 |"),
-        ("unknown", "| 1 | AST-001 |\n| 2 | AST-999 |"),
         ("not-a-system", "| 1 | AST-001 |\n| 2 | PRN-001 |"),
     ] {
         let run = edited(label, &[(doc, ORDER_ROWS, rows)]);
         assert_only(&run, doc, &["restore-order"]);
+    }
+    // An unknown system also leaves the drill's runbook naming nothing.
+    let unknown = edited(
+        "unknown",
+        &[(doc, ORDER_ROWS, "| 1 | AST-001 |\n| 2 | AST-999 |")],
+    );
+    for check in ["restore-order", "drill-of-another-system"] {
+        assert!(
+            unknown.findings.iter().any(|line| line.contains(check)),
+            "{check}: {}",
+            unknown.findings.join("\n")
+        );
     }
     let omitted = edited(
         "omitted",
