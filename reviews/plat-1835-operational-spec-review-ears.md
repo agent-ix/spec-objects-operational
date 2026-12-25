@@ -3,7 +3,7 @@ id: SR-1627
 title: "Spec review (EARS) — spec-objects-operational PR #31 (PLAT-1835 incident hazard/anomaly links and maintenance plan)"
 type: SpecReview
 analysis: ears-conformance
-scope: "agent-ix/spec-objects-operational; spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-skeletons.md, spec/stakeholder/StR-001-module-activation.md"
+scope: "agent-ix/spec-objects-operational; spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-templates.md, spec/stakeholder/StR-001-module-activation.md"
 review_set: subset
 ---
 # Spec review (EARS) — spec-objects-operational PR #31 (PLAT-1835 part 2)

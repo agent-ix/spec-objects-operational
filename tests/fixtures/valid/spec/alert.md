@@ -4,11 +4,11 @@ title: "ArtifactStoreBurnRate"
 type: alert
 object: alert
 ---
-<!-- alert authoring skeleton (spec-objects-operational). Contract (manifest
+<!-- alert authoring template (spec-objects-operational). Contract (manifest
      body_extraction):
      - Frontmatter MUST carry id, title, type: alert, object: alert.
      - An alert declares a CONDITION, not data: Alert.json forbids `fields`,
-       so this skeleton carries NO "## Properties" section.
+       so this template carries NO "## Properties" section.
      - "## Invariants" (H2, REQUIRED by Alert.json): at least one clause —
        the firing condition. One `### <clauseId>` per clause, each owning one
        `ocl` fence.

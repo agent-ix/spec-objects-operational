@@ -4,11 +4,11 @@ title: "RestoreCacheAvailability"
 type: runbook
 object: runbook
 ---
-<!-- runbook authoring skeleton (spec-objects-operational). Contract (manifest
+<!-- runbook authoring template (spec-objects-operational). Contract (manifest
      body_extraction):
      - Frontmatter MUST carry id, title, type: runbook, object: runbook.
      - A runbook declares ACTIONS, not data: Runbook.json forbids `fields`,
-       so this skeleton carries NO "## Properties" section.
+       so this template carries NO "## Properties" section.
      - "## Operations" (H2, REQUIRED by Runbook.json): at least one
        operation. One `### <name>` per operation, an optional
        `| Param | Type | Multiplicity | Constraints |` table, a `Returns:`

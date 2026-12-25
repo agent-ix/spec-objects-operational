@@ -4,7 +4,7 @@ title: "LedgerCutover"
 type: cutover
 object: cutover
 ---
-<!-- cutover authoring skeleton (spec-objects-operational). Contract:
+<!-- cutover authoring template (spec-objects-operational). Contract:
      - Each value is its own "##" section: one inline-code line, or one table.
      - All sections are required. Decision is go or no-go. Rollback Point
        names the point a rollback returns to.

@@ -46,7 +46,7 @@ those fail when the engine is absent (FR-005-AC-10).
 2. Both Properties forms (typed table, `sysml` fence) and every object type are tested.
 3. Item-rule boundaries are tested at their allowed and refused edges (zero versus one identity field, unit present versus absent, empty versus one-item arrays).
 4. Every named refusal (unknown key, both forms, dangling clause, non-Identifier token, observation key) has a failing fixture.
-5. Availability states are tested per declaration kind at the two states the shipped skeletons produce, `available` and `not_applicable`; `missing` is produced by no skeleton — an asserted section that is absent is a validation error before the record is assembled — so no row claims it.
+5. Availability states are tested per declaration kind at the two states the shipped templates produce, `available` and `not_applicable`; `missing` is produced by no template — an asserted section that is absent is a validation error before the record is assembled — so no row claims it.
 6. Legacy artifacts, the empty record, and unresolved tokens are covered as edge cases.
 
 ## Requirements Traceability
@@ -90,7 +90,7 @@ those fail when the engine is absent (FR-005-AC-10).
 | TC-003 | Re-activation is a content-hash no-op | Integration | P1 | FR-001-AC-3, IT-001-SC-03 | 🚧 needs a running filament-core |
 | TC-004 | Every declared contribution appears in the registry tables | Integration | P1 | FR-001-AC-4, IT-001-SC-02 | 🚧 needs a running filament-core |
 | TC-005 | Module activation registers the declared contents | Demonstration | P2 | StR-001-VC-1 | 🚧 needs a running filament-core |
-| TC-006 | Generators produce valid artifacts from the shipped skeletons and schemas | Manual | P2 | StR-001-VC-2 | 🚧 |
+| TC-006 | Generators produce valid artifacts from the shipped templates and schemas | Manual | P2 | StR-001-VC-2 | 🚧 |
 | TC-007 | Every object type ships a typed schema a fixture reader can consume; a standing definition and an observed execution are distinguishable by schema alone | Demonstration | P2 | StR-001-VC-3 | ✅ |
 | TC-011 | Every shipped schema declares the 2020-12 `$schema` and the `$id` matching its file name | Unit | P0 | FR-002-AC-2 | ✅ |
 | TC-012 | Every `$ref` resolves to a shipped sibling or semantic-core | Unit | P0 | FR-002-AC-3 | ✅ |
@@ -109,7 +109,7 @@ those fail when the engine is absent (FR-005-AC-10).
 | TC-028 | `stage-npm.mjs --clean` removes every staged root path and leaves the inner package sources byte-identical | Integration | P1 | FR-002-AC-14 | ✅ |
 | TC-030 | The `semantic` block equals the eight admitted keys and `exports` equals the nine types | Unit | P0 | FR-003-AC-1, FR-003-CON-1 | ✅ |
 | TC-032 | The core frontmatter locators and each type's defining locators are required | Unit | P0 | FR-003-AC-3 | ✅ |
-| TC-034 | Every type validates and extracts in the strict test corpus, and `quire validate` on every skeleton reports no `semantic.*` load failure | Integration | P0 | FR-003-AC-4 | ✅ |
+| TC-034 | Every type validates and extracts in the strict test corpus, and `quire validate` on every template reports no `semantic.*` load failure | Integration | P0 | FR-003-AC-4 | ✅ |
 | TC-035 | An unknown `semantic` key is refused by the loader; the refusal names the key or path | Integration | P1 | FR-003-AC-6 | ✅ the Quire CLI names the key (`semantic.unknown-key`) |
 | TC-036 | `quoin module install path:` succeeds, lists the module, and the prior entry is restored | Manual | P1 | FR-003-AC-5 | 🚧 the Quoin build is now available; the row waits on the operator opt-in |
 | TC-037 | Every lexicon definition is one whole scalar, and the three issue #5 definitions carry their restored wording | Unit | P1 | FR-003-AC-7, FR-003-CON-3 | ✅ |
@@ -129,15 +129,15 @@ those fail when the engine is absent (FR-005-AC-10).
 | TC-052 | No module schema redeclares a semantic-core model; every grammar item is a `$ref` to semantic-core | Unit | P1 | FR-004-AC-13, FR-004-CON-1 | ✅ |
 | TC-053 | Adding one `Timestamp` field to a valid configuration, migration, SLI, SLO or deployment record fails that type; added to a valid incident record it still validates | Integration | P0 | FR-004-AC-14, FR-004-CON-5 | ✅ |
 | TC-054 | The three cross-key reader rules are asserted by no shipped schema: a record violating each validates, and the test names `agent-ix/quoin#335` as the owner | Integration | P1 | FR-004-AC-15 | ✅ |
-| TC-060 | Every skeleton (nine plus three alternates) validates with no error | Integration | P0 | FR-005-AC-1 | ✅ |
-| TC-061 | Table and `sysml` skeletons extract to identical normalized fields with the recorded forms | Integration | P0 | FR-005-AC-2 | ✅ |
+| TC-060 | Every template (nine plus three alternates) validates with no error | Integration | P0 | FR-005-AC-1 | ✅ |
+| TC-061 | Table and `sysml` templates extract to identical normalized fields with the recorded forms | Integration | P0 | FR-005-AC-2 | ✅ |
 | TC-062 | In the test corpus every declaration extracts with no diagnostic and no unresolved token | Integration | P0 | FR-005-AC-3 | ✅ |
-| TC-063 | Availability states per skeleton (fields, clauses, operations) match the type's declared set | Integration | P1 | FR-005-AC-4 | ✅ |
+| TC-063 | Availability states per template (fields, clauses, operations) match the type's declared set | Integration | P1 | FR-005-AC-4 | ✅ |
 | TC-064 | Every invalid case fails strict validation with each diagnostic its `expected-diagnostic.txt` names, and the nine named cases exist | Integration | P0 | FR-005-AC-5 | ✅ |
-| TC-065 | Every skeleton's H2 set is asserted by the manifest and includes every required heading | Unit | P1 | FR-005-AC-6 | ✅ |
-| TC-066 | Every skeleton is placeholder-free with non-empty asserted sections | Unit | P2 | FR-005-AC-7 | ✅ |
-| TC-067 | Skeleton titles are distinct `Identifier`s outside `KernelScalar`, and `object` equals `type` in every skeleton frontmatter | Unit | P1 | FR-005-AC-8 | ✅ |
-| TC-068 | The sli and slo skeletons extract a unit-bearing field; the incident skeleton extracts an identity field and a `Timestamp` field | Integration | P0 | FR-005-AC-9 | ✅ |
+| TC-065 | Every template's H2 set is asserted by the manifest and includes every required heading | Unit | P1 | FR-005-AC-6 | ✅ |
+| TC-066 | Every template is placeholder-free with non-empty asserted sections | Unit | P2 | FR-005-AC-7 | ✅ |
+| TC-067 | Template titles are distinct `Identifier`s outside `KernelScalar`, and `object` equals `type` in every template frontmatter | Unit | P1 | FR-005-AC-8 | ✅ |
+| TC-068 | The sli and slo templates extract a unit-bearing field; the incident template extracts an identity field and a `Timestamp` field | Integration | P0 | FR-005-AC-9 | ✅ |
 | TC-069 | The repository tracks no corpus path, no vendored semantic-module fixture and no vendor tree — a merge-invariant tree assertion over `git ls-files`, not a diff against a moving ref | Integration | P2 | FR-005-CON-1 | ✅ |
 | TC-070 | A Properties section holding both a table and a fence is refused at the second form | Integration | P1 | FR-005-CON-2 | ✅ |
 | TC-071 | With the Quire CLI absent, every Quire test fails naming `make modules`; none skips | Inspection | P0 | FR-005-AC-10 | ✅ |

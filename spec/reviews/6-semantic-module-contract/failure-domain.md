@@ -3,7 +3,7 @@ id: SR-006
 title: "Failure-domain review of the #6 semantic module contract spec"
 type: SpecReview
 analysis: failure-domain
-scope: "spec/spec.md, spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-skeletons.md, spec/non-functional/NFR-001-additive-compatibility.md"
+scope: "spec/spec.md, spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-templates.md, spec/non-functional/NFR-001-additive-compatibility.md"
 review_set: all
 ---
 # SR-006: Failure-domain review of the #6 semantic module contract spec

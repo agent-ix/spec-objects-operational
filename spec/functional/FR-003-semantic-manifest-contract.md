@@ -60,7 +60,7 @@ lexicon entry keeps its meaning.
 |----|----------|--------------|
 | FR-003-AC-1 | The loaded `semantic` block equals the eight admitted keys with the values above, and `exports` equals the thirteen object-type names. | Test |
 | FR-003-AC-3 | The `id`, `title` and `type` frontmatter locators and each object type's defining locators are `required: true`. | Test |
-| FR-003-AC-4 | The Quire CLI loads all thirteen archetypes from the module directory: each type validates and extracts in the strict test corpus, and `quire validate` on each skeleton against the module reports no `semantic.*` load failure. | Test |
+| FR-003-AC-4 | The Quire CLI loads all thirteen archetypes from the module directory: each type validates and extracts in the strict test corpus, and `quire validate` on each template against the module reports no `semantic.*` load failure. | Test |
 | FR-003-AC-5 | `quoin module install path:<module dir>` exits zero and `quoin module` lists `spec-objects-operational`; the previously installed entry is restored afterwards. | Demonstration |
 | FR-003-AC-6 | A manifest copy whose `semantic` block gains a key `foo` is refused by Quire's loader naming `foo`. | Test |
 | FR-003-AC-7 | Every lexicon definition is a single whole scalar with no truncation-minted key, and the three definitions `agent-ix/spec-objects-operational#5` names carry their restored wording. | Test |
@@ -69,4 +69,4 @@ lexicon entry keeps its meaning.
 ## Dependencies
 
 - **Upstream**: [FR-001](./FR-001-module-manifest-activates.md), [FR-002](./FR-002-emitted-json-schemas.md); quoin FR-070/FR-073 (`ix://agent-ix/quoin/FR-070`, `ix://agent-ix/quoin/FR-073`); quire-rs FR-069 (`ix://agent-ix/quire-rs/FR-069`)
-- **Downstream**: [FR-005](./FR-005-executable-skeletons.md), [IT-002](../integration/IT-002-quoin-module-install.md)
+- **Downstream**: [FR-005](./FR-005-executable-templates.md), [IT-002](../integration/IT-002-quoin-module-install.md)

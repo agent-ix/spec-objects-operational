@@ -3,7 +3,7 @@ id: SR-1625
 title: "Gap analysis — spec-objects-operational PR #31 (PLAT-1835 incident hazard/anomaly links and maintenance plan)"
 type: SpecReview
 analysis: gap-analysis
-scope: "agent-ix/spec-objects-operational; spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-skeletons.md, spec/tests.md, tests/test_role_schemas.py, tests/test_skeletons_semantic.py, spec_objects_operational/schemas/*.json"
+scope: "agent-ix/spec-objects-operational; spec/functional/FR-004-role-schemas.md, spec/functional/FR-005-executable-templates.md, spec/tests.md, tests/test_role_schemas.py, tests/test_skeletons_semantic.py, spec_objects_operational/schemas/*.json"
 review_set: subset
 ---
 # Gap analysis — spec-objects-operational PR #31 (PLAT-1835 part 2)
