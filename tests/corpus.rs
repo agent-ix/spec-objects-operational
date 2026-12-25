@@ -189,11 +189,12 @@ fn incident_notice_and_recovery_tables_reject_wrong_headers_by_section() {
 #[test]
 fn valid_corpus_passes_strict_validation() {
     let valid = fixtures().join("valid");
-    let findings = corpus_findings(&validate(&valid).lines, &valid);
+    let outcome = validate(&valid);
+    let findings = corpus_findings(&outcome.lines, &valid);
     assert!(
-        findings.is_empty(),
+        outcome.success && findings.is_empty(),
         "valid corpus raised:\n{}",
-        findings.join("\n")
+        outcome.lines.join("\n")
     );
 }
 

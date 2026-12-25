@@ -131,13 +131,13 @@ fn the_values_the_checks_compare_are_extracted_typed() {
     assert_eq!(backup["key_held_at"], "Operations safe, sealed envelope 4");
 
     let drill = record("drill.md");
-    assert_eq!(drill["ended"], "2026-12-01T04:30Z");
+    assert_eq!(drill["ended"], "2026-12-01T04:30:00Z");
     assert_eq!(drill["measured_downtime_minutes"], 150);
     assert_eq!(drill["validity_interval"]["end"], "2125-01-01");
     assert_eq!(
         drill["steps"][2],
         json!({ "step": "Check order totals", "result": "passed",
-                "finished_at": "2026-12-01T04:30Z" })
+                "finished_at": "2026-12-01T04:30:00Z" })
     );
 
     assert_eq!(
@@ -156,7 +156,7 @@ fn a_recovery_target_missing_a_value_or_link_is_refused() {
     assert_each_refused(&[
         ("no-downtime", doc, "max_downtime_minutes: 240\n", ""),
         ("no-data-loss", doc, "max_data_loss_minutes: 15\n", ""),
-        ("no-interval", doc, "test_interval_days: 180\n", ""),
+        ("no-interval", doc, "test_interval_days: 36500\n", ""),
         ("negative", doc, "minutes: 240", "minutes: -1"),
         ("fraction", doc, "minutes: 240", "minutes: 1.5"),
         ("text", doc, "minutes: 240", "minutes: \"4h\""),
@@ -254,18 +254,24 @@ fn a_recovery_drill_missing_a_value_is_refused() {
             "",
         ),
         ("blank-environment", doc, "\"recovery sandbox\"", "\"  \""),
-        ("no-started", doc, "started: 2026-12-01T02:00Z\n", ""),
-        ("no-ended", doc, "ended: 2026-12-01T04:30Z\n", ""),
+        ("no-started", doc, "started: 2026-12-01T02:00:00Z\n", ""),
+        ("no-ended", doc, "ended: 2026-12-01T04:30:00Z\n", ""),
+        (
+            "no-seconds",
+            doc,
+            "started: 2026-12-01T02:00:00Z",
+            "started: 2026-12-01T02:00Z",
+        ),
         (
             "local-time",
             doc,
-            "started: 2026-12-01T02:00Z",
+            "started: 2026-12-01T02:00:00Z",
             "started: 2026-12-01T02:00+02:00",
         ),
         (
             "date-only",
             doc,
-            "ended: 2026-12-01T04:30Z",
+            "ended: 2026-12-01T04:30:00Z",
             "ended: 2026-12-01",
         ),
         ("no-result", doc, "result: passed\n", ""),
@@ -332,13 +338,13 @@ fn a_recovery_drill_with_a_missing_or_second_link_is_refused() {
 #[test]
 fn a_passed_drill_has_no_failed_or_unrun_step() {
     let doc = "drill.md";
-    let step = "| Check order totals | passed | 2026-12-01T04:30Z |";
+    let step = "| Check order totals | passed | 2026-12-01T04:30:00Z |";
     assert_each_refused(&[
         (
             "failed-step",
             doc,
             step,
-            "| Check order totals | failed | 2026-12-01T04:30Z |",
+            "| Check order totals | failed | 2026-12-01T04:30:00Z |",
         ),
         (
             "unrun-step",
@@ -356,7 +362,7 @@ fn a_passed_drill_has_no_failed_or_unrun_step() {
             "nameless-step",
             doc,
             step,
-            "| | passed | 2026-12-01T04:30Z |",
+            "| | passed | 2026-12-01T04:30:00Z |",
         ),
         (
             "bad-finish",
@@ -377,7 +383,7 @@ fn a_failed_drill_states_its_corrective_actions() {
             replace(&drill, "result: passed\n", "result: failed\n");
             replace(
                 &drill,
-                "| Check order totals | passed | 2026-12-01T04:30Z |",
+                "| Check order totals | passed | 2026-12-01T04:30:00Z |",
                 "| Check order totals | not-run | |",
             );
             let text = fs::read_to_string(&drill).expect("drill");
@@ -646,7 +652,7 @@ fn a_drill_in_effect_longer_than_the_test_interval_is_reported() {
     let doc = "drill.md";
     let interval = ("target.md", "days: 36500", "days: 180");
     let end = "end: 2125-01-01";
-    // `ended` is 2026-12-01T04:30Z, so 180 days later is 2027-05-30T04:30Z.
+    // `ended` is 2026-12-01T04:30:00Z, so 180 days later is 2027-05-30T04:30:00Z.
     for (label, to) in [
         ("end-on-the-limit-day", "end: 2027-05-30"),
         ("end-at-the-limit", "end: 2027-05-30T04:30:00Z"),
@@ -679,11 +685,15 @@ fn a_drill_in_effect_longer_than_the_test_interval_is_reported() {
         "future-ended",
         &[
             interval,
-            (doc, "ended: 2026-12-01T04:30Z", "ended: 2124-12-01T04:30Z"),
             (
                 doc,
-                "started: 2026-12-01T02:00Z",
-                "started: 2124-12-01T02:00Z",
+                "ended: 2026-12-01T04:30:00Z",
+                "ended: 2124-12-01T04:30:00Z",
+            ),
+            (
+                doc,
+                "started: 2026-12-01T02:00:00Z",
+                "started: 2124-12-01T02:00:00Z",
             ),
         ],
     );
@@ -694,12 +704,15 @@ fn a_drill_in_effect_longer_than_the_test_interval_is_reported() {
 #[test]
 fn a_drill_that_ends_before_it_starts_is_reported() {
     let doc = "drill.md";
-    let started = "started: 2026-12-01T02:00Z";
+    let started = "started: 2026-12-01T02:00:00Z";
     assert_clean(&edited(
         "instant",
-        &[(doc, started, "started: 2026-12-01T04:30Z")],
+        &[(doc, started, "started: 2026-12-01T04:30:00Z")],
     ));
-    let run = edited("backwards", &[(doc, started, "started: 2026-12-01T04:31Z")]);
+    let run = edited(
+        "backwards",
+        &[(doc, started, "started: 2026-12-01T04:31:00Z")],
+    );
     assert_only(&run, doc, &["drill-clock-order"]);
 }
 

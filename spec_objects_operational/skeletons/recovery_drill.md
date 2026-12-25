@@ -5,8 +5,8 @@ type: recovery_drill
 object: recovery_drill
 record_source: exercise
 environment: "recovery sandbox"
-started: 2026-12-01T02:00Z
-ended: 2026-12-01T04:30Z
+started: 2026-12-01T02:00:00Z
+ended: 2026-12-01T04:30:00Z
 result: passed
 measured_downtime_minutes: 150
 measured_data_loss_minutes: 10
@@ -24,7 +24,7 @@ relationships:
 ---
 <!-- recovery_drill authoring skeleton (spec-objects-operational). Contract:
      - record_source is exercise, or imported for a signed restore result taken
-       from elsewhere. started and ended are UTC. result is passed or failed.
+       from elsewhere. started and ended are UTC with seconds. result is passed or failed.
      - "## Steps": Step | Result (passed, failed, not-run) | Finished At (UTC,
        empty for a step that did not run). A passed drill has every step passed.
      - "## Corrective Actions": Action | Reference, required when failed.
@@ -40,6 +40,6 @@ The order service was restored from backup into the recovery sandbox.
 
 | Step | Result | Finished At |
 |---|---|---|
-| Provision an empty database | passed | 2026-12-01T02:40Z |
-| Restore the latest snapshot | passed | 2026-12-01T03:55Z |
-| Check order totals | passed | 2026-12-01T04:30Z |
+| Provision an empty database | passed | 2026-12-01T02:40:00Z |
+| Restore the latest snapshot | passed | 2026-12-01T03:55:00Z |
+| Check order totals | passed | 2026-12-01T04:30:00Z |

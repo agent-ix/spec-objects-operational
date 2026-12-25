@@ -5,8 +5,8 @@ type: recovery_drill
 object: recovery_drill
 record_source: exercise
 environment: "recovery sandbox"
-started: 2026-12-01T02:00Z
-ended: 2026-12-01T04:30Z
+started: 2026-12-01T02:00:00Z
+ended: 2026-12-01T04:30:00Z
 result: passed
 measured_downtime_minutes: 150
 measured_data_loss_minutes: 10
@@ -40,6 +40,6 @@ The order service was restored from backup into the recovery sandbox.
 
 | Step | Result | Finished At |
 |---|---|---|
-| Provision an empty database | passed | 2026-12-01T02:40Z |
-| Restore the latest snapshot | passed | 2026-12-01T03:55Z |
-| Check order totals | passed | 2026-12-01T04:30Z |
+| Provision an empty database | passed | 2026-12-01T02:40:00Z |
+| Restore the latest snapshot | passed | 2026-12-01T03:55:00Z |
+| Check order totals | passed | 2026-12-01T04:30:00Z |

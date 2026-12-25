@@ -1,6 +1,8 @@
 manifest_version: 1.0.0
-name: spec-objects-operational-test-governance
-version: 0.0.0
+# It carries the governance module's name and version line, which Quire checks
+# against this module's `depends_on`.
+name: spec-objects-governance
+version: 0.2.0
 description: 'Test-only stand-in for the governance types the recovery records link to. Never packed.'
 # Only what the recovery tests read: a system with its criticality, its
 # dependencies and owner as `## Relationships` rows, a unit and a person. The
@@ -14,6 +16,8 @@ semantic:
   mappings: [typed-table, relationships]
   compatibility_posture: additive
   legacy_forms: warning
+edge_types:
+  owned_by_unit: {description: "The unit that owns a system.", category: structural}
 object_types:
 - name: governed_asset
   frontmatter_schema_ref: schemas/GovernedAssetFrontmatter.json

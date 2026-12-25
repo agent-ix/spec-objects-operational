@@ -32,7 +32,7 @@ whole number of minutes or days. A link of the three types is a frontmatter
   `checked_on` with `check_result` (`passed` or `failed`); the two are stated
   together or not at all.
 - A `recovery_drill` states `record_source` (`exercise` or `imported`),
-  `environment`, `started` and `ended` in UTC, `result` (`passed` or
+  `environment`, `started` and `ended` in UTC with seconds, `result` (`passed` or
   `failed`), `measured_downtime_minutes`, `measured_data_loss_minutes` and
   `validity_interval`, whose `end` is the date the next test is due. It names
   exactly one system (`drills`), runbook (`follows`), backup

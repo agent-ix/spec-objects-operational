@@ -711,8 +711,8 @@ model Retirement {
 @pattern("^(?=.*\\S)[^\\r\\n]+$")
 scalar LineText extends string;
 
-/** A UTC date-time, such as `2026-03-14T02:00Z` or `2026-03-14T02:00:00Z`. */
-@pattern("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d(:[0-5]\\d(\\.\\d+)?)?Z$")
+/** A UTC date-time with seconds, as RFC 3339 writes it: `2026-03-14T02:00:00Z`. */
+@pattern("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?Z$")
 scalar UtcDateTime extends string;
 
 /** A UTC calendar date or a UTC date-time. */
