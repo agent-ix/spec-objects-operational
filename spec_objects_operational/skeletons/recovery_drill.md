@@ -28,7 +28,12 @@ relationships:
        validity_interval.start is at or after ended; a date alone is its 00:00 UTC.
      - "## Steps": Step | Result (passed, failed, not-run) | Finished At (UTC,
        empty for a step that did not run). A passed drill has every step passed.
-     - "## Corrective Actions": Action | Reference, required when failed.
+     - "## Corrective Actions": Action | Reference, required when failed. A
+       passed drill lists here what it found, which shows its lessons.
+     - "## Signature", if the drill is used as evidence: last in the file, one
+       code block with an SSH signature of all that stands before the heading
+       (`ssh-keygen -Y sign`, namespace quoin-recovery-drill:<system address>).
+       Nothing may follow it. A changed record needs a new signature.
      - Frontmatter relationships: exactly one drills, follows, restores_from
        and measured_against, and
        at least one performed_by.

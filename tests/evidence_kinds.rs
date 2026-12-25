@@ -14,7 +14,15 @@ const INCIDENT: &str = r"  provides:
       recovery: recovery
 ";
 
-const TYPES: [(&str, &str); 1] = [("incident", INCIDENT)];
+const DRILL: &str = r"  provides:
+    recovery-drill:
+      plan: {link: follows}
+      backup_check: {link: restores_from}
+      timed_restore: {field: result, is: [passed]}
+      lessons: corrective_actions
+";
+
+const TYPES: [(&str, &str); 2] = [("incident", INCIDENT), ("recovery_drill", DRILL)];
 
 /// The manifest lines of one type.
 fn entry(name: &str) -> String {
@@ -30,7 +38,7 @@ fn entry(name: &str) -> String {
     rest.map(|line| format!("{line}\n")).collect()
 }
 
-#[trace("FR-010-AC-1")]
+#[trace("FR-010-AC-1", "FR-012-AC-2")]
 #[test]
 fn the_types_say_where_their_records_hold_each_fact() {
     let manifest =
@@ -42,7 +50,7 @@ fn the_types_say_where_their_records_hold_each_fact() {
     assert_eq!(declared.count(), TYPES.len());
 }
 
-#[trace("FR-010-AC-2")]
+#[trace("FR-010-AC-2", "FR-012-AC-2")]
 #[test]
 fn each_place_is_a_field_or_a_link_of_the_type() {
     for (name, provides) in TYPES {
@@ -66,4 +74,26 @@ fn each_place_is_a_field_or_a_link_of_the_type() {
             assert!(declares(section, key), "{name}: {line}");
         }
     }
+}
+
+#[trace("FR-012-AC-1")]
+#[test]
+fn the_recovery_drill_kind_names_its_four_facts() {
+    let manifest =
+        fs::read_to_string(root().join("spec_objects_operational/manifest.yaml")).unwrap();
+    let kind = manifest
+        .split("\nevidence_kinds:\n")
+        .nth(1)
+        .expect("evidence_kinds");
+    let lines: Vec<_> = kind
+        .lines()
+        .take_while(|line| line.starts_with(' '))
+        .collect();
+    assert_eq!(lines[0], "  recovery-drill:");
+    let facts: Vec<_> = lines
+        .iter()
+        .filter_map(|line| line.strip_prefix("      "))
+        .filter_map(|line| line.split_once(':').map(|(fact, _)| fact))
+        .collect();
+    assert_eq!(facts, ["plan", "backup_check", "timed_restore", "lessons"]);
 }
