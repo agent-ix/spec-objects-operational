@@ -30,6 +30,11 @@ nav:
     label: Operational
     icon: Activity
     order: 53
+# No type of this module carries it. A module whose records an incident or a
+# retirement can be about puts it on their types.
+roles:
+  assessable:
+    description: "A record that a control, policy, risk, incident or exception can be about."
 archetypes: []
 grammars: []
 artifact_types: []
@@ -282,7 +287,7 @@ object_types:
     correlates: [alert]
     breaches: [slo]
     triggers: [runbook]
-    references: [deployment, hazard, soup_record, vulnerability]
+    references: [deployment, hazard, soup_record, vulnerability, assessable]
   data_schema:
     schema: schemas/Incident.json
   body_extraction:
@@ -495,7 +500,7 @@ object_types:
         invariants: {from: section_body, after_heading: Invariants, required: false}
 - name: retirement
   allowed_links:
-    references: [migration, deployment]
+    references: [migration, deployment, assessable]
   data_schema:
     schema: schemas/Retirement.json
   body_extraction:

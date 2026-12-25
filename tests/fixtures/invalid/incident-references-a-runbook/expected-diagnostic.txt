@@ -1,0 +1,2 @@
+authored edge 'references' from 'INC-001'
+does not satisfy the forward target list ["deployment", "hazard", "soup_record", "vulnerability", "assessable"] [disallowed-edge-target]
