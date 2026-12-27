@@ -16,7 +16,7 @@ version: "draft-1"
 
 | Order | System | Owner | Stand-in | Expected Minutes | Check |
 |---|---|---|---|---:|---|
-| 1 | ix://example-org/example-kb/AST-001 | ix://example-org/example-kb/PRN-001 | ix://example-org/example-kb/PRN-002 | 45 | Confirm the service health check passes. |
+| 1 | ix://example-org/example-kb/AST-001 | ix://example-org/example-kb/PRN-001 | ix://example-org/example-kb/PRN-001 | 45 | Confirm the service health check passes. |
 
 ## Recovery Authorization
 
