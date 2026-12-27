@@ -1,0 +1,16 @@
+[package]
+name = "spec-objects-operational-assets"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "AGPL-3.0-or-later"
+description = "Compile-time embedded Agent IX operational module assets"
+repository = "https://github.com/agent-ix/spec-objects-operational"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
