@@ -1,6 +1,10 @@
 # Test-only package: `cargo test` validates the fixture corpus with Quire.
 # It has no library or binary, is never published, and is not in the npm
 # package (see package.json `files`).
+[workspace]
+members = ["crates/spec-objects-operational-assets"]
+exclude = [".worktrees"]
+
 [package]
 name = "spec-objects-operational-tests"
 version = "0.0.0"

@@ -80,6 +80,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "spec-objects-operational-assets"
+version = "0.1.0"
+
+[[package]]
 name = "spec-objects-operational-tests"
 version = "0.0.0"
 dependencies = [
