@@ -180,18 +180,40 @@ fn restored_release_commit_is_optional_and_preserved() {
         "0123456789abcdef0123456789abcdef01234567"
     );
 
-    assert_each_accepted(&[(
-        "no-restored-release-commit",
-        "drill.md",
-        "restored_release_commit: \"0123456789abcdef0123456789abcdef01234567\"\n",
-        "",
-    )]);
-    assert_each_refused(&[(
-        "blank-restored-release-commit",
-        "drill.md",
-        "restored_release_commit: \"0123456789abcdef0123456789abcdef01234567\"\n",
-        "restored_release_commit: \" \"\n",
-    )]);
+    assert_each_accepted(&[
+        (
+            "no-restored-release-commit",
+            "drill.md",
+            "restored_release_commit: \"0123456789abcdef0123456789abcdef01234567\"\n",
+            "",
+        ),
+        (
+            "sha256-restored-release-commit",
+            "drill.md",
+            "0123456789abcdef0123456789abcdef01234567",
+            "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        ),
+    ]);
+    assert_each_refused(&[
+        (
+            "blank-restored-release-commit",
+            "drill.md",
+            "restored_release_commit: \"0123456789abcdef0123456789abcdef01234567\"\n",
+            "restored_release_commit: \" \"\n",
+        ),
+        (
+            "short-restored-release-commit",
+            "drill.md",
+            "restored_release_commit: \"0123456789abcdef0123456789abcdef01234567\"\n",
+            "restored_release_commit: \"0123456789abcdef0\"\n",
+        ),
+        (
+            "non-commit-restored-release-commit",
+            "drill.md",
+            "restored_release_commit: \"0123456789abcdef0123456789abcdef01234567\"\n",
+            "restored_release_commit: \"latest\"\n",
+        ),
+    ]);
 }
 
 #[trace("FR-013-AC-1")]

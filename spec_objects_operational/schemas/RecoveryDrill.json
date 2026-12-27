@@ -28,8 +28,8 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillValidity.json"
     },
     "restored_release_commit": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json",
-      "description": "Full identity of the released software version restored by this drill."
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/GitCommitId.json",
+      "description": "Full SHA-1 or SHA-256 Git commit id of the released software restored."
     },
     "steps": {
       "type": "array",

@@ -149,6 +149,10 @@ scalar CurrencyCode extends string;
 @pattern("^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")
 scalar PlanVersion extends string;
 
+/** A full lowercase Git commit id: SHA-1 or SHA-256. */
+@pattern("^([0-9a-f]{40}|[0-9a-f]{64})$")
+scalar GitCommitId extends string;
+
 /**
  * The shape of the operational evidence record an incident references.
  *
@@ -1023,8 +1027,8 @@ model RecoveryDrill {
   measured_data_loss_minutes: WholeAmount;
   validity_interval: DrillValidity;
 
-  /** Full identity of the released software version restored by this drill. */
-  restored_release_commit?: LineText;
+  /** Full SHA-1 or SHA-256 Git commit id of the released software restored. */
+  restored_release_commit?: GitCommitId;
 
   @minItems(1)
   steps: DrillStep[];
@@ -1120,8 +1124,8 @@ model RecoveryDrillFrontmatter {
   measured_data_loss_minutes: WholeAmount;
   validity_interval: DrillValidity;
 
-  /** Optional full identity of the released software version restored. */
-  restored_release_commit?: LineText;
+  /** Optional full SHA-1 or SHA-256 Git commit id of the released software restored. */
+  restored_release_commit?: GitCommitId;
 
   /**
    * Exactly one each of `drills`, `follows`, `restores_from` and
