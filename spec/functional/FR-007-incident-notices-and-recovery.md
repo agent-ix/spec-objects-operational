@@ -27,13 +27,27 @@ and compare filed notices without making the person's applicability decision.
 
 ## Behavior
 
-- `## Notices`: one row per notice, with either the legacy header
+- `## Notices`: one row per notice. Without a typed clock evidence marker,
+  use either the legacy header
   `Recipient | Kind | Due | Sent | Reference` or the reporting-clock header
   `Recipient | Kind | Stage | Due | Sent | Reference`; at least one row when
   present. `Stage` is the exact obligation-stage value and may repeat when a
   stage is reported more than once. The module preserves every row in order.
   Kind is `regulator`, `authority`, `customer`, `supplier`, `internal` or
   `other`; the `incident-notice-kind` lint rule warns on any other value.
+- An incident with typed clock evidence SHALL declare
+  `clock_evidence_schema: clock-events/v1`. In this version a present
+  `## Notices` table SHALL use the reporting-clock header followed in order
+  by `Recipient identity`, `Confirmed by`, `Receipt received at`,
+  `Receipt reference`, `Confirmed recipient identity`, `Receipt recipient identity`,
+  `Receipt incident`, `Receipt stage`, `Receipt notice reference`,
+  `Confirmation incident`, `Confirmation stage`, and
+  `Confirmation notice reference`. A row with `Sent` set to `none` remains
+  an unsent notice. The optional `## Clock events` and `## Clock facts`
+  tables SHALL use `Fact | Event identity | Occurred at` and `Fact | Value`,
+  respectively, and contain a data row when present. The module preserves
+  these values and their order for the reporting-clock consumer, which
+  checks event identities, dates and receipt provenance.
 - The optional frontmatter value `reporting_clock_schema` SHALL be the exact
   string `reporting-clock/v1` when present. The optional `## Reporting
   clock` table uses the header `Field | Value` and records these case-sensitive
@@ -86,11 +100,13 @@ and compare filed notices without making the person's applicability decision.
 | FR-007-AC-2 | A Notices or Recovery table whose header differs from the stated columns is refused, naming the section. | Test |
 | FR-007-AC-3 | A notice kind or recovery result outside its vocabulary raises its lint warning, and the shipped incident raises neither. | Test |
 | FR-007-AC-4 | An incident referencing a vulnerability emits one `references` edge to that vulnerability. | Test |
-| FR-007-AC-5 | Quire extraction retains every notice and recovery row in authored order for both supported Notices headers. | Test |
+| FR-007-AC-5 | Quire extraction retains every notice and recovery row in authored order for each supported Notices header. | Test |
 | FR-007-AC-6 | A present Notices or Recovery section without a Markdown table is refused, including when it contains only prose or a fenced table example. | Test |
 | FR-007-AC-7 | A strict-valid clock-v1 Incident carries the exact schema marker and Reporting clock fields, and Quire extraction preserves two same-recipient notice rows with distinct Stage values in authored order. Repeated Stage values remain separate rows. | Test |
 | FR-007-AC-8 | Quire extraction preserves missing Reporting clock facts as absent, retains `none` and comma-separated UTC values unchanged, and retains duplicate recognized Field rows in authored order for the consumer to flag as ambiguous. | Test |
 | FR-007-AC-9 | Quire extraction preserves an `ix://` identity in `Aware at` unchanged. | Test |
+| FR-007-AC-10 | Strict validation accepts the complete `clock-events/v1` structure and extraction retains the version, event and fact rows, and sent and unsent notice evidence in order. | Test |
+| FR-007-AC-11 | Strict validation refuses an absent or unknown version on typed clock evidence, a Notices table from a different version, and a present Clock events or Clock facts section without its declared table. | Test |
 
 ## Dependencies
 

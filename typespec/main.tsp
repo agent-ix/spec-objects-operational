@@ -629,6 +629,8 @@ model Incident {
   @pattern("^reporting-clock/v1$")
   reporting_clock_schema?: string;
 
+  clock_evidence_schema?: "clock-events/v1";
+
   evidence_decl?: EvidenceRef[];
   hazards_decl?: SemanticId[];
   anomalies_decl?: SemanticId[];
@@ -638,6 +640,32 @@ model Incident {
   clauses?: ClauseRef[];
   operations?: OperationDecl[];
   ...Record<never>;
+}
+
+/** Validates the extracted Incident evidence beside its frontmatter declaration. */
+@extension(
+  "dependentRequired",
+  #{
+    notices_table_section: #["notices"],
+    notice_recipient_identities: #["clock_evidence_schema"],
+    clock_events_table_section: #["clock_events", "clock_evidence_schema"],
+    clock_facts_table_section: #["clock_facts", "clock_evidence_schema"]
+  }
+)
+@extension("if", #{ required: #["clock_evidence_schema"] })
+@extension(
+  "then",
+  #{ properties: #{ notices: #{ items: #{ pattern: "^[^\\t]*(?:\\t[^\\t]*){17}$" } } } }
+)
+model IncidentEvidenceRecord {
+  clock_evidence_schema?: "clock-events/v1";
+  notices?: string[];
+  notices_table_section?: string;
+  notice_recipient_identities?: string[];
+  clock_events?: string[];
+  clock_events_table_section?: string;
+  clock_facts?: string[];
+  clock_facts_table_section?: string;
 }
 
 // ---------------------------------------------------------------------------

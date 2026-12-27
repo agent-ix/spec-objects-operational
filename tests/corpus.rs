@@ -146,6 +146,88 @@ fn incident_tables_without_outer_pipes_validate() {
     );
 }
 
+#[trace("FR-007-AC-2", "FR-007-AC-11")]
+#[test]
+fn strict_incident_validation_refuses_malformed_typed_clock_evidence() {
+    let corpus = fixtures().join("valid");
+    let path = "spec/incident-clock-events-v1.md";
+    let source = fs::read_to_string(corpus.join(path)).expect("typed incident fixture");
+    let dir = scratch("incident-malformed-clock-evidence");
+    copy_tree(&corpus, &dir);
+    let incident = dir.join(path);
+    let legacy_source = fs::read_to_string(corpus.join("spec/incident-reporting-clock-v1.md"))
+        .expect("historical reporting-clock fixture");
+    let (legacy, notices) = legacy_source
+        .split_once("\n## Notices\n")
+        .expect("historical fixture has Notices");
+    let (typed, typed_notices) = source
+        .split_once("\n## Notices\n")
+        .expect("typed fixture has Notices");
+    let mixed = format!("{typed}\n## Notices\n{notices}");
+    let (before_events, _) = source
+        .split_once("\n## Clock events\n")
+        .expect("typed fixture has Clock events");
+    let unversioned_notices = format!("{before_events}\n## Notices\n{typed_notices}")
+        .replace("clock_evidence_schema: clock-events/v1\n", "");
+    let unversioned_legacy = format!(
+        "{legacy}\n## Notices\n{}",
+        notices.replacen(" | Stage |", " | Recipient identity |", 1)
+    )
+    .replacen("id: INC-7", "id: INC-8", 1)
+    .replacen("# [INC-7]", "# [INC-8]", 1);
+    let without_clock_facts_table = source.replace(
+        "| Fact | Value |\n|---|---|\n| Detected at | 2027-01-28T09:00:00Z |",
+        "No facts have been recorded.",
+    );
+
+    for (case, content, diagnostic) in [
+        (
+            "unversioned typed evidence",
+            unversioned_notices,
+            "clock_evidence_schema",
+        ),
+        (
+            "unknown typed version",
+            source.replace("clock-events/v1", "clock-events/v2"),
+            "clock_evidence_schema",
+        ),
+        ("historical notices with typed marker", mixed, "notices"),
+        (
+            "receipt identity in place of historical stage",
+            unversioned_legacy,
+            "notices",
+        ),
+        (
+            "wrong clock events header",
+            source.replace("| Event identity |", "| Reference |"),
+            "clock_events",
+        ),
+        (
+            "short typed notice row",
+            source.replace(
+                "| INC-8 | NIS2 early warning | warning-001 |\n",
+                "| INC-8 | NIS2 early warning |\n",
+            ),
+            "header declares 18",
+        ),
+        (
+            "missing clock facts table",
+            without_clock_facts_table,
+            "clock_facts",
+        ),
+    ] {
+        assert_ne!(content, source, "{case}");
+        fs::write(&incident, content).expect("write malformed typed incident");
+        let outcome = validate(&dir);
+        let findings = corpus_findings(&outcome.lines, &dir).join("\n");
+        assert!(
+            !outcome.success && findings.to_ascii_lowercase().contains(diagnostic),
+            "{case} should be refused with {diagnostic}:\n{findings}"
+        );
+    }
+    let _ = fs::remove_dir_all(&dir);
+}
+
 #[trace("FR-007-AC-2")]
 #[test]
 fn incident_notice_and_recovery_tables_reject_wrong_headers_by_section() {
