@@ -492,6 +492,9 @@ object_types:
     references: [deployment, hazard, soup_record, vulnerability]
   data_schema:
     schema: schemas/Incident.json
+  record_validation:
+    schema: schemas/IncidentEvidenceRecord.json
+    locate_absence_at: id
   provides:
     incident-report:
       what_happened: timeline
@@ -507,6 +510,10 @@ object_types:
           from: frontmatter_field
           path:
           - reporting_clock_schema
+          required: false
+        clock_evidence_schema:
+          from: frontmatter_field
+          path: [clock_evidence_schema]
           required: false
         timeline:
           from: section_body
@@ -529,15 +536,76 @@ object_types:
             - Due
             - Sent
             - Reference
+            - Recipient identity
+            - Confirmed by
+            - Receipt received at
+            - Receipt reference
+            - Confirmed recipient identity
+            - Receipt recipient identity
+            - Receipt incident
+            - Receipt stage
+            - Receipt notice reference
+            - Confirmation incident
+            - Confirmation stage
+            - Confirmation notice reference
+            # The record schema requires the entire typed extension when
+            # the version is declared. The historical headers omit it.
             optional_columns:
             - Stage
+            - Recipient identity
+            - Confirmed by
+            - Receipt received at
+            - Receipt reference
+            - Confirmed recipient identity
+            - Receipt recipient identity
+            - Receipt incident
+            - Receipt stage
+            - Receipt notice reference
+            - Confirmation incident
+            - Confirmation stage
+            - Confirmation notice reference
             min_rows: 1
+        notice_recipient_identities:
+          from: table_row
+          under_section: Notices
+          column: Recipient identity
+          multiple: true
+          required: false
         notices_table_section:
           from: section_body
           after_heading: Notices
           required: false
           assert:
-            matches: '(?sm)\A(?:[ \t]*\r?\n| {0,3}(?:[^ \t`~\n]|`[^`\n]+`|``[^`\n]+``)(?:[^`~\n]|`[^`\n]+`|``[^`\n]+``|~[^~\n]|~~[^~\n])*\r?\n| {0,3}```[^`\n]*\n(?:[^\n]*\n)*? {0,3}```[ \t]*\r?\n| {0,3}````[^`\n]*\n(?:[^\n]*\n)*? {0,3}````[ \t]*\r?\n| {0,3}~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~[ \t]*\r?\n| {0,3}~~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~~[ \t]*\r?\n)*? {0,3}(?:\|[ \t]*|)Recipient[ \t]*\|[ \t]*Kind[ 	]*\|[ 	]*(?:Stage[ 	]*\|[ 	]*)?Due[ \t]*\|[ \t]*Sent[ \t]*\|[ \t]*Reference[ \t]*\|?[ \t]*\r?\n {0,3}(?:\|[ \t]*[-:]+[ ]*\||[-:]+[ ]*\|)[ \t]*[-: ]+\|[ 	]*[-: ]+\|[ 	]*(?:[-: ]+\|[ 	]*)?[-: ]+\|[ 	]*[-: ]+\|?[ \t]*\r?\n {0,3}(?:\|[ \t]*|)[^\r\n]+\|?'
+            matches: '(?sm)\A(?:[ \t]*\r?\n| {0,3}(?:[^ \t`~\n]|`[^`\n]+`|``[^`\n]+``)(?:[^`~\n]|`[^`\n]+`|``[^`\n]+``|~[^~\n]|~~[^~\n])*\r?\n| {0,3}```[^`\n]*\n(?:[^\n]*\n)*? {0,3}```[ \t]*\r?\n| {0,3}````[^`\n]*\n(?:[^\n]*\n)*? {0,3}````[ \t]*\r?\n| {0,3}~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~[ \t]*\r?\n| {0,3}~~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~~[ \t]*\r?\n)*? {0,3}(?:\|[ \t]*|)Recipient[ \t]*\|[ \t]*Kind[ \t]*\|[ \t]*(?:Stage[ \t]*\|[ \t]*)?Due[ \t]*\|[ \t]*Sent[ \t]*\|[ \t]*Reference[ \t]*(?:\|[ \t]*Recipient identity[ \t]*\|[ \t]*Confirmed by[ \t]*\|[ \t]*Receipt received at[ \t]*\|[ \t]*Receipt reference[ \t]*\|[ \t]*Confirmed recipient identity[ \t]*\|[ \t]*Receipt recipient identity[ \t]*\|[ \t]*Receipt incident[ \t]*\|[ \t]*Receipt stage[ \t]*\|[ \t]*Receipt notice reference[ \t]*\|[ \t]*Confirmation incident[ \t]*\|[ \t]*Confirmation stage[ \t]*\|[ \t]*Confirmation notice reference[ \t]*)?\|?[ \t]*\r?\n {0,3}\|?[ \t]*[-: ]+(?:\|[ \t]*[-: ]+){4,17}\|?[ \t]*\r?\n {0,3}(?:\|[ \t]*|)[^\r\n]+\|?'
+        notices_headings:
+          from: heading
+          regex: '(?i)^Notices$'
+          multiple: true
+          required: false
+        clock_events:
+          from: table_row
+          under_section: Clock events
+          multiple: true
+          required: false
+          assert:
+            columns: [Fact, Event identity, Occurred at]
+            min_rows: 1
+        clock_events_table_section:
+          from: section_body
+          after_heading: Clock events
+          required: false
+        clock_facts:
+          from: table_row
+          under_section: Clock facts
+          multiple: true
+          required: false
+          assert:
+            columns: [Fact, Value]
+            min_rows: 1
+        clock_facts_table_section:
+          from: section_body
+          after_heading: Clock facts
+          required: false
         reporting_clock:
           from: table_row
           under_section: Reporting clock

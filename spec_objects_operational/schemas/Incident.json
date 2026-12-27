@@ -17,6 +17,10 @@
       "type": "string",
       "pattern": "^reporting-clock/v1$"
     },
+    "clock_evidence_schema": {
+      "type": "string",
+      "const": "clock-events/v1"
+    },
     "evidence_decl": {
       "type": "array",
       "items": {

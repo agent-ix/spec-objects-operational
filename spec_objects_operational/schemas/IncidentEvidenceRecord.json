@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IncidentEvidenceRecord.json",
+  "type": "object",
+  "properties": {
+    "clock_evidence_schema": {
+      "type": "string",
+      "const": "clock-events/v1"
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notices_table_section": {
+      "type": "string"
+    },
+    "notices_headings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notice_recipient_identities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "clock_events": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "clock_events_table_section": {
+      "type": "string"
+    },
+    "clock_facts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "clock_facts_table_section": {
+      "type": "string"
+    }
+  },
+  "description": "Validates the extracted Incident evidence beside its frontmatter declaration.",
+  "then": {
+    "properties": {
+      "notices_table_section": {
+        "pattern": "^(?: {0,3}(?<backticks>`{3,})[^`\\r\\n]*\\r?\\n(?:(?! {0,3}\\k<backticks>`*[ \\t]*(?:\\r?\\n|$))[^\\r\\n]*\\r?\\n)* {0,3}\\k<backticks>`*[ \\t]*(?:\\r?\\n|$)| {0,3}(?<tildes>~{3,})(?!~)[^\\r\\n]*\\r?\\n(?:(?! {0,3}\\k<tildes>~*[ \\t]*(?:\\r?\\n|$))[^\\r\\n]*\\r?\\n)* {0,3}\\k<tildes>~*[ \\t]*(?:\\r?\\n|$)| {0,3}\\|?[ \\t]*Recipient[ \\t]*\\|[ \\t]*Kind[ \\t]*\\|[ \\t]*Stage[ \\t]*\\|[ \\t]*Due[ \\t]*\\|[ \\t]*Sent[ \\t]*\\|[ \\t]*Reference[ \\t]*\\|[ \\t]*Recipient identity[ \\t]*\\|[ \\t]*Confirmed by[ \\t]*\\|[ \\t]*Receipt received at[ \\t]*\\|[ \\t]*Receipt reference[ \\t]*\\|[ \\t]*Confirmed recipient identity[ \\t]*\\|[ \\t]*Receipt recipient identity[ \\t]*\\|[ \\t]*Receipt incident[ \\t]*\\|[ \\t]*Receipt stage[ \\t]*\\|[ \\t]*Receipt notice reference[ \\t]*\\|[ \\t]*Confirmation incident[ \\t]*\\|[ \\t]*Confirmation stage[ \\t]*\\|[ \\t]*Confirmation notice reference[ \\t]*\\|?[ \\t]*\\r?\\n\\|?[^\\S\\r\\n]*[-:]+(?:[^\\S\\r\\n]*\\|[^\\S\\r\\n]*[-:]+)*[^\\S\\r\\n]*\\|?[^\\S\\r\\n]*(?:\\r?\\n|$)|(?![^\\r\\n]*\\|[^\\r\\n]*\\r?\\n\\|?[^\\S\\r\\n]*[-:]+(?:[^\\S\\r\\n]*\\|[^\\S\\r\\n]*[-:]+)*[^\\S\\r\\n]*\\|?[^\\S\\r\\n]*(?:\\r?\\n|$))(?:[^\\r\\n]*\\r?\\n|[^\\r\\n]+$))*$"
+      },
+      "notices_headings": {
+        "maxItems": 1
+      }
+    }
+  },
+  "if": {
+    "required": [
+      "clock_evidence_schema"
+    ]
+  },
+  "dependentRequired": {
+    "notices_table_section": [
+      "notices"
+    ],
+    "notice_recipient_identities": [
+      "clock_evidence_schema"
+    ],
+    "clock_events_table_section": [
+      "clock_events",
+      "clock_evidence_schema"
+    ],
+    "clock_facts_table_section": [
+      "clock_facts",
+      "clock_evidence_schema"
+    ]
+  }
+}

@@ -42,6 +42,10 @@ object: incident
        cause was found.
        The module preserves values but
        does not resolve applicability or deadlines.
+     - A generated incident with typed notice and clock evidence declares
+       `clock_evidence_schema: clock-events/v1` and uses the full Notices,
+       Clock facts, and Clock events headers specified in FR-007. The legacy
+       Notices shapes are for incidents without that marker.
      - "## Recovery" (H2) is optional: one row per recovery step, header
        exactly `Step | Done At | Check | Result`; Result is passed, failed
        or pending (lint warning). -->
