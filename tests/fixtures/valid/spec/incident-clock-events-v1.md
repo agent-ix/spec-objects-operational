@@ -45,5 +45,5 @@ clock_evidence_schema: clock-events/v1
 
 | Recipient | Kind | Stage | Due | Sent | Reference | Recipient identity | Confirmed by | Receipt received at | Receipt reference | Confirmed recipient identity | Receipt recipient identity | Receipt incident | Receipt stage | Receipt notice reference | Confirmation incident | Confirmation stage | Confirmation notice reference |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Stand-in CSIRT | authority | NIS2 early warning | 2027-01-29T10:00:00Z | 2027-01-29T09:30:00Z | warning-001 | stand-in-csirt | Operator | 2027-01-29T09:40:00Z | receipt-001 | stand-in-csirt | stand-in-csirt | INC-8 | NIS2 early warning | warning-001 | INC-8 | NIS2 early warning | warning-001 |
+| Stand-in	CSIRT | authority | NIS2 early warning | 2027-01-29T10:00:00Z | 2027-01-29T09:30:00Z | warning-001 | stand-in-csirt | Operator | 2027-01-29T09:40:00Z | receipt-001 | stand-in-csirt | stand-in-csirt | INC-8 | NIS2 early warning | warning-001 | INC-8 | NIS2 early warning | warning-001 |
 | Operator customers | customer | NIS2 recipient notice | none | none | none | operator-customers | none | none | none | none | none | none | none | none | none | none | none |

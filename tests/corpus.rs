@@ -164,6 +164,15 @@ fn strict_incident_validation_refuses_malformed_typed_clock_evidence() {
         .split_once("\n## Notices\n")
         .expect("typed fixture has Notices");
     let mixed = format!("{typed}\n## Notices\n{notices}");
+    let (first_notice, _) = notices
+        .split_once("report-001 |")
+        .expect("first historical notice reference");
+    let disguised = format!(
+        "{typed}\n## Notices\n{first_notice}report{}001 |\n",
+        "\t".repeat(12)
+    );
+    let second_table = format!("{source}\n{notices}");
+    let second_section = format!("{source}\n## Notices\n{notices}");
     let (before_events, _) = source
         .split_once("\n## Clock events\n")
         .expect("typed fixture has Clock events");
@@ -192,6 +201,17 @@ fn strict_incident_validation_refuses_malformed_typed_clock_evidence() {
             "clock_evidence_schema",
         ),
         ("historical notices with typed marker", mixed, "notices"),
+        (
+            "historical header with tabs in a cell",
+            disguised,
+            "notices",
+        ),
+        (
+            "historical table after a typed table",
+            second_table,
+            "notices",
+        ),
+        ("duplicate Notices section", second_section, "notices"),
         (
             "receipt identity in place of historical stage",
             unversioned_legacy,

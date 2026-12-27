@@ -207,7 +207,7 @@ fn typed_incident_clock_evidence_is_valid_and_extracts_in_authored_order() {
     assert_eq!(
         record["notices"],
         json!([
-            "Stand-in CSIRT\tauthority\tNIS2 early warning\t2027-01-29T10:00:00Z\t2027-01-29T09:30:00Z\twarning-001\tstand-in-csirt\tOperator\t2027-01-29T09:40:00Z\treceipt-001\tstand-in-csirt\tstand-in-csirt\tINC-8\tNIS2 early warning\twarning-001\tINC-8\tNIS2 early warning\twarning-001",
+            "Stand-in\tCSIRT\tauthority\tNIS2 early warning\t2027-01-29T10:00:00Z\t2027-01-29T09:30:00Z\twarning-001\tstand-in-csirt\tOperator\t2027-01-29T09:40:00Z\treceipt-001\tstand-in-csirt\tstand-in-csirt\tINC-8\tNIS2 early warning\twarning-001\tINC-8\tNIS2 early warning\twarning-001",
             "Operator customers\tcustomer\tNIS2 recipient notice\tnone\tnone\tnone\toperator-customers\tnone\tnone\tnone\tnone\tnone\tnone\tnone\tnone\tnone\tnone\tnone"
         ])
     );

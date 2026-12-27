@@ -577,6 +577,11 @@ object_types:
           required: false
           assert:
             matches: '(?sm)\A(?:[ \t]*\r?\n| {0,3}(?:[^ \t`~\n]|`[^`\n]+`|``[^`\n]+``)(?:[^`~\n]|`[^`\n]+`|``[^`\n]+``|~[^~\n]|~~[^~\n])*\r?\n| {0,3}```[^`\n]*\n(?:[^\n]*\n)*? {0,3}```[ \t]*\r?\n| {0,3}````[^`\n]*\n(?:[^\n]*\n)*? {0,3}````[ \t]*\r?\n| {0,3}~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~[ \t]*\r?\n| {0,3}~~~~[^~\n]*\n(?:[^\n]*\n)*? {0,3}~~~~[ \t]*\r?\n)*? {0,3}(?:\|[ \t]*|)Recipient[ \t]*\|[ \t]*Kind[ \t]*\|[ \t]*(?:Stage[ \t]*\|[ \t]*)?Due[ \t]*\|[ \t]*Sent[ \t]*\|[ \t]*Reference[ \t]*(?:\|[ \t]*Recipient identity[ \t]*\|[ \t]*Confirmed by[ \t]*\|[ \t]*Receipt received at[ \t]*\|[ \t]*Receipt reference[ \t]*\|[ \t]*Confirmed recipient identity[ \t]*\|[ \t]*Receipt recipient identity[ \t]*\|[ \t]*Receipt incident[ \t]*\|[ \t]*Receipt stage[ \t]*\|[ \t]*Receipt notice reference[ \t]*\|[ \t]*Confirmation incident[ \t]*\|[ \t]*Confirmation stage[ \t]*\|[ \t]*Confirmation notice reference[ \t]*)?\|?[ \t]*\r?\n {0,3}\|?[ \t]*[-: ]+(?:\|[ \t]*[-: ]+){4,17}\|?[ \t]*\r?\n {0,3}(?:\|[ \t]*|)[^\r\n]+\|?'
+        notices_headings:
+          from: heading
+          regex: '(?i)^Notices$'
+          multiple: true
+          required: false
         clock_events:
           from: table_row
           under_section: Clock events

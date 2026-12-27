@@ -642,6 +642,20 @@ model Incident {
   ...Record<never>;
 }
 
+// The extracted rows join cells with tabs, which can also occur inside a cell.
+// Check the authored headers and their separator lines instead.
+const noticeSeparator = "\\r?\\n\\|?[^\\S\\r\\n]*[-:]+(?:[^\\S\\r\\n]*\\|[^\\S\\r\\n]*[-:]+)*[^\\S\\r\\n]*\\|?[^\\S\\r\\n]*(?:\\r?\\n|$)";
+const noticePipe = "[ \\t]*\\|[ \\t]*";
+const typedNoticeHeader = " {0,3}\\|?[ \\t]*Recipient${noticePipe}Kind${noticePipe}Stage${noticePipe}Due${noticePipe}Sent${noticePipe}Reference${noticePipe}Recipient identity${noticePipe}Confirmed by${noticePipe}Receipt received at${noticePipe}Receipt reference${noticePipe}Confirmed recipient identity${noticePipe}Receipt recipient identity${noticePipe}Receipt incident${noticePipe}Receipt stage${noticePipe}Receipt notice reference${noticePipe}Confirmation incident${noticePipe}Confirmation stage${noticePipe}Confirmation notice reference[ \\t]*\\|?[ \\t]*";
+// Skip fenced examples. Outside a fence, a pipe-delimited line immediately
+// above a separator must carry the exact typed header.
+const backtickClose = " {0,3}\\k<backticks>`*[ \\t]*(?:\\r?\\n|$)";
+const tildeClose = " {0,3}\\k<tildes>~*[ \\t]*(?:\\r?\\n|$)";
+const backtickFence = " {0,3}(?<backticks>`{3,})[^`\\r\\n]*\\r?\\n(?:(?!${backtickClose})[^\\r\\n]*\\r?\\n)*${backtickClose}";
+const tildeFence = " {0,3}(?<tildes>~{3,})(?!~)[^\\r\\n]*\\r?\\n(?:(?!${tildeClose})[^\\r\\n]*\\r?\\n)*${tildeClose}";
+const ordinaryNoticeLine = "(?![^\\r\\n]*\\|[^\\r\\n]*${noticeSeparator})(?:[^\\r\\n]*\\r?\\n|[^\\r\\n]+$)";
+const typedNoticeSection = "^(?:${backtickFence}|${tildeFence}|${typedNoticeHeader}${noticeSeparator}|${ordinaryNoticeLine})*$";
+
 /** Validates the extracted Incident evidence beside its frontmatter declaration. */
 @extension(
   "dependentRequired",
@@ -655,12 +669,18 @@ model Incident {
 @extension("if", #{ required: #["clock_evidence_schema"] })
 @extension(
   "then",
-  #{ properties: #{ notices: #{ items: #{ pattern: "^[^\\t]*(?:\\t[^\\t]*){17}$" } } } }
+  #{
+    properties: #{
+      notices_table_section: #{ pattern: typedNoticeSection },
+      notices_headings: #{ maxItems: 1 }
+    }
+  }
 )
 model IncidentEvidenceRecord {
   clock_evidence_schema?: "clock-events/v1";
   notices?: string[];
   notices_table_section?: string;
+  notices_headings?: string[];
   notice_recipient_identities?: string[];
   clock_events?: string[];
   clock_events_table_section?: string;

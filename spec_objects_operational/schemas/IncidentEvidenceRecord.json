@@ -16,6 +16,12 @@
     "notices_table_section": {
       "type": "string"
     },
+    "notices_headings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "notice_recipient_identities": {
       "type": "array",
       "items": {
@@ -44,10 +50,11 @@
   "description": "Validates the extracted Incident evidence beside its frontmatter declaration.",
   "then": {
     "properties": {
-      "notices": {
-        "items": {
-          "pattern": "^[^\\t]*(?:\\t[^\\t]*){17}$"
-        }
+      "notices_table_section": {
+        "pattern": "^(?: {0,3}(?<backticks>`{3,})[^`\\r\\n]*\\r?\\n(?:(?! {0,3}\\k<backticks>`*[ \\t]*(?:\\r?\\n|$))[^\\r\\n]*\\r?\\n)* {0,3}\\k<backticks>`*[ \\t]*(?:\\r?\\n|$)| {0,3}(?<tildes>~{3,})(?!~)[^\\r\\n]*\\r?\\n(?:(?! {0,3}\\k<tildes>~*[ \\t]*(?:\\r?\\n|$))[^\\r\\n]*\\r?\\n)* {0,3}\\k<tildes>~*[ \\t]*(?:\\r?\\n|$)| {0,3}\\|?[ \\t]*Recipient[ \\t]*\\|[ \\t]*Kind[ \\t]*\\|[ \\t]*Stage[ \\t]*\\|[ \\t]*Due[ \\t]*\\|[ \\t]*Sent[ \\t]*\\|[ \\t]*Reference[ \\t]*\\|[ \\t]*Recipient identity[ \\t]*\\|[ \\t]*Confirmed by[ \\t]*\\|[ \\t]*Receipt received at[ \\t]*\\|[ \\t]*Receipt reference[ \\t]*\\|[ \\t]*Confirmed recipient identity[ \\t]*\\|[ \\t]*Receipt recipient identity[ \\t]*\\|[ \\t]*Receipt incident[ \\t]*\\|[ \\t]*Receipt stage[ \\t]*\\|[ \\t]*Receipt notice reference[ \\t]*\\|[ \\t]*Confirmation incident[ \\t]*\\|[ \\t]*Confirmation stage[ \\t]*\\|[ \\t]*Confirmation notice reference[ \\t]*\\|?[ \\t]*\\r?\\n\\|?[^\\S\\r\\n]*[-:]+(?:[^\\S\\r\\n]*\\|[^\\S\\r\\n]*[-:]+)*[^\\S\\r\\n]*\\|?[^\\S\\r\\n]*(?:\\r?\\n|$)|(?![^\\r\\n]*\\|[^\\r\\n]*\\r?\\n\\|?[^\\S\\r\\n]*[-:]+(?:[^\\S\\r\\n]*\\|[^\\S\\r\\n]*[-:]+)*[^\\S\\r\\n]*\\|?[^\\S\\r\\n]*(?:\\r?\\n|$))(?:[^\\r\\n]*\\r?\\n|[^\\r\\n]+$))*$"
+      },
+      "notices_headings": {
+        "maxItems": 1
       }
     }
   },

@@ -36,8 +36,8 @@ and compare filed notices without making the person's applicability decision.
   Kind is `regulator`, `authority`, `customer`, `supplier`, `internal` or
   `other`; the `incident-notice-kind` lint rule warns on any other value.
 - An incident with typed clock evidence SHALL declare
-  `clock_evidence_schema: clock-events/v1`. In this version a present
-  `## Notices` table SHALL use the reporting-clock header followed in order
+  `clock_evidence_schema: clock-events/v1`. In this version the incident may
+  have one `## Notices` section. Every table in it SHALL use the reporting-clock header followed in order
   by `Recipient identity`, `Confirmed by`, `Receipt received at`,
   `Receipt reference`, `Confirmed recipient identity`, `Receipt recipient identity`,
   `Receipt incident`, `Receipt stage`, `Receipt notice reference`,
