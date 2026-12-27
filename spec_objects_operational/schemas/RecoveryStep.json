@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryStep.json",
+  "type": "object",
+  "properties": {
+    "order": {
+      "type": "string",
+      "pattern": "^[1-9]\\d*$"
+    },
+    "system": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "owner": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "stand_in": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "expected_minutes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PositiveMinutesText.json"
+    },
+    "check": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    }
+  },
+  "required": [
+    "order",
+    "system",
+    "owner",
+    "stand_in",
+    "expected_minutes",
+    "check"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One system restoration row in a recovery runbook."
+}

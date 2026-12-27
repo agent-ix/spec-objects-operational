@@ -25,7 +25,7 @@
       "items": {
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/AuthoredLink.json"
       },
-      "description": "Exactly one `target_for`, and at least one `set_by`.",
+      "description": "Exactly one `target_for`, at least one `set_by`, and at most one `supported_by`.",
       "allOf": [
         {
           "contains": {
@@ -52,6 +52,20 @@
               "type"
             ]
           }
+        },
+        {
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "supported_by"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "minContains": 0,
+          "maxContains": 1
         }
       ]
     }

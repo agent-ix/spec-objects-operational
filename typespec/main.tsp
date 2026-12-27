@@ -115,6 +115,39 @@ enum AlertSeverity {
   info,
 }
 
+/** The elapsed outage duration at which an impact is assessed. */
+enum OutageHorizon {
+  one_hour,
+  four_hours,
+  one_day,
+  one_week,
+}
+
+/** Marks the recovery-plan form of an existing runbook. */
+enum RecoveryPlanForm {
+  recovery_plan,
+}
+
+/** A kind of loss an outage can cause. */
+enum OutageImpactKind {
+  financial,
+  safety,
+  legal_duty,
+  customer_service,
+}
+
+/** An exact non-negative decimal, kept as text to avoid binary rounding. */
+@pattern("^(0|[1-9]\\d*)(\\.\\d+)?$")
+scalar DecimalText extends string;
+
+/** An uppercase three-letter currency code. */
+@pattern("^[A-Z]{3}$")
+scalar CurrencyCode extends string;
+
+/** A version token assigned to a recovery plan. */
+@pattern("^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")
+scalar PlanVersion extends string;
+
 /**
  * The shape of the operational evidence record an incident references.
  *
@@ -139,6 +172,10 @@ enum EvidenceRecordShape {
  */
 @pattern("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$")
 scalar EvidenceRecordId extends string;
+
+/** A positive count of expected recovery minutes, authored in table cells. */
+@pattern("^[1-9]\\d*$")
+scalar PositiveMinutesText extends string;
 
 // ---------------------------------------------------------------------------
 // Support declaration models
@@ -236,6 +273,34 @@ model RunbookStep {
 
   doc: string;
   operation?: Identifier;
+  ...Record<never>;
+}
+
+/** One system restoration row in a recovery runbook. */
+model RecoveryStep {
+  @pattern("^[1-9]\\d*$")
+  order: string;
+
+  system: SemanticId;
+  owner: SemanticId;
+  stand_in: SemanticId;
+  expected_minutes: PositiveMinutesText;
+  check: LineText;
+  ...Record<never>;
+}
+
+/** One actor and condition that authorize starting a recovery plan. */
+model RecoveryAuthorization {
+  authorized_by: SemanticId;
+  start_condition: LineText;
+  ...Record<never>;
+}
+
+/** An approval is tied to one explicitly named plan version. */
+model RecoveryPlanApproval {
+  approved_by: SemanticId;
+  approved_version: PlanVersion;
+  approved_at: UtcDateTime;
   ...Record<never>;
 }
 
@@ -417,9 +482,30 @@ model Alert {
  *
  * `fields` is forbidden by the seal — a runbook declares actions, not data.
  * `operations` is optional; `ordered_steps_decl` orders them once the extractor populates
- * it.
+ * it. Recovery-plan reader rules JSON Schema cannot express: every system,
+ * owner, stand-in, authorized actor and approver relationship names an id in
+ * its corresponding table column, and every table id has the matching
+ * relationship. `plans_for` may name multiple recovery targets.
  */
+@extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{
+        anyOf: #[
+          #{ required: #["recovery_steps"] },
+          #{ required: #["recovery_authorization"] },
+          #{ required: #["approval"] },
+        ]
+      },
+      `then`: #{ required: #["plan_form"], properties: #{ plan_form: #{ `const`: "recovery_plan" } } }
+    },
+    #{ dependentRequired: #{ approval: #["version"] } },
+  ]
+)
 model Runbook {
+  plan_form?: RecoveryPlanForm;
+
   @minItems(1)
   operations?: OperationDecl[];
 
@@ -428,6 +514,22 @@ model Runbook {
   /** Read from `## Restore Order`. */
   @minItems(1)
   restore_order?: RestoreStep[];
+
+  /** Optional recovery plan extension; ordinary runbooks need none of it. */
+  @minItems(1)
+  recovery_steps?: RecoveryStep[];
+
+  /** Optional actors and conditions that may start the recovery plan. */
+  @minItems(1)
+  recovery_authorization?: RecoveryAuthorization[];
+
+  /** Version used by the recovery plan and its optional approval. */
+  version?: PlanVersion;
+
+  /** Absent on a draft. Readers must match this version to `version`. */
+  @minItems(1)
+  @maxItems(1)
+  approval?: RecoveryPlanApproval[];
   remediates?: SemanticId[];
   clauses?: ClauseRef[];
   ...Record<never>;
@@ -796,7 +898,12 @@ model AuthoredLink {
   ...Record<never>;
 }
 
-/** How long a system may be down and how much data it may lose. */
+/**
+ * How long a system may be down and how much data it may lose.
+ *
+ * Reader rule JSON Schema cannot express: if `supported_by` is present, its
+ * outage-cost record's `assesses_outage_for` target must equal `target_for`.
+ */
 model RecoveryTarget {
   max_downtime_minutes: WholeAmount;
   max_data_loss_minutes: WholeAmount;
@@ -805,6 +912,52 @@ model RecoveryTarget {
   @minItems(1)
   clauses?: ClauseRef[];
 
+  ...Record<never>;
+}
+
+/** A quantified impact at one point in an outage. */
+@extension(
+  "allOf",
+  #[
+    #{ dependentRequired: #{ amount: #["currency"], currency: #["amount"] } }
+  ]
+)
+model OutageImpact {
+  horizon: OutageHorizon;
+  kind: OutageImpactKind;
+  loss: LineText;
+  amount?: DecimalText;
+  currency?: CurrencyCode;
+  ...Record<never>;
+}
+
+/**
+ * The assessed losses for one system or service at four outage horizons.
+ * Each horizon has at least one impact row. Amount and currency occur together
+ * when an impact is quantified financially; non-financial losses need no
+ * amount. The assessed actor and system are frontmatter relationships.
+ */
+@extension(
+  "allOf",
+  #[
+    #{
+      properties: #{ impacts: #{ contains: #{ properties: #{ horizon: #{ `const`: "one_hour" } }, required: #["horizon"] }, minContains: 1 } }
+    },
+    #{
+      properties: #{ impacts: #{ contains: #{ properties: #{ horizon: #{ `const`: "four_hours" } }, required: #["horizon"] }, minContains: 1 } }
+    },
+    #{
+      properties: #{ impacts: #{ contains: #{ properties: #{ horizon: #{ `const`: "one_day" } }, required: #["horizon"] }, minContains: 1 } }
+    },
+    #{
+      properties: #{ impacts: #{ contains: #{ properties: #{ horizon: #{ `const`: "one_week" } }, required: #["horizon"] }, minContains: 1 } }
+    }
+  ]
+)
+model OutageCost {
+  @minItems(4)
+  impacts: OutageImpact[];
+  assessed_on: RecordDate;
   ...Record<never>;
 }
 
@@ -883,7 +1036,7 @@ model RecoveryTargetFrontmatter {
   max_data_loss_minutes: WholeAmount;
   test_interval_days: PositiveAmount;
 
-  /** Exactly one `target_for`, and at least one `set_by`. */
+  /** Exactly one `target_for`, at least one `set_by`, and at most one `supported_by`. */
   @extension(
     "allOf",
     #[
@@ -892,7 +1045,30 @@ model RecoveryTargetFrontmatter {
         minContains: 1,
         maxContains: 1,
       },
-      #{ contains: #{ properties: #{ `type`: #{ `const`: "set_by" } }, required: #["type"] } }
+      #{ contains: #{ properties: #{ `type`: #{ `const`: "set_by" } }, required: #["type"] } },
+      #{ contains: #{ properties: #{ `type`: #{ `const`: "supported_by" } }, required: #["type"] }, minContains: 0, maxContains: 1 }
+    ]
+  )
+  relationships: AuthoredLink[];
+}
+
+/** Open frontmatter field used to scope optional recovery-plan link rules. */
+model RunbookFrontmatter {
+  plan_form?: RecoveryPlanForm;
+}
+
+/** Frontmatter Quire reads for an outage cost before extraction. */
+model OutageCostFrontmatter {
+  type?: "outage_cost";
+  object: "outage_cost";
+  assessed_on: RecordDate;
+
+  /** Exactly one system and one assessor, using the module-specific verb. */
+  @extension(
+    "allOf",
+    #[
+      #{ contains: #{ properties: #{ `type`: #{ `const`: "assesses_outage_for" } }, required: #["type"] }, minContains: 1, maxContains: 1 },
+      #{ contains: #{ properties: #{ `type`: #{ `const`: "assessed_by" } }, required: #["type"] }, minContains: 1, maxContains: 1 }
     ]
   )
   relationships: AuthoredLink[];

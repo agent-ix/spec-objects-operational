@@ -18,3 +18,4 @@ description: "Index of artifacts in this directory."
 * [FR-010: Say which evidence an incident record shows](./FR-010-say-which-evidence-an-incident-record-shows.md)
 * [FR-011: Record recovery targets, backups and recovery drills](./FR-011-recovery-target-backup-and-drill.md)
 * [FR-012: Say which evidence a recovery drill shows](./FR-012-say-which-evidence-a-recovery-drill-shows.md)
+* [FR-013: Record recovery plans and outage costs](./FR-013-recovery-plans-and-outage-costs.md)

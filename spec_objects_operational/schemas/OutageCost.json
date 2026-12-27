@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/OutageCost.json",
+  "type": "object",
+  "properties": {
+    "impacts": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/OutageImpact.json"
+      },
+      "minItems": 4
+    },
+    "assessed_on": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordDate.json"
+    }
+  },
+  "required": [
+    "impacts",
+    "assessed_on"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The assessed losses for one system or service at four outage horizons.\nEach horizon has at least one impact row. Amount and currency occur together\nwhen an impact is quantified financially; non-financial losses need no\namount. The assessed actor and system are frontmatter relationships.",
+  "allOf": [
+    {
+      "properties": {
+        "impacts": {
+          "contains": {
+            "properties": {
+              "horizon": {
+                "const": "one_hour"
+              }
+            },
+            "required": [
+              "horizon"
+            ]
+          },
+          "minContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "impacts": {
+          "contains": {
+            "properties": {
+              "horizon": {
+                "const": "four_hours"
+              }
+            },
+            "required": [
+              "horizon"
+            ]
+          },
+          "minContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "impacts": {
+          "contains": {
+            "properties": {
+              "horizon": {
+                "const": "one_day"
+              }
+            },
+            "required": [
+              "horizon"
+            ]
+          },
+          "minContains": 1
+        }
+      }
+    },
+    {
+      "properties": {
+        "impacts": {
+          "contains": {
+            "properties": {
+              "horizon": {
+                "const": "one_week"
+              }
+            },
+            "required": [
+              "horizon"
+            ]
+          },
+          "minContains": 1
+        }
+      }
+    }
+  ]
+}

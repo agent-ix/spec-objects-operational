@@ -54,6 +54,14 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-operati
 | Recovery target | `recovery_target` | How long one system may be down, how much data it may lose, how often that is tested, and who set it. |
 | Backup | `backup` | One system's backup: where it is kept, the key it needs, where that key is held, and its last check. |
 | Recovery drill | `recovery_drill` | One restore of one system: steps, measured downtime and data loss, result, and until when it holds. |
+| Outage cost | `outage_cost` | Assessed impacts for a system at one hour, four hours, one day and one week, with optional financial amounts. |
+
+An existing `runbook` can also be a versioned recovery plan. Its optional
+recovery steps name a system, owner, stand-in, expected minutes and check; its
+authorization states who may start it and under what condition. An optional
+approval names its approver, timestamp and exact plan version. Readers treat an
+approval as current only when its version equals the runbook's `version`; a
+plan edit requires a new approval.
 
 ## Contract assets
 
@@ -65,7 +73,7 @@ quire validate spec/**/*.md --module node_modules/@agent-ix/spec-objects-operati
   `scripts/generate-schemas.mjs` (`make schemas`). Never edit them by hand;
   `make schemas-check` fails when they drift from the source.
 - `spec_objects_operational/manifest.yaml` is written by hand: the semantic
-  block, sixteen exported object types, their allowed links, Markdown extraction
+  block, seventeen exported object types, their allowed links, Markdown extraction
   and the `configuration-scope` lint rule.
 - `spec_objects_operational/skeletons/` holds one starter artifact per object
   type, plus `sysml` fence alternates for configuration, SLI and deployment.

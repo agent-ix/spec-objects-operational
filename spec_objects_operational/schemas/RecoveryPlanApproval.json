@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryPlanApproval.json",
+  "type": "object",
+  "properties": {
+    "approved_by": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "approved_version": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PlanVersion.json"
+    },
+    "approved_at": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateTime.json"
+    }
+  },
+  "required": [
+    "approved_by",
+    "approved_version",
+    "approved_at"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "An approval is tied to one explicitly named plan version."
+}

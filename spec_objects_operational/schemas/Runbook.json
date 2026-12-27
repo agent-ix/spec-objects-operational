@@ -3,6 +3,9 @@
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/Runbook.json",
   "type": "object",
   "properties": {
+    "plan_form": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryPlanForm.json"
+    },
     "operations": {
       "type": "array",
       "items": {
@@ -24,6 +27,35 @@
       "minItems": 1,
       "description": "Read from `## Restore Order`."
     },
+    "recovery_steps": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryStep.json"
+      },
+      "minItems": 1,
+      "description": "Optional recovery plan extension; ordinary runbooks need none of it."
+    },
+    "recovery_authorization": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryAuthorization.json"
+      },
+      "minItems": 1,
+      "description": "Optional actors and conditions that may start the recovery plan."
+    },
+    "version": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PlanVersion.json",
+      "description": "Version used by the recovery plan and its optional approval."
+    },
+    "approval": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryPlanApproval.json"
+      },
+      "minItems": 1,
+      "maxItems": 1,
+      "description": "Absent on a draft. Readers must match this version to `version`."
+    },
     "remediates": {
       "type": "array",
       "items": {
@@ -40,5 +72,45 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "A runbook: the operations an operator performs to remediate something.\n\n`fields` is forbidden by the seal — a runbook declares actions, not data.\n`operations` is optional; `ordered_steps_decl` orders them once the extractor populates\nit."
+  "description": "A runbook: the operations an operator performs to remediate something.\n\n`fields` is forbidden by the seal — a runbook declares actions, not data.\n`operations` is optional; `ordered_steps_decl` orders them once the extractor populates\nit. Recovery-plan reader rules JSON Schema cannot express: every system,\nowner, stand-in, authorized actor and approver relationship names an id in\nits corresponding table column, and every table id has the matching\nrelationship. `plans_for` may name multiple recovery targets.",
+  "allOf": [
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "recovery_steps"
+            ]
+          },
+          {
+            "required": [
+              "recovery_authorization"
+            ]
+          },
+          {
+            "required": [
+              "approval"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "plan_form"
+        ],
+        "properties": {
+          "plan_form": {
+            "const": "recovery_plan"
+          }
+        }
+      }
+    },
+    {
+      "dependentRequired": {
+        "approval": [
+          "version"
+        ]
+      }
+    }
+  ]
 }

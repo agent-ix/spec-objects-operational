@@ -1,7 +1,7 @@
 manifest_version: 1.0.0
 name: spec-objects-operational
 version: 0.3.0
-description: 'Filament Module: tier-2 operational ObjectTypes (configuration, migration, sli, slo, alert, runbook, incident, deployment, maintenance_plan, stage_gate, cutover, rollback, retirement, recovery_target, backup, recovery_drill)'
+description: 'Filament Module: tier-2 operational ObjectTypes (configuration, migration, sli, slo, alert, runbook, incident, deployment, maintenance_plan, stage_gate, cutover, rollback, retirement, recovery_target, backup, recovery_drill, outage_cost)'
 # FR-011: recovery records link a system (`governed_asset`), its owner and the
 # people who act, all declared by the governance module (0.2.1 or later). There
 # is no `depends_on`: this module loads without it, for its other types.
@@ -25,9 +25,10 @@ semantic:
   - recovery_target
   - backup
   - recovery_drill
+  - outage_cost
   imports: {}
   targets: [json-schema, markdown]
-  mappings: [typed-table, sysml-fence, ocl-clause, record-sections]
+  mappings: [typed-table, sysml-fence, ocl-clause, record-sections, relationships, located-relationships]
   compatibility_posture: additive
   legacy_forms: warning
 nav:
@@ -83,6 +84,14 @@ edge_types:
   restores_from: {description: "The backup a recovery drill restored from.", category: traceability}
   measured_against: {description: "The recovery target a drill was measured against.", category: traceability}
   performed_by: {description: "Who ran a recovery drill.", category: governance}
+  plans_for: {description: "The recovery target a runbook plans to meet.", category: traceability}
+  recovery_step_for: {description: "The system named in a recovery step.", category: traceability}
+  step_owned_by: {description: "The actor accountable for a recovery step.", category: governance}
+  step_stand_in_by: {description: "The stand-in actor for a recovery step.", category: governance}
+  authorized_to_start: {description: "The actor authorized to start a recovery plan.", category: governance}
+  assesses_outage_for: {description: "The governed system whose outage impacts are assessed.", category: traceability}
+  assessed_by: {description: "The actor who assessed outage impacts.", category: governance}
+  supported_by: {description: "The outage-cost assessment that informs a recovery target.", category: traceability}
 # FR-011: what is reported about the recovery records. A finding under a check
 # listed in `grammar_severity` is an error; the others are warnings, which
 # `--strict` also fails.
@@ -92,6 +101,7 @@ grammar_severity:
   trace:drill-clock-order: error
   trace:drill-of-another-system: error
   trace:restore-order: error
+  trace:recovery-plan-link-missing: error
 traceability:
   acyclic_edges: [depends_on, runs_on]
   required_relations:
@@ -119,6 +129,41 @@ traceability:
     - {field: validity_interval, in_effect: true}
     direction: incoming
     check: critical-system-without-passed-drill
+  - name: recovery-plan-has-target-link
+    from: runbook
+    where: {field: plan_form, values: [recovery_plan]}
+    edges: [plans_for]
+    to: [recovery_target]
+    direction: outgoing
+    check: recovery-plan-link-missing
+  - name: recovery-plan-has-step-systems
+    from: runbook
+    where: {field: plan_form, values: [recovery_plan]}
+    edges: [recovery_step_for]
+    to: [governed_asset]
+    direction: outgoing
+    check: recovery-plan-link-missing
+  - name: recovery-plan-has-step-owners
+    from: runbook
+    where: {field: plan_form, values: [recovery_plan]}
+    edges: [step_owned_by]
+    to: [principal, position, team, organizational_unit]
+    direction: outgoing
+    check: recovery-plan-link-missing
+  - name: recovery-plan-has-step-stand-ins
+    from: runbook
+    where: {field: plan_form, values: [recovery_plan]}
+    edges: [step_stand_in_by]
+    to: [principal, position, team, organizational_unit]
+    direction: outgoing
+    check: recovery-plan-link-missing
+  - name: recovery-plan-has-start-authority
+    from: runbook
+    where: {field: plan_form, values: [recovery_plan]}
+    edges: [authorized_to_start]
+    to: [principal, position, team, organizational_unit]
+    direction: outgoing
+    check: recovery-plan-link-missing
   field_limits:
   - name: drill-downtime-within-target
     from: [recovery_drill]
@@ -378,9 +423,16 @@ object_types:
           after_heading: Invariants
           required: false
 - name: runbook
+  frontmatter_schema_ref: schemas/RunbookFrontmatter.json
   allowed_links:
     remediates: [incident, alert]
     references: [deployment]
+    plans_for: [recovery_target]
+    recovery_step_for: [governed_asset]
+    step_owned_by: [principal, position, team, organizational_unit]
+    step_stand_in_by: [principal, position, team, organizational_unit]
+    authorized_to_start: [principal, position, team, organizational_unit]
+    approved_by: [principal, position, team, organizational_unit]
   data_schema:
     schema: schemas/Runbook.json
   body_extraction:
@@ -390,6 +442,32 @@ object_types:
         title: *id005
         type: *id006
         restore_order: {from: section_body, after_heading: Restore Order, required: false}
+        plan_form: {from: frontmatter_field, path: [plan_form], required: false}
+        version: {from: frontmatter_field, path: [version], required: false}
+        recovery_steps:
+          from: table_row
+          under_section: Recovery Steps
+          multiple: true
+          required: false
+          assert:
+            columns: [Order, System, Owner, Stand-in, Expected Minutes, Check]
+            min_rows: 1
+        recovery_authorization:
+          from: table_row
+          under_section: Recovery Authorization
+          multiple: true
+          required: false
+          assert:
+            columns: [Authorized By, Start Condition]
+            min_rows: 1
+        approval:
+          from: table_row
+          under_section: Approval
+          multiple: true
+          required: false
+          assert:
+            columns: [Approved By, Approved Version, Approved At]
+            min_rows: 1
         steps:
           from: section_body
           after_heading: Steps
@@ -652,6 +730,7 @@ object_types:
   allowed_links:
     target_for: [governed_asset]
     set_by: [principal, position, team, organizational_unit]
+    supported_by: [outage_cost]
   data_schema:
     schema: schemas/RecoveryTarget.json
   body_extraction:
@@ -664,6 +743,28 @@ object_types:
         max_data_loss_minutes: {from: frontmatter_field, path: [max_data_loss_minutes], required: true}
         test_interval_days: {from: frontmatter_field, path: [test_interval_days], required: true}
         invariants: {from: section_body, after_heading: Invariants, required: false}
+- name: outage_cost
+  frontmatter_schema_ref: schemas/OutageCostFrontmatter.json
+  allowed_links:
+    assesses_outage_for: [governed_asset]
+    assessed_by: [principal, position, team, organizational_unit]
+  data_schema:
+    schema: schemas/OutageCost.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        assessed_on: {from: frontmatter_field, path: [assessed_on], required: true}
+        impacts:
+          from: table_row
+          under_section: Impacts
+          multiple: true
+          required: true
+          assert:
+            columns: [Horizon, Kind, Loss, Amount, Currency]
+            min_rows: 4
 - name: backup
   frontmatter_schema_ref: schemas/BackupFrontmatter.json
   allowed_links:

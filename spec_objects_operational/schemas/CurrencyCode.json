@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/CurrencyCode.json",
+  "type": "string",
+  "pattern": "^[A-Z]{3}$",
+  "description": "An uppercase three-letter currency code."
+}

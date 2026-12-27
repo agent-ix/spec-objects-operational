@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/OutageImpact.json",
+  "type": "object",
+  "properties": {
+    "horizon": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/OutageHorizon.json"
+    },
+    "kind": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/OutageImpactKind.json"
+    },
+    "loss": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "amount": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DecimalText.json"
+    },
+    "currency": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/CurrencyCode.json"
+    }
+  },
+  "required": [
+    "horizon",
+    "kind",
+    "loss"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A quantified impact at one point in an outage.",
+  "allOf": [
+    {
+      "dependentRequired": {
+        "amount": [
+          "currency"
+        ],
+        "currency": [
+          "amount"
+        ]
+      }
+    }
+  ]
+}
