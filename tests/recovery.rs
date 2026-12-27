@@ -106,7 +106,7 @@ fn the_recovery_corpus_passes_strict_validation_with_no_finding() {
 fn shipped_recovery_templates_validate_with_their_synthetic_links() {
     let copied = scratch("recovery-template-corpus");
     copy_tree(&corpus(), &copied);
-    for name in ["recovery_plan.md", "outage_cost.md"] {
+    for name in ["recovery_plan.md", "recovery_draft.md", "outage_cost.md"] {
         fs::copy(
             root().join("spec_objects_operational/skeletons").join(name),
             copied.join("spec").join(name),
@@ -171,6 +171,29 @@ fn the_values_the_checks_compare_are_extracted_typed() {
     );
 }
 
+#[trace("FR-011-AC-10")]
+#[test]
+fn restored_release_commit_is_optional_and_preserved() {
+    let drill = record("drill.md");
+    assert_eq!(
+        drill["restored_release_commit"],
+        "0123456789abcdef0123456789abcdef01234567"
+    );
+
+    assert_each_accepted(&[(
+        "no-restored-release-commit",
+        "drill.md",
+        "restored_release_commit: \"0123456789abcdef0123456789abcdef01234567\"\n",
+        "",
+    )]);
+    assert_each_refused(&[(
+        "blank-restored-release-commit",
+        "drill.md",
+        "restored_release_commit: \"0123456789abcdef0123456789abcdef01234567\"\n",
+        "restored_release_commit: \" \"\n",
+    )]);
+}
+
 #[trace("FR-013-AC-1")]
 #[test]
 fn recovery_plan_and_outage_cost_extract_their_contract_fields() {
@@ -208,6 +231,76 @@ fn recovery_plan_and_outage_cost_extract_their_contract_fields() {
     assert_eq!(cost["impacts"][3]["horizon"], "one_week");
     assert_eq!(cost["impacts"][0]["amount"], "1200.00");
     assert_eq!(cost["impacts"][0]["currency"], "USD");
+}
+
+#[trace("FR-013-AC-6")]
+#[test]
+fn an_incomplete_recovery_draft_validates_values_without_plan_links() {
+    let draft = record("recovery_draft.md");
+    assert_eq!(draft["plan_form"], "recovery_draft");
+    assert_eq!(draft["recovery_steps"][0]["expected_minutes"], "45");
+    assert_eq!(
+        draft["recovery_authorization"][0]["start_condition"],
+        "Start after the incident lead declares the service unavailable."
+    );
+
+    assert_each_refused(&[
+        (
+            "recovery-draft-marker-required",
+            "recovery_draft.md",
+            "plan_form: recovery_draft\n",
+            "",
+        ),
+        (
+            "recovery-draft-invalid-supplied-minutes",
+            "recovery_draft.md",
+            "| 45 | Confirm the service health check passes. |",
+            "| 0 | Confirm the service health check passes. |",
+        ),
+        (
+            "recovery-draft-cannot-claim-approval",
+            "recovery_draft.md",
+            "## Steps\n",
+            "## Approval\n\n| Approved By | Approved Version | Approved At |\n|---|---|---|\n| ix://example-org/example-kb/PRN-001 | draft-1 | 2026-12-26T12:00:00Z |\n\n## Steps\n",
+        ),
+    ]);
+}
+
+#[trace("FR-013-AC-6")]
+#[test]
+fn a_complete_recovery_plan_still_requires_every_link() {
+    assert_each_refused(&[
+        (
+            "complete-plan-missing-target-link",
+            "recovery_plan.md",
+            "  - {type: plans_for, target: \"ix://example-org/example-kb/RTG-001\"}\n",
+            "",
+        ),
+        (
+            "complete-plan-missing-step-system-link",
+            "recovery_plan.md",
+            "  - {type: recovery_step_for, target: \"ix://example-org/example-kb/AST-001\"}\n",
+            "",
+        ),
+        (
+            "complete-plan-missing-owner-link",
+            "recovery_plan.md",
+            "  - {type: step_owned_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "",
+        ),
+        (
+            "complete-plan-missing-stand-in-link",
+            "recovery_plan.md",
+            "  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "",
+        ),
+        (
+            "complete-plan-missing-start-authority",
+            "recovery_plan.md",
+            "  - {type: authorized_to_start, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "",
+        ),
+    ]);
 }
 
 #[trace("FR-013-AC-2")]

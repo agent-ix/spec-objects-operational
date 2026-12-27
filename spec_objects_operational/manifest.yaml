@@ -815,6 +815,7 @@ object_types:
         measured_downtime_minutes: {from: frontmatter_field, path: [measured_downtime_minutes], required: true}
         measured_data_loss_minutes: {from: frontmatter_field, path: [measured_data_loss_minutes], required: true}
         validity_interval: {from: frontmatter_field, path: [validity_interval], required: true}
+        restored_release_commit: {from: frontmatter_field, path: [restored_release_commit], required: false}
         steps: {from: section_body, after_heading: Steps, required: true}
         corrective_actions: {from: section_body, after_heading: Corrective Actions, required: false}
         invariants: {from: section_body, after_heading: Invariants, required: false}

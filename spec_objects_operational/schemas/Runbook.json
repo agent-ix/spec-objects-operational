@@ -72,7 +72,7 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "A runbook: the operations an operator performs to remediate something.\n\n`fields` is forbidden by the seal — a runbook declares actions, not data.\n`operations` is optional; `ordered_steps_decl` orders them once the extractor populates\nit. Recovery-plan reader rules JSON Schema cannot express: every system,\nowner, stand-in, authorized actor and approver relationship names an id in\nits corresponding table column, and every table id has the matching\nrelationship. `plans_for` may name multiple recovery targets.",
+  "description": "A runbook: the operations an operator performs to remediate something.\n\n`fields` is forbidden by the seal — a runbook declares actions, not data.\n`operations` is optional; `ordered_steps_decl` orders them once the extractor populates\nit. Recovery-plan reader rules JSON Schema cannot express: every system,\nowner, stand-in, authorized actor and approver relationship names an id in\nits corresponding table column, and every table id has the matching\nrelationship for `recovery_plan`. A `recovery_draft` validates values it\ncontains but may omit those links; it is never counted as a recovery plan.\n`plans_for` may name multiple recovery targets.",
   "allOf": [
     {
       "if": {
@@ -92,6 +92,26 @@
               "approval"
             ]
           }
+        ]
+      },
+      "then": {
+        "required": [
+          "plan_form"
+        ],
+        "properties": {
+          "plan_form": {
+            "enum": [
+              "recovery_plan",
+              "recovery_draft"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "approval"
         ]
       },
       "then": {

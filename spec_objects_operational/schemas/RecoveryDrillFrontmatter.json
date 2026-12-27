@@ -35,6 +35,10 @@
     "validity_interval": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillValidity.json"
     },
+    "restored_release_commit": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json",
+      "description": "Optional full identity of the released software version restored."
+    },
     "relationships": {
       "type": "array",
       "items": {
