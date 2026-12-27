@@ -123,9 +123,10 @@ enum OutageHorizon {
   one_week,
 }
 
-/** Marks the recovery-plan form of an existing runbook. */
+/** Distinguishes a complete recovery plan from an incomplete drafting form. */
 enum RecoveryPlanForm {
   recovery_plan,
+  recovery_draft,
 }
 
 /** A kind of loss an outage can cause. */
@@ -147,6 +148,10 @@ scalar CurrencyCode extends string;
 /** A version token assigned to a recovery plan. */
 @pattern("^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")
 scalar PlanVersion extends string;
+
+/** A full lowercase Git commit id: SHA-1 or SHA-256. */
+@pattern("^([0-9a-f]{40}|[0-9a-f]{64})$")
+scalar GitCommitId extends string;
 
 /**
  * The shape of the operational evidence record an incident references.
@@ -485,7 +490,9 @@ model Alert {
  * it. Recovery-plan reader rules JSON Schema cannot express: every system,
  * owner, stand-in, authorized actor and approver relationship names an id in
  * its corresponding table column, and every table id has the matching
- * relationship. `plans_for` may name multiple recovery targets.
+ * relationship for `recovery_plan`. A `recovery_draft` validates values it
+ * contains but may omit those links; it is never counted as a recovery plan.
+ * `plans_for` may name multiple recovery targets.
  */
 @extension(
   "allOf",
@@ -498,6 +505,10 @@ model Alert {
           #{ required: #["approval"] },
         ]
       },
+      `then`: #{ required: #["plan_form"], properties: #{ plan_form: #{ `enum`: #["recovery_plan", "recovery_draft"] } } }
+    },
+    #{
+      `if`: #{ required: #["approval"] },
       `then`: #{ required: #["plan_form"], properties: #{ plan_form: #{ `const`: "recovery_plan" } } }
     },
     #{ dependentRequired: #{ approval: #["version"] } },
@@ -1016,6 +1027,9 @@ model RecoveryDrill {
   measured_data_loss_minutes: WholeAmount;
   validity_interval: DrillValidity;
 
+  /** Full SHA-1 or SHA-256 Git commit id of the released software restored. */
+  restored_release_commit?: GitCommitId;
+
   @minItems(1)
   steps: DrillStep[];
 
@@ -1109,6 +1123,9 @@ model RecoveryDrillFrontmatter {
   measured_downtime_minutes: WholeAmount;
   measured_data_loss_minutes: WholeAmount;
   validity_interval: DrillValidity;
+
+  /** Optional full SHA-1 or SHA-256 Git commit id of the released software restored. */
+  restored_release_commit?: GitCommitId;
 
   /**
    * Exactly one each of `drills`, `follows`, `restores_from` and

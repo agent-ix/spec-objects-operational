@@ -3,7 +3,8 @@
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryPlanForm.json",
   "type": "string",
   "enum": [
-    "recovery_plan"
+    "recovery_plan",
+    "recovery_draft"
   ],
-  "description": "Marks the recovery-plan form of an existing runbook."
+  "description": "Distinguishes a complete recovery plan from an incomplete drafting form."
 }

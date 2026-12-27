@@ -10,6 +10,7 @@ ended: 2026-12-01T04:30:00Z
 result: passed
 measured_downtime_minutes: 150
 measured_data_loss_minutes: 10
+restored_release_commit: "0123456789abcdef0123456789abcdef01234567"
 # The interval is far longer than a real one so that this example stays in
 # effect; the target's test_interval_days allows it.
 validity_interval:

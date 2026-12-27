@@ -37,6 +37,9 @@ relationships:
      - Frontmatter relationships: exactly one drills, follows, restores_from
        and measured_against, and
        at least one performed_by.
+     - Optional restored_release_commit states the full lowercase SHA-1 or
+       SHA-256 commit id of the released software restored; omit it when the
+       drill does not identify one.
      - A failed drill is kept. A later drill is a new record. -->
 # [DRL-001] OrderServiceRestoreDrill
 

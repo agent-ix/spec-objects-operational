@@ -35,7 +35,10 @@ whole number of minutes or days. A link of the three types is a frontmatter
   `environment`, `started` and `ended` in UTC with seconds, `result` (`passed` or
   `failed`), `measured_downtime_minutes`, `measured_data_loss_minutes` and
   `validity_interval`, whose `start` is at or after `ended` (a date alone is its
-  00:00 UTC) and whose `end` is the date the next test is due. It names
+  00:00 UTC) and whose `end` is the date the next test is due. It may state
+  `restored_release_commit`, the full lowercase SHA-1 or SHA-256 commit id of
+  the released software restored by the drill. Without that field, the drill
+  does not identify a restored release. It names
   exactly one system (`drills`), runbook (`follows`), backup
   (`restores_from`) and target (`measured_against`), and whoever ran it
   (`performed_by`).
@@ -101,3 +104,4 @@ check, its runbook, its owner and its latest drill.
 | FR-011-AC-7 | One query from a system returns the five answers, and states which of them is missing. | Test |
 | FR-011-AC-8 | A drill that ends after `validity_interval.start` is reported, so a drill that has not happened is not in effect. | Test |
 | FR-011-AC-9 | The module loads without the governance module, and a corpus of the other types has no error. Under `--strict` its only findings are the recovery checks matching nothing, and none with those warnings off. With governance 0.2.1 or later the example corpus passes strict validation and the recovery checks fire. | Test |
+| FR-011-AC-10 | A drill may omit `restored_release_commit`; when supplied, its full lowercase SHA-1 or SHA-256 commit id is preserved in extraction, and blank, shortened or non-commit values are refused. | Test |
