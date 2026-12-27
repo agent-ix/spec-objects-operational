@@ -1,3 +1,5 @@
+//! Generates the compile-time table of Dossier's operational module inputs.
+
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
