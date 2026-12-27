@@ -49,6 +49,7 @@ object_types:
     yield_pattern:
       match:
         properties: {from: section_body, after_heading: Properties, required: true}
+- name: position
 - name: team
 - name: principal
   body_extraction:

@@ -1052,6 +1052,11 @@ model RecoveryTargetFrontmatter {
   relationships: AuthoredLink[];
 }
 
+/** Open frontmatter field used to scope optional recovery-plan link rules. */
+model RunbookFrontmatter {
+  plan_form?: RecoveryPlanForm;
+}
+
 /** Frontmatter Quire reads for an outage cost before extraction. */
 model OutageCostFrontmatter {
   type?: "outage_cost";

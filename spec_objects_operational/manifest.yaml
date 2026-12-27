@@ -130,35 +130,35 @@ traceability:
     direction: incoming
     check: critical-system-without-passed-drill
   - name: recovery-plan-has-target-link
-    from: [runbook]
+    from: runbook
     where: {field: plan_form, values: [recovery_plan]}
     edges: [plans_for]
     to: [recovery_target]
     direction: outgoing
     check: recovery-plan-link-missing
   - name: recovery-plan-has-step-systems
-    from: [runbook]
+    from: runbook
     where: {field: plan_form, values: [recovery_plan]}
     edges: [recovery_step_for]
     to: [governed_asset]
     direction: outgoing
     check: recovery-plan-link-missing
   - name: recovery-plan-has-step-owners
-    from: [runbook]
+    from: runbook
     where: {field: plan_form, values: [recovery_plan]}
     edges: [step_owned_by]
     to: [principal, position, team, organizational_unit]
     direction: outgoing
     check: recovery-plan-link-missing
   - name: recovery-plan-has-step-stand-ins
-    from: [runbook]
+    from: runbook
     where: {field: plan_form, values: [recovery_plan]}
     edges: [step_stand_in_by]
     to: [principal, position, team, organizational_unit]
     direction: outgoing
     check: recovery-plan-link-missing
   - name: recovery-plan-has-start-authority
-    from: [runbook]
+    from: runbook
     where: {field: plan_form, values: [recovery_plan]}
     edges: [authorized_to_start]
     to: [principal, position, team, organizational_unit]
@@ -423,6 +423,7 @@ object_types:
           after_heading: Invariants
           required: false
 - name: runbook
+  frontmatter_schema_ref: schemas/RunbookFrontmatter.json
   allowed_links:
     remediates: [incident, alert]
     references: [deployment]

@@ -241,6 +241,12 @@ fn ordinary_runbook_metadata_stays_open() {
             "object: runbook\n---",
             "object: runbook\ncardinality: Existing runbook metadata\n---",
         ),
+        (
+            "legacy-runbook-relationship-metadata",
+            "runbook.md",
+            "object: runbook\n---",
+            "object: runbook\nrelationships:\n  - {type: references, target: \"ix://example-org/example-kb/DEP-001\", description: Existing link metadata, rationale: Keep legacy shape, cardinality: 0..1}\n---",
+        ),
     ]);
 }
 
@@ -288,6 +294,36 @@ fn required_outage_horizons_and_relationships_and_amount_pairs_are_enforced() {
             "recovery-plan-marker-required",
             "recovery_plan.md",
             "plan_form: recovery_plan\n",
+            "",
+        ),
+        (
+            "recovery-plan-missing-target-link",
+            "recovery_plan.md",
+            "  - {type: plans_for, target: \"ix://example-org/example-kb/RTG-001\"}\n",
+            "",
+        ),
+        (
+            "recovery-plan-missing-system-link",
+            "recovery_plan.md",
+            "  - {type: recovery_step_for, target: \"ix://example-org/example-kb/AST-001\"}\n",
+            "",
+        ),
+        (
+            "recovery-plan-missing-owner-link",
+            "recovery_plan.md",
+            "  - {type: step_owned_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "",
+        ),
+        (
+            "recovery-plan-missing-stand-in-link",
+            "recovery_plan.md",
+            "  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "",
+        ),
+        (
+            "recovery-plan-missing-start-authority",
+            "recovery_plan.md",
+            "  - {type: authorized_to_start, target: \"ix://example-org/example-kb/PRN-001\"}\n",
             "",
         ),
     ]);
