@@ -43,7 +43,7 @@ authorized in a real organization.
 | FR-013-AC-1 | The recovery-plan and outage-cost shapes are emitted as TypeSpec JSON Schemas and pass strict validation with synthetic fixtures. | Test |
 | FR-013-AC-2 | The existing ordinary runbook fixture remains valid without recovery-plan fields. | Test |
 | FR-013-AC-3 | Missing an outage horizon, duplicating a required relationship, or supplying only amount or currency is refused. | Test |
-| FR-013-AC-4 | A query from the governed system can reach its recovery target, supporting outage-cost assessment, recovery plan, and the plan's step owners and expected time. | Integration evidence |
+| FR-013-AC-4 | One query starting at a governed system returns its outage-cost assessment, recovery target, recovery plan, every step owner and the total expected recovery time. | Consumer integration evidence |
 | FR-013-AC-5 | The North Reach Wind recovery plan uses the `runbook` recovery-plan template and has an approval tied to the exact version. | Consumer evidence |
 
 ## Dependencies

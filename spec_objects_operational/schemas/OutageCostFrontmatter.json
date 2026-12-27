@@ -19,13 +19,13 @@
       "items": {
         "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/AuthoredLink.json"
       },
-      "description": "Exactly one assessed system and one assessor.",
+      "description": "Exactly one system and one assessor, using the module-specific verb.",
       "allOf": [
         {
           "contains": {
             "properties": {
               "type": {
-                "const": "assesses"
+                "const": "assesses_outage_for"
               }
             },
             "required": [

@@ -3,6 +3,7 @@ id: RUN-REC-001
 title: "ExampleSystemRecoveryPlan"
 type: runbook
 object: runbook
+recovery_plan: true
 version: "1.0"
 relationships:
   - {type: plans_for, target: "ix://example-org/example-kb/RTG-001"}
@@ -17,6 +18,12 @@ relationships:
 ## Steps
 
 1. Restore the system and check service health.
+
+## Restore Order
+
+| Order | System |
+|---|---|
+| 1 | ix://example-org/example-kb/AST-001 |
 
 ## Recovery Steps
 

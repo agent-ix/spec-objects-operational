@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RunbookFrontmatter.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "runbook"
+    },
+    "object": {
+      "type": "string",
+      "const": "runbook"
+    },
+    "recovery_plan": {
+      "type": "boolean",
+      "const": true
+    },
+    "version": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PlanVersion.json"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/AuthoredLink.json"
+      }
+    }
+  },
+  "description": "Frontmatter Quire reads for the recovery-plan form of a runbook.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "recovery_plan": {
+            "const": true
+          }
+        },
+        "required": [
+          "recovery_plan"
+        ]
+      },
+      "then": {
+        "required": [
+          "version",
+          "relationships"
+        ],
+        "properties": {
+          "relationships": {
+            "allOf": [
+              {
+                "contains": {
+                  "properties": {
+                    "type": {
+                      "const": "plans_for"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "minContains": 1,
+                "maxContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "type": {
+                      "const": "recovery_step_for"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "minContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "type": {
+                      "const": "step_owned_by"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "minContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "type": {
+                      "const": "step_stand_in_by"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "minContains": 1
+              },
+              {
+                "contains": {
+                  "properties": {
+                    "type": {
+                      "const": "authorized_to_start"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "minContains": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

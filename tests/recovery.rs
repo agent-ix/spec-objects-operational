@@ -101,6 +101,27 @@ fn the_recovery_corpus_passes_strict_validation_with_no_finding() {
     );
 }
 
+#[trace("FR-013-AC-1")]
+#[test]
+fn shipped_recovery_templates_validate_with_their_synthetic_links() {
+    let copied = scratch("recovery-template-corpus");
+    copy_tree(&corpus(), &copied);
+    for name in ["recovery_plan.md", "outage_cost.md"] {
+        fs::copy(
+            root().join("spec_objects_operational/skeletons").join(name),
+            copied.join("spec").join(name),
+        )
+        .expect("copy shipped recovery template into the full corpus");
+    }
+    let run = validate(&copied);
+    let _ = fs::remove_dir_all(&copied);
+    assert!(
+        run.success && run.findings.is_empty(),
+        "{}",
+        run.findings.join("\n")
+    );
+}
+
 fn record(document: &str) -> Value {
     let corpus = corpus();
     let output = Command::new(quire())
@@ -222,8 +243,26 @@ fn required_outage_horizons_and_relationships_and_amount_pairs_are_enforced() {
         (
             "outage-cost-duplicate-system",
             "outage_cost.md",
-            "  - {type: assesses, target: \"ix://example-org/example-kb/AST-001\"}\n",
-            "  - {type: assesses, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: assesses, target: \"ix://example-org/example-kb/AST-001\"}\n",
+            "  - {type: assesses_outage_for, target: \"ix://example-org/example-kb/AST-001\"}\n",
+            "  - {type: assesses_outage_for, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: assesses_outage_for, target: \"ix://example-org/example-kb/AST-001\"}\n",
+        ),
+        (
+            "outage-cost-wrong-system",
+            "outage_cost.md",
+            "assesses_outage_for, target: \"ix://example-org/example-kb/AST-001\"",
+            "assesses_outage_for, target: \"ix://example-org/example-kb/AST-002\"",
+        ),
+        (
+            "recovery-plan-owner-link-disagrees",
+            "recovery_plan.md",
+            "| 1 | ix://example-org/example-kb/AST-001 | ix://example-org/example-kb/PRN-001 |",
+            "| 1 | ix://example-org/example-kb/AST-001 | ix://example-org/example-kb/AST-002 |",
+        ),
+        (
+            "recovery-plan-requires-graph-links",
+            "recovery_plan.md",
+            "relationships:\n  - {type: plans_for, target: \"ix://example-org/example-kb/RTG-001\"}\n  - {type: recovery_step_for, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: step_owned_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: authorized_to_start, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: approved_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "",
         ),
     ]);
 }

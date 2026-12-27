@@ -486,6 +486,8 @@ model Alert {
   ]
 )
 model Runbook {
+  recovery_plan?: true;
+
   @minItems(1)
   operations?: OperationDecl[];
 
@@ -1027,17 +1029,48 @@ model RecoveryTargetFrontmatter {
   relationships: AuthoredLink[];
 }
 
+/** Frontmatter Quire reads for the recovery-plan form of a runbook. */
+@extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{ properties: #{ recovery_plan: #{ `const`: true } }, required: #["recovery_plan"] },
+      `then`: #{
+        required: #["version", "relationships"],
+        properties: #{
+          relationships: #{
+            allOf: #[
+              #{ contains: #{ properties: #{ `type`: #{ `const`: "plans_for" } }, required: #["type"] }, minContains: 1, maxContains: 1 },
+              #{ contains: #{ properties: #{ `type`: #{ `const`: "recovery_step_for" } }, required: #["type"] }, minContains: 1 },
+              #{ contains: #{ properties: #{ `type`: #{ `const`: "step_owned_by" } }, required: #["type"] }, minContains: 1 },
+              #{ contains: #{ properties: #{ `type`: #{ `const`: "step_stand_in_by" } }, required: #["type"] }, minContains: 1 },
+              #{ contains: #{ properties: #{ `type`: #{ `const`: "authorized_to_start" } }, required: #["type"] }, minContains: 1 },
+            ]
+          }
+        }
+      }
+    }
+  ]
+)
+model RunbookFrontmatter {
+  type?: "runbook";
+  object?: "runbook";
+  recovery_plan?: true;
+  version?: PlanVersion;
+  relationships?: AuthoredLink[];
+}
+
 /** Frontmatter Quire reads for an outage cost before extraction. */
 model OutageCostFrontmatter {
   type?: "outage_cost";
   object: "outage_cost";
   assessed_on: RecordDate;
 
-  /** Exactly one assessed system and one assessor. */
+  /** Exactly one system and one assessor, using the module-specific verb. */
   @extension(
     "allOf",
     #[
-      #{ contains: #{ properties: #{ `type`: #{ `const`: "assesses" } }, required: #["type"] }, minContains: 1, maxContains: 1 },
+      #{ contains: #{ properties: #{ `type`: #{ `const`: "assesses_outage_for" } }, required: #["type"] }, minContains: 1, maxContains: 1 },
       #{ contains: #{ properties: #{ `type`: #{ `const`: "assessed_by" } }, required: #["type"] }, minContains: 1, maxContains: 1 }
     ]
   )

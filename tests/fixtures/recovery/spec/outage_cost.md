@@ -5,7 +5,7 @@ type: outage_cost
 object: outage_cost
 assessed_on: "2026-12-26"
 relationships:
-  - {type: assesses, target: "ix://example-org/example-kb/AST-001"}
+  - {type: assesses_outage_for, target: "ix://example-org/example-kb/AST-001"}
   - {type: assessed_by, target: "ix://example-org/example-kb/PRN-001"}
 ---
 # [OCG-001] ExampleSystemOutageImpacts

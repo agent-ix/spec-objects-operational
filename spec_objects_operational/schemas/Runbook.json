@@ -3,6 +3,10 @@
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/Runbook.json",
   "type": "object",
   "properties": {
+    "recovery_plan": {
+      "type": "boolean",
+      "const": true
+    },
     "operations": {
       "type": "array",
       "items": {

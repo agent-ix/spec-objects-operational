@@ -89,8 +89,7 @@ edge_types:
   step_owned_by: {description: "The actor accountable for a recovery step.", category: governance}
   step_stand_in_by: {description: "The stand-in actor for a recovery step.", category: governance}
   authorized_to_start: {description: "The actor authorized to start a recovery plan.", category: governance}
-  approved_by: {description: "The actor who approved a recovery plan version.", category: governance}
-  assesses: {description: "The system whose outage impacts are assessed.", category: traceability}
+  assesses_outage_for: {description: "The governed system whose outage impacts are assessed.", category: traceability}
   assessed_by: {description: "The actor who assessed outage impacts.", category: governance}
   supported_by: {description: "The outage-cost assessment that informs a recovery target.", category: traceability}
 # FR-011: what is reported about the recovery records. A finding under a check
@@ -102,6 +101,8 @@ grammar_severity:
   trace:drill-clock-order: error
   trace:drill-of-another-system: error
   trace:restore-order: error
+  trace:target-cost-for-another-system: error
+  trace:recovery-plan-link-not-listed: error
 traceability:
   acyclic_edges: [depends_on, runs_on]
   required_relations:
@@ -195,6 +196,37 @@ traceability:
     link: {edges: [follows], direction: outgoing, to: [runbook]}
     lists: {section: Restore Order, item_column: System}
     check: drill-of-another-system
+  - name: recovery-target-cost-is-for-targeted-system
+    from: [recovery_target]
+    subject: {edges: [target_for], direction: outgoing, to: [governed_asset]}
+    link: {edges: [supported_by], direction: outgoing, to: [outage_cost]}
+    reaches: {edges: [assesses_outage_for], direction: outgoing, to: [governed_asset]}
+    check: target-cost-for-another-system
+  - name: recovery-plan-lists-its-systems
+    from: [runbook]
+    subject: {edges: [recovery_step_for], direction: outgoing, to: [governed_asset]}
+    lists: {section: Recovery Steps, item_column: System}
+    check: recovery-plan-link-not-listed
+  - name: recovery-plan-lists-step-owners
+    from: [runbook]
+    subject: {edges: [step_owned_by], direction: outgoing, to: [principal, position, team, organizational_unit]}
+    lists: {section: Recovery Steps, item_column: Owner}
+    check: recovery-plan-link-not-listed
+  - name: recovery-plan-lists-step-stand-ins
+    from: [runbook]
+    subject: {edges: [step_stand_in_by], direction: outgoing, to: [principal, position, team, organizational_unit]}
+    lists: {section: Recovery Steps, item_column: Stand-in}
+    check: recovery-plan-link-not-listed
+  - name: recovery-plan-lists-authorized-actors
+    from: [runbook]
+    subject: {edges: [authorized_to_start], direction: outgoing, to: [principal, position, team, organizational_unit]}
+    lists: {section: Recovery Authorization, item_column: Authorized By}
+    check: recovery-plan-link-not-listed
+  - name: recovery-plan-lists-approvers
+    from: [runbook]
+    subject: {edges: [approved_by], direction: outgoing, to: [principal, position, team, organizational_unit]}
+    lists: {section: Approval, item_column: Approved By}
+    check: recovery-plan-link-not-listed
 object_types:
 - name: configuration
   roles: [configurable]
@@ -388,6 +420,7 @@ object_types:
           after_heading: Invariants
           required: false
 - name: runbook
+  frontmatter_schema_ref: schemas/RunbookFrontmatter.json
   allowed_links:
     remediates: [incident, alert]
     references: [deployment]
@@ -406,6 +439,7 @@ object_types:
         title: *id005
         type: *id006
         restore_order: {from: section_body, after_heading: Restore Order, required: false}
+        recovery_plan: {from: frontmatter_field, path: [recovery_plan], required: false}
         version: {from: frontmatter_field, path: [version], required: false}
         recovery_steps:
           from: table_row
@@ -709,7 +743,7 @@ object_types:
 - name: outage_cost
   frontmatter_schema_ref: schemas/OutageCostFrontmatter.json
   allowed_links:
-    assesses: [governed_asset]
+    assesses_outage_for: [governed_asset]
     assessed_by: [principal, position, team, organizational_unit]
   data_schema:
     schema: schemas/OutageCost.json

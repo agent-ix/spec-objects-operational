@@ -73,7 +73,7 @@ plan edit requires a new approval.
   `scripts/generate-schemas.mjs` (`make schemas`). Never edit them by hand;
   `make schemas-check` fails when they drift from the source.
 - `spec_objects_operational/manifest.yaml` is written by hand: the semantic
-  block, sixteen exported object types, their allowed links, Markdown extraction
+  block, seventeen exported object types, their allowed links, Markdown extraction
   and the `configuration-scope` lint rule.
 - `spec_objects_operational/skeletons/` holds one starter artifact per object
   type, plus `sysml` fence alternates for configuration, SLI and deployment.
