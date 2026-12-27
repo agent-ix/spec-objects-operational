@@ -36,7 +36,7 @@ lexicon entry keeps its meaning.
 ## Behavior
 
 - The manifest `semantic` block SHALL carry exactly these keys and values: `contract_version: 1.0.0`, `package: agent-ix/spec-objects-operational`, `exports` listing every object type that ships a schema, `imports: {}`, `targets: [json-schema, markdown]`, `mappings: [typed-table, sysml-fence, ocl-clause, record-sections]`, `compatibility_posture: additive`, `legacy_forms: warning`.
-- `semantic.exports` SHALL name all sixteen object types: `configuration`, `migration`, `sli`, `slo`, `alert`, `runbook`, `incident`, `deployment`, `maintenance_plan`, `stage_gate`, `cutover`, `rollback`, `retirement`, `recovery_target`, `backup`, `recovery_drill`.
+- `semantic.exports` SHALL name all seventeen object types: `configuration`, `migration`, `sli`, `slo`, `alert`, `runbook`, `incident`, `deployment`, `maintenance_plan`, `stage_gate`, `cutover`, `rollback`, `retirement`, `recovery_target`, `backup`, `recovery_drill`, `outage_cost`.
 - No exported object type SHALL carry an inline `data_schema`.
 - The `configuration_table` locator (`table_row` under `Configuration`, asserting the columns `Name | Scope | Type | Default | Description`) SHALL stay in place, so the untyped configuration table continues to be yielded beside the semantic record.
 - The `configuration-scope` advisory lint rule SHALL stay in place with the same allowed values and `warning` severity, because it is the only check on the Scope column of the untyped table and remains advisory under quire-rs FR-036.

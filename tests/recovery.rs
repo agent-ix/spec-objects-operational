@@ -150,6 +150,84 @@ fn the_values_the_checks_compare_are_extracted_typed() {
     );
 }
 
+#[trace("FR-013-AC-1")]
+#[test]
+fn recovery_plan_and_outage_cost_extract_their_contract_fields() {
+    let plan = record("recovery_plan.md");
+    assert_eq!(plan["version"], "1.0");
+    assert_eq!(
+        plan["recovery_steps"][0],
+        json!({
+            "order": "1",
+            "system": "ix://example-org/example-kb/AST-001",
+            "owner": "ix://example-org/example-kb/PRN-001",
+            "stand_in": "ix://example-org/example-kb/PRN-001",
+            "expected_minutes": "45",
+            "check": "Confirm the service health check passes."
+        })
+    );
+    assert_eq!(
+        plan["recovery_authorization"][0]["start_condition"],
+        "Start after the incident lead declares the service unavailable."
+    );
+    assert_eq!(
+        plan["approval"][0],
+        json!({
+            "approved_by": "ix://example-org/example-kb/PRN-001",
+            "approved_version": "1.0",
+            "approved_at": "2026-12-26T12:00:00Z"
+        })
+    );
+
+    let cost = record("outage_cost.md");
+    assert_eq!(cost["assessed_on"], "2026-12-26");
+    assert_eq!(cost["impacts"].as_array().unwrap().len(), 4);
+    assert_eq!(cost["impacts"][0]["horizon"], "one_hour");
+    assert_eq!(cost["impacts"][3]["horizon"], "one_week");
+    assert_eq!(cost["impacts"][0]["amount"], "1200.00");
+    assert_eq!(cost["impacts"][0]["currency"], "USD");
+}
+
+#[trace("FR-013-AC-2")]
+#[test]
+fn the_legacy_runbook_without_recovery_plan_fields_still_extracts() {
+    let runbook = record("runbook.md");
+    assert_eq!(runbook["restore_order"][0]["system"], "AST-001");
+    assert!(runbook.get("recovery_steps").is_none());
+    assert!(runbook.get("approval").is_none());
+}
+
+#[trace("FR-013-AC-3")]
+#[test]
+fn required_outage_horizons_and_relationships_and_amount_pairs_are_enforced() {
+    assert_each_refused(&[
+        (
+            "outage-cost-missing-horizon",
+            "outage_cost.md",
+            "| one_week |",
+            "| one_day |",
+        ),
+        (
+            "outage-cost-only-amount",
+            "outage_cost.md",
+            "1200.00 | USD",
+            "1200.00 | ",
+        ),
+        (
+            "outage-cost-only-currency",
+            "outage_cost.md",
+            "1200.00 | USD",
+            " | USD",
+        ),
+        (
+            "outage-cost-duplicate-system",
+            "outage_cost.md",
+            "  - {type: assesses, target: \"ix://example-org/example-kb/AST-001\"}\n",
+            "  - {type: assesses, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: assesses, target: \"ix://example-org/example-kb/AST-001\"}\n",
+        ),
+    ]);
+}
+
 #[trace("FR-011-AC-2")]
 #[test]
 fn a_recovery_target_missing_a_value_or_link_is_refused() {

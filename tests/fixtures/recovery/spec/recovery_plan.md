@@ -1,0 +1,37 @@
+---
+id: RUN-REC-001
+title: "ExampleSystemRecoveryPlan"
+type: runbook
+object: runbook
+version: "1.0"
+relationships:
+  - {type: plans_for, target: "ix://example-org/example-kb/RTG-001"}
+  - {type: recovery_step_for, target: "ix://example-org/example-kb/AST-001"}
+  - {type: step_owned_by, target: "ix://example-org/example-kb/PRN-001"}
+  - {type: step_stand_in_by, target: "ix://example-org/example-kb/PRN-001"}
+  - {type: authorized_to_start, target: "ix://example-org/example-kb/PRN-001"}
+  - {type: approved_by, target: "ix://example-org/example-kb/PRN-001"}
+---
+# [RUN-REC-001] ExampleSystemRecoveryPlan
+
+## Steps
+
+1. Restore the system and check service health.
+
+## Recovery Steps
+
+| Order | System | Owner | Stand-in | Expected Minutes | Check |
+|---|---|---|---|---:|---|
+| 1 | ix://example-org/example-kb/AST-001 | ix://example-org/example-kb/PRN-001 | ix://example-org/example-kb/PRN-001 | 45 | Confirm the service health check passes. |
+
+## Recovery Authorization
+
+| Authorized By | Start Condition |
+|---|---|
+| ix://example-org/example-kb/PRN-001 | Start after the incident lead declares the service unavailable. |
+
+## Approval
+
+| Approved By | Approved Version | Approved At |
+|---|---|---|
+| ix://example-org/example-kb/PRN-001 | 1.0 | 2026-12-26T12:00:00Z |

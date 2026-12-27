@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryAuthorization.json",
+  "type": "object",
+  "properties": {
+    "authorized_by": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "start_condition": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    }
+  },
+  "required": [
+    "authorized_by",
+    "start_condition"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One actor and condition that authorize starting a recovery plan."
+}

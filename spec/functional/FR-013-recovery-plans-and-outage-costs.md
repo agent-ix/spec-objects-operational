@@ -1,0 +1,54 @@
+---
+id: FR-013
+title: "Record recovery plans and outage costs"
+type: FR
+relationships:
+  - target: "ix://agent-ix/spec-objects-operational/FR-011"
+    type: depends_on
+  - target: "ix://agent-ix/spec-objects-operational/FR-003"
+    type: depends_on
+---
+# FR-013: Record recovery plans and outage costs
+
+## Description
+
+The module SHALL let a `runbook` carry an optional recovery plan while leaving
+ordinary runbooks valid. The plan records ordered systems, accountable owners,
+stand-ins, expected minutes and checks; who may start it and the start
+condition; and, when approved, who approved the exact version and when.
+
+The module SHALL provide `outage_cost`, an assessment of one governed system
+at one hour, four hours, one day and one week. Each impact states its kind and
+a description. A financial amount and currency are optional together. A
+`recovery_target` may link to the assessment that supports it.
+
+## Behavior
+
+| Record | Shape | Cardinality and rule |
+|---|---|---|
+| Recovery plan | Existing `runbook` with optional `version`, `Recovery Steps`, `Recovery Authorization` and `Approval` | Each step has system, owner, stand-in, expected minutes and a check. A present approval has approver, version and timestamp; a reader considers it current only if its version exactly equals the runbook version. An edit needs a new approval. |
+| Outage cost | `outage_cost` with an `Impacts` table | At least one row for each of `one_hour`, `four_hours`, `one_day` and `one_week`; amount and currency appear together. Exactly one assessed system and one assessor. |
+| Recovery target support | Optional `supported_by` relationship | At most one outage-cost assessment supports a target. |
+
+All named systems and actors are frontmatter relationships using the
+governance module's `governed_asset`, `principal`, `position`, `team` and
+`organizational_unit` types. The module records assessments and plan facts; it
+does not decide whether an outage cost is acceptable or whether a person is
+authorized in a real organization.
+
+## Acceptance Criteria
+
+| ID | Criteria | Verification |
+|---|---|---|
+| FR-013-AC-1 | The recovery-plan and outage-cost shapes are emitted as TypeSpec JSON Schemas and pass strict validation with synthetic fixtures. | Test |
+| FR-013-AC-2 | The existing ordinary runbook fixture remains valid without recovery-plan fields. | Test |
+| FR-013-AC-3 | Missing an outage horizon, duplicating a required relationship, or supplying only amount or currency is refused. | Test |
+| FR-013-AC-4 | A query from the governed system can reach its recovery target, supporting outage-cost assessment, recovery plan, and the plan's step owners and expected time. | Integration evidence |
+| FR-013-AC-5 | The North Reach Wind recovery plan uses the `runbook` recovery-plan template and has an approval tied to the exact version. | Consumer evidence |
+
+## Dependencies
+
+- **Upstream**: FR-011 for recovery targets and governed systems; the governance
+  module for system and actor identities.
+- **Downstream**: PLAT-3238 and PLAT-3278 consume the template and approval
+  contract.

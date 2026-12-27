@@ -9,6 +9,7 @@ test_interval_days: 36500
 relationships:
   - {type: target_for, target: "ix://example-org/example-kb/AST-001"}
   - {type: set_by, target: "ix://example-org/example-kb/PRN-001"}
+  - {type: supported_by, target: "ix://example-org/example-kb/OCG-001"}
 ---
 <!-- recovery_target authoring skeleton (spec-objects-operational). Contract:
      - max_downtime_minutes and max_data_loss_minutes are whole minutes, zero

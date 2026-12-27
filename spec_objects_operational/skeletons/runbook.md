@@ -3,6 +3,14 @@ id: RUN-001
 title: "RestoreArtifactStoreAvailability"
 type: runbook
 object: runbook
+version: "1.0"
+relationships:
+  - {type: plans_for, target: "ix://example-org/example-kb/RTG-001"}
+  - {type: recovery_step_for, target: "ix://example-org/example-kb/AST-001"}
+  - {type: step_owned_by, target: "ix://example-org/example-kb/PRN-001"}
+  - {type: step_stand_in_by, target: "ix://example-org/example-kb/PRN-002"}
+  - {type: authorized_to_start, target: "ix://example-org/example-kb/PRN-001"}
+  - {type: approved_by, target: "ix://example-org/example-kb/PRN-003"}
 ---
 <!-- runbook authoring skeleton (spec-objects-operational). Contract (manifest
      body_extraction):
@@ -18,6 +26,11 @@ object: runbook
        `ocl` fence.
      - "## Restore Order" (H2, optional): Order | System, the order systems
        are restored in; lower numbers first.
+     - A recovery plan may add `version`, `## Recovery Steps`,
+       `## Recovery Authorization`, and a one-row `## Approval` table.
+       Approval is current only when `Approved Version` matches `version`;
+       any plan edit needs a new approval. `relationships` records the
+       systems and actors named by the rows.
      - "## Steps" (H2) is REQUIRED; its body is extracted as `steps`. It is
        the human-facing ordered view of the operations above, which are the
        authority. -->
@@ -107,6 +120,24 @@ inv PageResolvedOnlyAfterRecovery:
 | Order | System |
 |---|---|
 | 1 | ix://example-org/example-kb/AST-001 |
+
+## Recovery Steps
+
+| Order | System | Owner | Stand-in | Expected Minutes | Check |
+|---|---|---|---|---:|---|
+| 1 | ix://example-org/example-kb/AST-001 | ix://example-org/example-kb/PRN-001 | ix://example-org/example-kb/PRN-002 | 45 | Confirm the service health check passes. |
+
+## Recovery Authorization
+
+| Authorized By | Start Condition |
+|---|---|
+| ix://example-org/example-kb/PRN-001 | Start after the incident lead declares the service unavailable. |
+
+## Approval
+
+| Approved By | Approved Version | Approved At |
+|---|---|---|
+| ix://example-org/example-kb/PRN-003 | 1.0 | 2026-12-26T12:00:00Z |
 
 ## Steps
 
