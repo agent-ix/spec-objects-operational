@@ -53,9 +53,7 @@ fn collect_files(directory: &Path, root: &Path, assets: &mut Vec<(PathBuf, PathB
                 .strip_prefix(root)
                 .expect("asset under source root")
                 .to_owned();
-            if relative != Path::new("schemas/GitCommitId.json")
-                && relative != Path::new("templates/recovery_draft.md")
-            {
+            if relative != Path::new("templates/recovery_draft.md") {
                 assets.push((relative, path));
             }
         }
