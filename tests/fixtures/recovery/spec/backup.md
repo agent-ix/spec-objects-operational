@@ -11,7 +11,7 @@ check_result: passed
 relationships:
   - {type: backs_up, target: "ix://example-org/example-kb/AST-001"}
 ---
-<!-- backup authoring skeleton (spec-objects-operational). Contract:
+<!-- backup authoring template (spec-objects-operational). Contract:
      - interval_minutes and retention_days are whole numbers, at least one.
      - checked_on and check_result (passed or failed) come together, or not at
        all when the backup was never checked. Never assume a check date.

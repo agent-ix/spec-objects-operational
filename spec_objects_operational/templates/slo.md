@@ -6,7 +6,7 @@ object: slo
 target: "99.9%"
 window: "30d"
 ---
-<!-- slo authoring skeleton (spec-objects-operational). Contract (manifest
+<!-- slo authoring template (spec-objects-operational). Contract (manifest
      body_extraction):
      - Frontmatter MUST carry id, title, type: slo, object: slo, AND the two
        extracted objective fields: `target` (e.g. "99.9%") and `window`

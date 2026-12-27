@@ -10,7 +10,7 @@ relationships:
   - {type: target_for, target: "ix://example-org/example-kb/AST-001"}
   - {type: set_by, target: "ix://example-org/example-kb/PRN-001"}
 ---
-<!-- recovery_target authoring skeleton (spec-objects-operational). Contract:
+<!-- recovery_target authoring template (spec-objects-operational). Contract:
      - max_downtime_minutes and max_data_loss_minutes are whole minutes, zero
        or more; test_interval_days is whole days, at least one.
      - Links are frontmatter relationships: exactly one target_for (the

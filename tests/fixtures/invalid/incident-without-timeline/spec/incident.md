@@ -4,7 +4,7 @@ title: "ArtifactStoreOutage"
 type: incident
 object: incident
 ---
-<!-- incident authoring skeleton (spec-objects-operational). Contract
+<!-- incident authoring template (spec-objects-operational). Contract
      (manifest body_extraction):
      - Frontmatter MUST carry id, title, type: incident, object: incident.
      - An incident is the module's one OBSERVED EXECUTION type, and the only

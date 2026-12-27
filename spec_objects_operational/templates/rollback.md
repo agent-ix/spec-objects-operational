@@ -4,7 +4,7 @@ title: "LedgerRollbackRehearsal"
 type: rollback
 object: rollback
 ---
-<!-- rollback authoring skeleton (spec-objects-operational). Contract:
+<!-- rollback authoring template (spec-objects-operational). Contract:
      - Each value is its own "##" section: one inline-code line, or one table.
      - All sections are required. Mode is executed or rehearsal.
      - Invariants: one "### <clauseId>" per clause, each with one ocl fence. -->

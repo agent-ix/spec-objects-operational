@@ -22,7 +22,7 @@ relationships:
   - {type: measured_against, target: "ix://example-org/example-kb/RTG-001"}
   - {type: performed_by, target: "ix://example-org/example-kb/PRN-001"}
 ---
-<!-- recovery_drill authoring skeleton (spec-objects-operational). Contract:
+<!-- recovery_drill authoring template (spec-objects-operational). Contract:
      - record_source is exercise, or imported for a signed restore result taken
        from elsewhere. started and ended are UTC with seconds. result is passed or failed.
        validity_interval.start is at or after ended; a date alone is its 00:00 UTC.

@@ -4,7 +4,7 @@ title: "AddArtifactChecksum"
 type: migration
 object: migration
 ---
-<!-- migration authoring skeleton (spec-objects-operational). Fill the SQL
+<!-- migration authoring template (spec-objects-operational). Fill the SQL
      with the real, runnable migration. Contract (manifest body_extraction):
      - Frontmatter MUST carry id, title, type: migration, object: migration.
      - "## Properties" (H2): the typed declaration of what the migration
