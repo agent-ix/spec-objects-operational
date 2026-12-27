@@ -3,9 +3,8 @@
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/Runbook.json",
   "type": "object",
   "properties": {
-    "recovery_plan": {
-      "type": "boolean",
-      "const": true
+    "plan_form": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecoveryPlanForm.json"
     },
     "operations": {
       "type": "array",
@@ -97,11 +96,11 @@
       },
       "then": {
         "required": [
-          "recovery_plan"
+          "plan_form"
         ],
         "properties": {
-          "recovery_plan": {
-            "const": true
+          "plan_form": {
+            "const": "recovery_plan"
           }
         }
       }

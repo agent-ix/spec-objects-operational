@@ -101,6 +101,7 @@ grammar_severity:
   trace:drill-clock-order: error
   trace:drill-of-another-system: error
   trace:restore-order: error
+  trace:recovery-plan-link-missing: error
 traceability:
   acyclic_edges: [depends_on, runs_on]
   required_relations:
@@ -128,6 +129,41 @@ traceability:
     - {field: validity_interval, in_effect: true}
     direction: incoming
     check: critical-system-without-passed-drill
+  - name: recovery-plan-has-target-link
+    from: [runbook]
+    where: {field: plan_form, values: [recovery_plan]}
+    edges: [plans_for]
+    to: [recovery_target]
+    direction: outgoing
+    check: recovery-plan-link-missing
+  - name: recovery-plan-has-step-systems
+    from: [runbook]
+    where: {field: plan_form, values: [recovery_plan]}
+    edges: [recovery_step_for]
+    to: [governed_asset]
+    direction: outgoing
+    check: recovery-plan-link-missing
+  - name: recovery-plan-has-step-owners
+    from: [runbook]
+    where: {field: plan_form, values: [recovery_plan]}
+    edges: [step_owned_by]
+    to: [principal, position, team, organizational_unit]
+    direction: outgoing
+    check: recovery-plan-link-missing
+  - name: recovery-plan-has-step-stand-ins
+    from: [runbook]
+    where: {field: plan_form, values: [recovery_plan]}
+    edges: [step_stand_in_by]
+    to: [principal, position, team, organizational_unit]
+    direction: outgoing
+    check: recovery-plan-link-missing
+  - name: recovery-plan-has-start-authority
+    from: [runbook]
+    where: {field: plan_form, values: [recovery_plan]}
+    edges: [authorized_to_start]
+    to: [principal, position, team, organizational_unit]
+    direction: outgoing
+    check: recovery-plan-link-missing
   field_limits:
   - name: drill-downtime-within-target
     from: [recovery_drill]
@@ -387,7 +423,6 @@ object_types:
           after_heading: Invariants
           required: false
 - name: runbook
-  frontmatter_schema_ref: schemas/RunbookFrontmatter.json
   allowed_links:
     remediates: [incident, alert]
     references: [deployment]
@@ -406,7 +441,7 @@ object_types:
         title: *id005
         type: *id006
         restore_order: {from: section_body, after_heading: Restore Order, required: false}
-        recovery_plan: {from: frontmatter_field, path: [recovery_plan], required: false}
+        plan_form: {from: frontmatter_field, path: [plan_form], required: false}
         version: {from: frontmatter_field, path: [version], required: false}
         recovery_steps:
           from: table_row

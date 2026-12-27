@@ -3,7 +3,7 @@ id: RUN-REC-001
 title: "ExampleSystemRecoveryPlan"
 type: runbook
 object: runbook
-recovery_plan: true
+plan_form: recovery_plan
 version: "1.0"
 relationships:
   - {type: plans_for, target: "ix://example-org/example-kb/RTG-001"}

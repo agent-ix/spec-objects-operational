@@ -175,6 +175,7 @@ fn the_values_the_checks_compare_are_extracted_typed() {
 #[test]
 fn recovery_plan_and_outage_cost_extract_their_contract_fields() {
     let plan = record("recovery_plan.md");
+    assert_eq!(plan["plan_form"], "recovery_plan");
     assert_eq!(plan["version"], "1.0");
     assert_eq!(
         plan["recovery_steps"][0],
@@ -218,6 +219,31 @@ fn the_legacy_runbook_without_recovery_plan_fields_still_extracts() {
     assert!(runbook.get("approval").is_none());
 }
 
+#[trace("FR-013-AC-2")]
+#[test]
+fn ordinary_runbook_metadata_stays_open() {
+    assert_each_accepted(&[
+        (
+            "legacy-runbook-description",
+            "runbook.md",
+            "object: runbook\n---",
+            "object: runbook\ndescription: Existing runbook metadata\n---",
+        ),
+        (
+            "legacy-runbook-rationale",
+            "runbook.md",
+            "object: runbook\n---",
+            "object: runbook\nrationale: Existing runbook metadata\n---",
+        ),
+        (
+            "legacy-runbook-cardinality",
+            "runbook.md",
+            "object: runbook\n---",
+            "object: runbook\ncardinality: Existing runbook metadata\n---",
+        ),
+    ]);
+}
+
 #[trace("FR-013-AC-3")]
 #[test]
 fn required_outage_horizons_and_relationships_and_amount_pairs_are_enforced() {
@@ -247,6 +273,12 @@ fn required_outage_horizons_and_relationships_and_amount_pairs_are_enforced() {
             "  - {type: assesses_outage_for, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: assesses_outage_for, target: \"ix://example-org/example-kb/AST-001\"}\n",
         ),
         (
+            "outage-cost-duplicate-assessor",
+            "outage_cost.md",
+            "  - {type: assessed_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "  - {type: assessed_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: assessed_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+        ),
+        (
             "recovery-plan-requires-graph-links",
             "recovery_plan.md",
             "relationships:\n  - {type: plans_for, target: \"ix://example-org/example-kb/RTG-001\"}\n  - {type: recovery_step_for, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: step_owned_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: authorized_to_start, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: approved_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
@@ -255,7 +287,7 @@ fn required_outage_horizons_and_relationships_and_amount_pairs_are_enforced() {
         (
             "recovery-plan-marker-required",
             "recovery_plan.md",
-            "recovery_plan: true\n",
+            "plan_form: recovery_plan\n",
             "",
         ),
     ]);

@@ -123,6 +123,11 @@ enum OutageHorizon {
   one_week,
 }
 
+/** Marks the recovery-plan form of an existing runbook. */
+enum RecoveryPlanForm {
+  recovery_plan,
+}
+
 /** A kind of loss an outage can cause. */
 enum OutageImpactKind {
   financial,
@@ -493,13 +498,13 @@ model Alert {
           #{ required: #["approval"] },
         ]
       },
-      `then`: #{ required: #["recovery_plan"], properties: #{ recovery_plan: #{ `const`: true } } }
+      `then`: #{ required: #["plan_form"], properties: #{ plan_form: #{ `const`: "recovery_plan" } } }
     },
     #{ dependentRequired: #{ approval: #["version"] } },
   ]
 )
 model Runbook {
-  recovery_plan?: true;
+  plan_form?: RecoveryPlanForm;
 
   @minItems(1)
   operations?: OperationDecl[];
@@ -1045,37 +1050,6 @@ model RecoveryTargetFrontmatter {
     ]
   )
   relationships: AuthoredLink[];
-}
-
-/** Frontmatter Quire reads for the recovery-plan form of a runbook. */
-@extension(
-  "allOf",
-  #[
-    #{
-      `if`: #{ properties: #{ recovery_plan: #{ `const`: true } }, required: #["recovery_plan"] },
-      `then`: #{
-        required: #["version", "relationships"],
-        properties: #{
-          relationships: #{
-            allOf: #[
-              #{ contains: #{ properties: #{ `type`: #{ `const`: "plans_for" } }, required: #["type"] }, minContains: 1 },
-              #{ contains: #{ properties: #{ `type`: #{ `const`: "recovery_step_for" } }, required: #["type"] }, minContains: 1 },
-              #{ contains: #{ properties: #{ `type`: #{ `const`: "step_owned_by" } }, required: #["type"] }, minContains: 1 },
-              #{ contains: #{ properties: #{ `type`: #{ `const`: "step_stand_in_by" } }, required: #["type"] }, minContains: 1 },
-              #{ contains: #{ properties: #{ `type`: #{ `const`: "authorized_to_start" } }, required: #["type"] }, minContains: 1 },
-            ]
-          }
-        }
-      }
-    }
-  ]
-)
-model RunbookFrontmatter {
-  type?: "runbook";
-  object?: "runbook";
-  recovery_plan?: true;
-  version?: PlanVersion;
-  relationships?: AuthoredLink[];
 }
 
 /** Frontmatter Quire reads for an outage cost before extraction. */
