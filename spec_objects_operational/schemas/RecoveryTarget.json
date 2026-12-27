@@ -28,5 +28,5 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "How long a system may be down and how much data it may lose."
+  "description": "How long a system may be down and how much data it may lose.\n\nReader rule JSON Schema cannot express: if `supported_by` is present, its\noutage-cost record's `assesses_outage_for` target must equal `target_for`."
 }

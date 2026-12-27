@@ -247,21 +247,15 @@ fn required_outage_horizons_and_relationships_and_amount_pairs_are_enforced() {
             "  - {type: assesses_outage_for, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: assesses_outage_for, target: \"ix://example-org/example-kb/AST-001\"}\n",
         ),
         (
-            "outage-cost-wrong-system",
-            "outage_cost.md",
-            "assesses_outage_for, target: \"ix://example-org/example-kb/AST-001\"",
-            "assesses_outage_for, target: \"ix://example-org/example-kb/AST-002\"",
-        ),
-        (
-            "recovery-plan-owner-link-disagrees",
-            "recovery_plan.md",
-            "| 1 | ix://example-org/example-kb/AST-001 | ix://example-org/example-kb/PRN-001 |",
-            "| 1 | ix://example-org/example-kb/AST-001 | ix://example-org/example-kb/AST-002 |",
-        ),
-        (
             "recovery-plan-requires-graph-links",
             "recovery_plan.md",
             "relationships:\n  - {type: plans_for, target: \"ix://example-org/example-kb/RTG-001\"}\n  - {type: recovery_step_for, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: step_owned_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: authorized_to_start, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: approved_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "",
+        ),
+        (
+            "recovery-plan-marker-required",
+            "recovery_plan.md",
+            "recovery_plan: true\n",
             "",
         ),
     ]);

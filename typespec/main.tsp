@@ -477,11 +477,24 @@ model Alert {
  *
  * `fields` is forbidden by the seal — a runbook declares actions, not data.
  * `operations` is optional; `ordered_steps_decl` orders them once the extractor populates
- * it.
+ * it. Recovery-plan reader rules JSON Schema cannot express: every system,
+ * owner, stand-in, authorized actor and approver relationship names an id in
+ * its corresponding table column, and every table id has the matching
+ * relationship. `plans_for` may name multiple recovery targets.
  */
 @extension(
   "allOf",
   #[
+    #{
+      `if`: #{
+        anyOf: #[
+          #{ required: #["recovery_steps"] },
+          #{ required: #["recovery_authorization"] },
+          #{ required: #["approval"] },
+        ]
+      },
+      `then`: #{ required: #["recovery_plan"], properties: #{ recovery_plan: #{ `const`: true } } }
+    },
     #{ dependentRequired: #{ approval: #["version"] } },
   ]
 )
@@ -880,7 +893,12 @@ model AuthoredLink {
   ...Record<never>;
 }
 
-/** How long a system may be down and how much data it may lose. */
+/**
+ * How long a system may be down and how much data it may lose.
+ *
+ * Reader rule JSON Schema cannot express: if `supported_by` is present, its
+ * outage-cost record's `assesses_outage_for` target must equal `target_for`.
+ */
 model RecoveryTarget {
   max_downtime_minutes: WholeAmount;
   max_data_loss_minutes: WholeAmount;
@@ -1040,7 +1058,7 @@ model RecoveryTargetFrontmatter {
         properties: #{
           relationships: #{
             allOf: #[
-              #{ contains: #{ properties: #{ `type`: #{ `const`: "plans_for" } }, required: #["type"] }, minContains: 1, maxContains: 1 },
+              #{ contains: #{ properties: #{ `type`: #{ `const`: "plans_for" } }, required: #["type"] }, minContains: 1 },
               #{ contains: #{ properties: #{ `type`: #{ `const`: "recovery_step_for" } }, required: #["type"] }, minContains: 1 },
               #{ contains: #{ properties: #{ `type`: #{ `const`: "step_owned_by" } }, required: #["type"] }, minContains: 1 },
               #{ contains: #{ properties: #{ `type`: #{ `const`: "step_stand_in_by" } }, required: #["type"] }, minContains: 1 },

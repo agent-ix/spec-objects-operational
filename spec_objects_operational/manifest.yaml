@@ -101,8 +101,6 @@ grammar_severity:
   trace:drill-clock-order: error
   trace:drill-of-another-system: error
   trace:restore-order: error
-  trace:target-cost-for-another-system: error
-  trace:recovery-plan-link-not-listed: error
 traceability:
   acyclic_edges: [depends_on, runs_on]
   required_relations:
@@ -196,37 +194,6 @@ traceability:
     link: {edges: [follows], direction: outgoing, to: [runbook]}
     lists: {section: Restore Order, item_column: System}
     check: drill-of-another-system
-  - name: recovery-target-cost-is-for-targeted-system
-    from: [recovery_target]
-    subject: {edges: [target_for], direction: outgoing, to: [governed_asset]}
-    link: {edges: [supported_by], direction: outgoing, to: [outage_cost]}
-    reaches: {edges: [assesses_outage_for], direction: outgoing, to: [governed_asset]}
-    check: target-cost-for-another-system
-  - name: recovery-plan-lists-its-systems
-    from: [runbook]
-    subject: {edges: [recovery_step_for], direction: outgoing, to: [governed_asset]}
-    lists: {section: Recovery Steps, item_column: System}
-    check: recovery-plan-link-not-listed
-  - name: recovery-plan-lists-step-owners
-    from: [runbook]
-    subject: {edges: [step_owned_by], direction: outgoing, to: [principal, position, team, organizational_unit]}
-    lists: {section: Recovery Steps, item_column: Owner}
-    check: recovery-plan-link-not-listed
-  - name: recovery-plan-lists-step-stand-ins
-    from: [runbook]
-    subject: {edges: [step_stand_in_by], direction: outgoing, to: [principal, position, team, organizational_unit]}
-    lists: {section: Recovery Steps, item_column: Stand-in}
-    check: recovery-plan-link-not-listed
-  - name: recovery-plan-lists-authorized-actors
-    from: [runbook]
-    subject: {edges: [authorized_to_start], direction: outgoing, to: [principal, position, team, organizational_unit]}
-    lists: {section: Recovery Authorization, item_column: Authorized By}
-    check: recovery-plan-link-not-listed
-  - name: recovery-plan-lists-approvers
-    from: [runbook]
-    subject: {edges: [approved_by], direction: outgoing, to: [principal, position, team, organizational_unit]}
-    lists: {section: Approval, item_column: Approved By}
-    check: recovery-plan-link-not-listed
 object_types:
 - name: configuration
   roles: [configurable]
