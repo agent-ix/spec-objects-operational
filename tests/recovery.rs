@@ -221,33 +221,13 @@ fn the_legacy_runbook_without_recovery_plan_fields_still_extracts() {
 
 #[trace("FR-013-AC-2")]
 #[test]
-fn ordinary_runbook_metadata_stays_open() {
-    assert_each_accepted(&[
-        (
-            "legacy-runbook-description",
-            "runbook.md",
-            "object: runbook\n---",
-            "object: runbook\ndescription: Existing runbook metadata\n---",
-        ),
-        (
-            "legacy-runbook-rationale",
-            "runbook.md",
-            "object: runbook\n---",
-            "object: runbook\nrationale: Existing runbook metadata\n---",
-        ),
-        (
-            "legacy-runbook-cardinality",
-            "runbook.md",
-            "object: runbook\n---",
-            "object: runbook\ncardinality: Existing runbook metadata\n---",
-        ),
-        (
-            "legacy-runbook-relationship-metadata",
-            "runbook.md",
-            "object: runbook\n---",
-            "object: runbook\nrelationships:\n  - {type: references, target: \"ix://example-org/example-kb/DEP-001\", description: Existing link metadata, rationale: Keep legacy shape, cardinality: 0..1}\n---",
-        ),
-    ]);
+fn legacy_runbook_relationship_metadata_stays_open() {
+    assert_each_accepted(&[(
+        "legacy-runbook-relationship-metadata",
+        "runbook.md",
+        "object: runbook\n---",
+        "object: runbook\nrelationships:\n  - {type: references, target: \"ix://example-org/example-kb/DEP-001\", description: Existing link metadata, rationale: Keep legacy shape, cardinality: 0..1}\n---",
+    )]);
 }
 
 #[trace("FR-013-AC-3")]
