@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Agent-IX
 
+//! Checks the embedded operational input set.
+
 use spec_objects_operational_assets::assets;
 
 #[test]
