@@ -85,11 +85,11 @@ whose type carries the role `assessable`. A cut-over and a rollback name the pla
 they carried out with `follows`.
 
 An SLI, an SLO, a deployment and a configuration can name the system they are
-for: a `governed_asset` of the governance module that runs. A repository or a
-dataset does not run and is refused. An alert names who gets it with
-`escalates_to` and the system it is about with `references`. A backup can name
-the encryption key it needs with `unlocked_by` and the asset it is stored on with
-`kept_at`.
+for: a `governed_asset` of the governance module that runs. A repository and a
+dataset do not run, and a record that names no other asset is refused. An alert
+names who gets it with `escalates_to` and the system it is about with
+`references`. A backup can name the encryption key it needs with `unlocked_by`
+and the asset it is stored on with `kept_at`.
 
 The npm package ships only the manifest, schemas, templates, README and
 LICENSE; `scripts/stage-npm.mjs` stages them at pack time.
@@ -134,6 +134,10 @@ quire validate --okf --strict --repo <org/repo>=<dir> \
 The settings turn off those warnings for every loaded module. Quoin's default
 module set has this module without the governance module, so the default set
 needs the governance module before this module is released.
+
+An alert made from the shipped template is reported for a dangling reference and
+for having no recipient until a principal, position, team or organizational unit
+that is a record of the governance module replaces its example recipient.
 
 See https://github.com/agent-ix/quire-cli#usage-instructions.
 

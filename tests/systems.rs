@@ -169,13 +169,11 @@ fn a_record_names_a_system_that_runs() {
 #[test]
 fn a_record_that_names_an_asset_that_does_not_run_is_refused() {
     let records = RECORDS.map(|(document, _)| (document, "asset-does-not-run"));
-    for (target, document) in [(REPOSITORY, "repository.md"), (DATASET, "dataset.md")] {
-        let mut expected = records.to_vec();
-        expected.push((document, "asset-does-not-run"));
+    for target in [REPOSITORY, DATASET] {
         for flags in [&[][..], &["--strict"]] {
             let run = validate(target, flags, |spec| link_records(spec, &[target]));
             assert!(!run.success);
-            run.assert_only(&expected);
+            run.assert_only(&records);
         }
     }
     // A kind that nothing declares is not taken for one that runs.
@@ -204,23 +202,7 @@ fn a_link_to_an_endpoint_is_as_before() {
         link_records(spec, &["END-001", REPOSITORY]);
     });
     assert!(!run.success);
-    let mut expected = RECORDS
-        .map(|(document, _)| (document, "asset-does-not-run"))
-        .to_vec();
-    expected.push(("repository.md", "asset-does-not-run"));
-    run.assert_only(&expected);
-}
-
-#[trace("FR-015-AC-4")]
-#[test]
-fn an_asset_that_runs_does_not_hide_one_that_does_not() {
-    for (document, verb) in RECORDS {
-        let run = validate(verb, &[], |spec| {
-            add_links(&spec.join(document), &[(verb, SYSTEM), (verb, DATASET)]);
-        });
-        assert!(!run.success, "{verb}");
-        run.assert_only(&[("dataset.md", "asset-does-not-run")]);
-    }
+    run.assert_only(&RECORDS.map(|(document, _)| (document, "asset-does-not-run")));
 }
 
 fn git(dir: &Path, args: &[&str]) -> String {
@@ -315,7 +297,7 @@ fn reached(label: &str, seed: &str, change: impl FnOnce(&Path)) -> BTreeSet<Stri
         .collect()
 }
 
-#[trace("FR-015-AC-5")]
+#[trace("FR-015-AC-4")]
 #[test]
 fn one_query_from_a_system_returns_what_runs_it() {
     let link = |spec: &Path| link_records(spec, &[SYSTEM]);

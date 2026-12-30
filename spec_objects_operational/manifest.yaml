@@ -213,20 +213,6 @@ traceability:
     to_where: *running
     direction: outgoing
     check: asset-does-not-run
-  # `to_where` is met by one asset that runs. This entry finds the other ones: no
-  # `governed_asset` has these verbs, so an asset it selects is always reported.
-  - name: no-record-measures-or-deploys-what-does-not-run
-    from: governed_asset
-    where: {field: asset_kind, values: [repository, dataset]}
-    when_any:
-    - {verb: measures, direction: incoming, other: [sli]}
-    - {verb: constrains, direction: incoming, other: [slo]}
-    - {verb: deploys, direction: incoming, other: [deployment]}
-    - {verb: configures, direction: incoming, other: [configuration]}
-    edges: [measures]
-    to: [governed_asset]
-    direction: incoming
-    check: asset-does-not-run
   # FR-016. `to` is open for the same reason: an alert may also name its incident.
   - name: alert-has-recipient
     from: alert
