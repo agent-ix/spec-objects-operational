@@ -8,6 +8,7 @@ object: retirement
      - Each value is its own "##" section: one inline-code line, or one table.
      - All sections are required. Action is retained or destroyed, and each
        data row names its rule.
+     - Optional frontmatter references name the record of the retired system.
      - Invariants: one "### <clauseId>" per clause, each with one ocl fence. -->
 # [RET-001] OldLedgerRetirement
 

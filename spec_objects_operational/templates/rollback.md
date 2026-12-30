@@ -7,6 +7,8 @@ object: rollback
 <!-- rollback authoring template (spec-objects-operational). Contract:
      - Each value is its own "##" section: one inline-code line, or one table.
      - All sections are required. Mode is executed or rehearsal.
+     - Optional frontmatter relationships: follows names the cutover_plan that
+       was carried out or rehearsed; references names the cutover or the system.
      - Invariants: one "### <clauseId>" per clause, each with one ocl fence. -->
 # [RBK-001] LedgerRollbackRehearsal
 

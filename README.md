@@ -79,6 +79,11 @@ plan edit requires a new approval.
 - `spec_objects_operational/templates/` holds one starter artifact per object
   type, plus `sysml` fence alternates for configuration, SLI and deployment.
 
+An incident, a retirement, a cut-over plan, a cut-over and a rollback can
+reference the record of the system they are about: any record of another module
+whose type carries the role `assessable`. A cut-over and a rollback name the plan
+they carried out with `follows`.
+
 The npm package ships only the manifest, schemas, templates, README and
 LICENSE; `scripts/stage-npm.mjs` stages them at pack time.
 

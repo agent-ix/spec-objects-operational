@@ -514,6 +514,32 @@ fn a_cutover_plan_extracts_its_way_back() {
     );
 }
 
+#[trace("FR-014-AC-5")]
+#[test]
+fn a_cutover_plan_holds_nothing_that_was_done() {
+    let dir = scratch("cutover-plan-other-sections");
+    copy_tree(&fixtures().join("valid"), &dir);
+    let path = dir.join("spec/cutover_plan.md");
+    let mut text = fs::read_to_string(&path).expect("plan fixture");
+    for (heading, value) in [
+        ("Approver", "Head of Finance Operations"),
+        ("Decision", "go"),
+        ("Mode", "executed"),
+        ("Proof", "Balance comparison"),
+    ] {
+        text.push_str(&format!("\n## {heading}\n\n`{value}`\n"));
+    }
+    fs::write(&path, text).expect("write plan");
+    let outcome = validate(&dir);
+    let findings = corpus_findings(&outcome.lines, &dir);
+    let semantic = extract_semantic(&dir, "spec/cutover_plan.md");
+    let _ = fs::remove_dir_all(&dir);
+    assert_eq!(findings, [""; 0]);
+    for key in ["approver", "decision", "mode", "proof"] {
+        assert!(semantic["record"].get(key).is_none(), "{semantic}");
+    }
+}
+
 #[trace("FR-007-AC-4")]
 #[test]
 fn incident_can_reference_a_vulnerability() {

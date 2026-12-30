@@ -15,6 +15,10 @@ object: cutover_plan
        the last moment or event at which the way back still works.
      - New System Writes says what will happen to the writes made on the new
        system before the return.
+     - Any other section, such as an approver or a proof, stays prose and is
+       not read.
+     - Optional frontmatter references name the system the plan is about, a
+       migration, a deployment, a stage_gate or a runbook.
      - Order is a whole number from 1; a lower one is done first.
      - Invariants: one "### <clauseId>" per clause, each with one ocl fence. -->
 # [CPL-001] LedgerCutoverPlan

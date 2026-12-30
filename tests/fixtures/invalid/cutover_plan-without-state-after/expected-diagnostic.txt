@@ -1,0 +1,1 @@
+semantic.record-invalid: declaration record fails the resolved data schema at state_after: "state_after" is a required property

@@ -90,6 +90,20 @@ fn a_stage_gate_names_its_initiative_and_a_switch_the_plan_it_followed() {
     assert_eq!(findings("plan-followed", &links, "SYS-201"), [""; 0]);
 }
 
+#[trace("FR-014-AC-6")]
+#[test]
+fn a_plan_names_what_it_moves_its_gate_and_its_runbook() {
+    for (case, target) in [
+        ("plan-migration", "MIG-001"),
+        ("plan-deployment", "DEP-001"),
+        ("plan-stage-gate", "SG-001"),
+        ("plan-runbook", "RUN-001"),
+    ] {
+        let links = [("cutover_plan", "references", target)];
+        assert_eq!(findings(case, &links, "SYS-201"), [""; 0], "{target}");
+    }
+}
+
 #[trace("FR-009-AC-2")]
 #[test]
 fn the_module_declares_the_role_it_links_by() {

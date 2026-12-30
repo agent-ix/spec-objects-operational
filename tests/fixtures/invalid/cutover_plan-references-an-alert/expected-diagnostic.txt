@@ -1,0 +1,2 @@
+authored edge 'references' from 'CPL-001'
+does not satisfy the forward target list ["migration", "deployment", "stage_gate", "runbook", "assessable"] [disallowed-edge-target]

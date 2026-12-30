@@ -78,4 +78,4 @@ a relationship.
 ## Dependencies
 
 - **Upstream**: [FR-003](./FR-003-semantic-manifest-contract.md) for the manifest contract; [FR-006](./FR-006-optional-sections-optional-keys.md): a key is required only when its section is.
-- **Downstream**: none.
+- **Downstream**: [FR-009](./FR-009-name-the-record-a-record-is-about.md) and [FR-014](./FR-014-plan-a-cutover-and-its-way-back.md).

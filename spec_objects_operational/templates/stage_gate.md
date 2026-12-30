@@ -9,6 +9,8 @@ object: stage_gate
      - Stage Status is open or closed. A closed stage carries Gate Evidence,
        Decision (approved, rejected, deferred) and Approver.
      - Entry Criteria and Exit Criteria are required; Met is yes or no.
+     - Optional frontmatter references name the initiative, migration or
+       deployment whose stage this is.
      - Invariants: one "### <clauseId>" per clause, each with one ocl fence. -->
 # [SG-001] LedgerPilotStage
 

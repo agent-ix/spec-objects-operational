@@ -43,7 +43,7 @@ another module, so that a reader can go from the system to what happened to it.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-009-AC-1 | An incident and a retirement that reference a record whose type is not listed and does not carry `assessable` are refused. | Test |
+| FR-009-AC-1 | An incident, a retirement, a cut-over plan, a cut-over and a rollback that reference a record whose type is not listed and does not carry `assessable` are refused. | Test |
 | FR-009-AC-2 | The role is known when only this module is loaded. | Test |
 | FR-009-AC-3 | An incident, a retirement, a cut-over plan, a cut-over and a rollback that reference a record of another module whose type carries the role validate. | Test |
 | FR-009-AC-4 | A record of another module that references by the role can name a cut-over plan and cannot name a cut-over. | Test |
