@@ -774,6 +774,19 @@ model RemovedAccess {
 }
 
 /**
+ * One part that stays if the work stops after a stage: whether it runs, whether
+ * it can be used without the stages that never came, and what of it is
+ * unfinished. `unfinished` is left empty when nothing is.
+ */
+model LeftInPlace {
+  part: RecordText;
+  runs: "yes" | "no";
+  usable_alone: "yes" | "no";
+  unfinished?: RecordText;
+  ...Record<never>;
+}
+
+/**
  * A stage of a move and the gate that closes it. A `closed` stage carries its
  * gate evidence, decision and approver.
  */
@@ -798,6 +811,11 @@ model StageGate {
 
   decision?: GateDecision;
   approver?: RecordText;
+
+  /** What stays in place if the work stops after this stage. */
+  @minItems(1)
+  left_in_place?: LeftInPlace[];
+
   @minItems(1)
   clauses?: ClauseRef[];
 
@@ -1063,7 +1081,10 @@ model OutageCost {
   ...Record<never>;
 }
 
-/** A backup of one system: where it is, the key it needs and its last check. */
+/**
+ * A backup of one system or of one encryption key: where it is, the key it needs
+ * and its last check.
+ */
 @extension(
   "allOf",
   #[

@@ -3,10 +3,17 @@ id: ALR-001
 title: "ArtifactStoreBurnRate"
 type: alert
 object: alert
+relationships:
+  - {type: escalates_to, target: "ix://example-org/example-kb/PRN-001"}
 ---
 <!-- alert authoring template (spec-objects-operational). Contract (manifest
      body_extraction):
      - Frontmatter MUST carry id, title, type: alert, object: alert.
+     - Frontmatter relationships: `escalates_to` names who gets the alert, a
+       principal, position, team or organizational_unit, and may name the
+       incident; `references` names the system the alert is about (a
+       governed_asset), its runbook, SLO or SLI. An alert that names nobody is
+       reported.
      - An alert declares a CONDITION, not data: Alert.json forbids `fields`,
        so this template carries NO "## Properties" section.
      - "## Invariants" (H2, REQUIRED by Alert.json): at least one clause —

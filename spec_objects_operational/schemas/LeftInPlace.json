@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LeftInPlace.json",
+  "type": "object",
+  "properties": {
+    "part": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "runs": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "yes"
+        },
+        {
+          "type": "string",
+          "const": "no"
+        }
+      ]
+    },
+    "usable_alone": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "yes"
+        },
+        {
+          "type": "string",
+          "const": "no"
+        }
+      ]
+    },
+    "unfinished": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    }
+  },
+  "required": [
+    "part",
+    "runs",
+    "usable_alone"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One part that stays if the work stops after a stage: whether it runs, whether\nit can be used without the stages that never came, and what of it is\nunfinished. `unfinished` is left empty when nothing is."
+}

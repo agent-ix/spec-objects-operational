@@ -84,7 +84,9 @@ evidence_kinds:
 edge_types:
   target_for: {description: "The system a recovery target is set for.", category: traceability}
   set_by: {description: "Who set a recovery target.", category: governance}
-  backs_up: {description: "The system a backup holds.", category: traceability}
+  backs_up: {description: "The system or the encryption key a backup holds.", category: traceability}
+  unlocked_by: {description: "The encryption key a backup needs before it can be read.", category: dependency}
+  kept_at: {description: "The system a backup is stored on.", category: dependency}
   drills: {description: "The system a recovery drill restored.", category: traceability}
   follows: {description: "The runbook a recovery drill followed, or the plan a cut-over or rollback followed.", category: traceability}
   restores_from: {description: "The backup a recovery drill restored from.", category: traceability}
@@ -100,7 +102,8 @@ edge_types:
   supported_by: {description: "The outage-cost assessment that informs a recovery target.", category: traceability}
 # FR-011: what is reported about the recovery records. A finding under a check
 # listed in `grammar_severity` is an error; the others are warnings, which
-# `--strict` also fails.
+# `--strict` also fails. FR-015: so is what is said about an asset that does not
+# run.
 grammar_severity:
   trace:drill-over-target: error
   trace:drill-valid-too-long: error
@@ -108,6 +111,7 @@ grammar_severity:
   trace:drill-of-another-system: error
   trace:restore-order: error
   trace:recovery-plan-link-missing: error
+  trace:asset-does-not-run: error
 traceability:
   acyclic_edges: [depends_on, runs_on]
   required_relations:
@@ -170,6 +174,53 @@ traceability:
     to: [principal, position, team, organizational_unit]
     direction: outgoing
     check: recovery-plan-link-missing
+  # FR-015. A link to an API endpoint, a queue or a port has no governed asset at
+  # its end, so `when_any` leaves it out. `to` is open, because Quire reports each
+  # link to a kind outside it, which such a link beside one to a system would be.
+  - name: measured-asset-runs
+    from: sli
+    when_any:
+    - {verb: measures, direction: outgoing, other: [governed_asset]}
+    edges: [measures]
+    to: []
+    to_where: &running {field: asset_kind, values: [system, service, hardware, endpoint, environment, supplier-service]}
+    direction: outgoing
+    check: asset-does-not-run
+  - name: constrained-asset-runs
+    from: slo
+    when_any:
+    - {verb: constrains, direction: outgoing, other: [governed_asset]}
+    edges: [constrains]
+    to: []
+    to_where: *running
+    direction: outgoing
+    check: asset-does-not-run
+  - name: deployed-asset-runs
+    from: deployment
+    when_any:
+    - {verb: deploys, direction: outgoing, other: [governed_asset]}
+    edges: [deploys]
+    to: []
+    to_where: *running
+    direction: outgoing
+    check: asset-does-not-run
+  - name: configured-asset-runs
+    from: configuration
+    when_any:
+    - {verb: configures, direction: outgoing, other: [governed_asset]}
+    edges: [configures]
+    to: []
+    to_where: *running
+    direction: outgoing
+    check: asset-does-not-run
+  # FR-016. `to` is open for the same reason: an alert may also name its incident.
+  - name: alert-has-recipient
+    from: alert
+    edges: [escalates_to]
+    to: []
+    to_where: {field: type, values: [principal, position, team, organizational_unit]}
+    direction: outgoing
+    check: alert-without-recipient
   field_limits:
   - name: drill-downtime-within-target
     from: [recovery_drill]
@@ -240,7 +291,7 @@ object_types:
 - name: configuration
   roles: [configurable]
   allowed_links:
-    configures: [configurable]
+    configures: [configurable, governed_asset]
     references: [configuration]
   data_schema:
     schema: schemas/Configuration.json
@@ -330,7 +381,7 @@ object_types:
           required: false
 - name: sli
   allowed_links:
-    measures: [measurable]
+    measures: [measurable, governed_asset]
   data_schema:
     schema: schemas/Sli.json
   body_extraction:
@@ -372,7 +423,7 @@ object_types:
 - name: slo
   allowed_links:
     depends_on: [sli]
-    constrains: [deployable]
+    constrains: [deployable, governed_asset]
   data_schema:
     schema: schemas/Slo.json
   body_extraction:
@@ -407,8 +458,8 @@ object_types:
           required: false
 - name: alert
   allowed_links:
-    escalates_to: [incident]
-    references: [runbook, slo, sli]
+    escalates_to: [incident, principal, position, team, organizational_unit]
+    references: [runbook, slo, sli, governed_asset]
   data_schema:
     schema: schemas/Alert.json
   body_extraction:
@@ -663,7 +714,7 @@ object_types:
 - name: deployment
   roles: [deployable, measurable, configurable]
   allowed_links:
-    deploys: [deployable]
+    deploys: [deployable, governed_asset]
     depends_on: [deployment, configuration]
   data_schema:
     schema: schemas/Deployment.json
@@ -742,6 +793,7 @@ object_types:
         gate_evidence: {from: section_body, after_heading: Gate Evidence, required: false}
         decision: {from: section_body, after_heading: Decision, required: false}
         approver: {from: section_body, after_heading: Approver, required: false}
+        left_in_place: {from: section_body, after_heading: Left In Place, required: false}
         invariants: {from: section_body, after_heading: Invariants, required: false}
 # FR-014: what is planned. It is never a performed switch or return: those are
 # a `cutover` and a `rollback`, which name the plan they followed.
@@ -867,7 +919,9 @@ object_types:
 - name: backup
   frontmatter_schema_ref: schemas/BackupFrontmatter.json
   allowed_links:
-    backs_up: [governed_asset]
+    backs_up: [governed_asset, encryption_key]
+    unlocked_by: [encryption_key]
+    kept_at: [governed_asset]
   data_schema:
     schema: schemas/Backup.json
   body_extraction:

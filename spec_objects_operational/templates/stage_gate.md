@@ -9,6 +9,9 @@ object: stage_gate
      - Stage Status is open or closed. A closed stage carries Gate Evidence,
        Decision (approved, rejected, deferred) and Approver.
      - Entry Criteria and Exit Criteria are required; Met is yes or no.
+     - Optional "## Left In Place": what stays if the work stops after this stage.
+       Part | Runs (yes, no) | Usable Alone (yes, no: without the stages that
+       never came) | Unfinished (empty when nothing is).
      - Optional frontmatter references name the initiative, migration or
        deployment whose stage this is.
      - Invariants: one "### <clauseId>" per clause, each with one ocl fence. -->
@@ -45,6 +48,13 @@ The pilot stage of the move from the old ledger service to the new one.
 ## Approver
 
 `Head of Finance Operations`
+
+## Left In Place
+
+| Part | Runs | Usable Alone | Unfinished |
+|---|---|---|---|
+| New ledger for the pilot accounts | yes | yes | |
+| Nightly copy back to the old ledger | yes | no | Copies balances only, no postings |
 
 ## Invariants
 

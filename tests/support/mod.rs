@@ -145,6 +145,23 @@ pub fn corpus_findings(lines: &[String], corpus: &Path) -> Vec<String> {
         .collect()
 }
 
+/// Add `(verb, target)` links to the frontmatter of a corpus document.
+pub fn add_links(path: &Path, links: &[(&str, &str)]) {
+    let source =
+        fs::read_to_string(path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    let (head, body) = source.split_once("\n---\n").expect("frontmatter");
+    let mut head = head.to_string();
+    if !head.contains("\nrelationships:") {
+        head.push_str("\nrelationships:");
+    }
+    for (verb, target) in links {
+        head.push_str(&format!(
+            "\n  - {{type: {verb}, target: \"ix://example-org/example-kb/{target}\"}}"
+        ));
+    }
+    fs::write(path, format!("{head}\n---\n{body}")).expect("write links");
+}
+
 /// Every file under `dir`, relative to it.
 pub fn files(dir: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();

@@ -6,7 +6,7 @@ mod support;
 use ix_trace_rs::trace;
 use std::fs;
 
-use support::{copy_tree, corpus_findings, fixtures, scratch, validate, validate_with};
+use support::{add_links, copy_tree, corpus_findings, fixtures, scratch, validate, validate_with};
 
 /// The findings on the valid corpus with a `(document, verb, target)` link
 /// added to each named document, and a system, an initiative and a risk about
@@ -15,13 +15,7 @@ fn findings(case: &str, links: &[(&str, &str, &str)], risk_target: &str) -> Vec<
     let dir = scratch(case);
     copy_tree(&fixtures().join("valid"), &dir);
     for (document, verb, target) in links {
-        let path = dir.join(format!("spec/{document}.md"));
-        let source = fs::read_to_string(&path).expect("document");
-        assert!(!source.contains("\nrelationships:"), "{document}");
-        let link = format!(
-            "\nrelationships:\n  - target: \"ix://example-org/example-kb/{target}\"\n    type: \"{verb}\"\n---\n"
-        );
-        fs::write(&path, source.replacen("\n---\n", &link, 1)).expect("write link");
+        add_links(&dir.join(format!("spec/{document}.md")), &[(verb, target)]);
     }
     for (id, object, link) in [
         ("SYS-201", "test_system", ""),

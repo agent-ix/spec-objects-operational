@@ -33,6 +33,14 @@
     "approver": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
     },
+    "left_in_place": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LeftInPlace.json"
+      },
+      "minItems": 1,
+      "description": "What stays in place if the work stops after this stage."
+    },
     "clauses": {
       "type": "array",
       "items": {

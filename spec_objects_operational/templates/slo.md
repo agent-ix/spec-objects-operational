@@ -11,6 +11,9 @@ window: "30d"
      - Frontmatter MUST carry id, title, type: slo, object: slo, AND the two
        extracted objective fields: `target` (e.g. "99.9%") and `window`
        (e.g. "30d", a rolling window).
+     - Optional frontmatter relationship `constrains` names what the objective is for: a type of
+       another module with a role for it, such as an API endpoint, or a
+       governed_asset that runs. A repository or a dataset does not run.
      - "## Properties" (H2): the typed objective. Header exactly
        `Field | Type | Multiplicity | Constraints`. Slo.json requires at
        least one MEASURED field — a `Type` cell with a trailing bracketed

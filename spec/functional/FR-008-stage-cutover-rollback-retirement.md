@@ -41,6 +41,11 @@ a relationship.
   recorded `Gate Evidence` (`Reference | Date`), `Decision` (`approved`,
   `rejected` or `deferred`) and `Approver`. A `closed` stage SHALL carry gate
   evidence, a decision and an approver.
+- A `stage_gate` may also state what stays if the work stops after its stage, in
+  the table `Left In Place` (`Part | Runs | Usable Alone | Unfinished`). `Runs`
+  says whether the part runs, and `Usable Alone` whether it can be used without
+  the stages that never came; each is `yes` or `no`. `Unfinished` says what of it
+  is not finished, and is empty when nothing is.
 - `cutover`: `Date`, `Approver`, `State Before`, `State After`, `Decision`
   (`go` or `no-go`) and `Rollback Point`, all required.
 - `rollback`: `Mode` (`executed` or `rehearsal`), `Date`, `Approver`,
@@ -51,7 +56,7 @@ a relationship.
   `Action` being `retained` or `destroyed`) and `Access Removed`
   (`Access | Removed On`), all required.
 - Each list, when required, holds at least one row, and every column of a row
-  is required.
+  is required, except `Unfinished`.
 - Each type may `references` a `migration` or a `deployment`; a `cutover` may
   also reference a `rollback` or a `stage_gate`, and a `rollback` a `cutover`.
   A `stage_gate` may also reference the `initiative` whose stage it closes, a
@@ -74,6 +79,7 @@ a relationship.
 | FR-008-AC-5 | A retirement without access removed, or with a data row naming no rule, is refused. | Test |
 | FR-008-AC-6 | A document of each of the nine declaration types carrying a section such as `## Rollback`, `## Rollout`, `## Evidence` or `## Depends On` validates under strict Quire validation. | Test |
 | FR-008-AC-7 | A stage gate that references an initiative validates; one that references a type outside its list is refused. | Test |
+| FR-008-AC-8 | A stage gate with a `Left In Place` table extracts each part with whether it runs, whether it is usable alone and what is unfinished; a part without a name or with an answer other than `yes` or `no` is refused; a stage gate without the section validates. | Test |
 
 ## Dependencies
 

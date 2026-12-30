@@ -18,7 +18,11 @@ relationships:
      - "## Location", "## Key" and "## Key Held At": one inline-code line each.
        Name the key; never write its value.
      - Exactly one frontmatter backs_up relationship, naming the system
-       (a governed_asset). -->
+       (a governed_asset) or the encryption_key this is a backup of. The backup
+       of a key is never the backup of the system that uses the key.
+     - Optional frontmatter relationships: unlocked_by names the encryption_key
+       that "## Key" states; kept_at names the governed_asset the backup is
+       stored on. -->
 # [BKP-001] OrderDatabaseBackup
 
 Snapshots of the order database, kept away from the system they protect.
