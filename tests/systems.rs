@@ -427,3 +427,41 @@ fn the_backup_of_a_key_is_no_backup_of_the_system() {
         ("drill.md", "drill-of-another-system"),
     ]);
 }
+
+#[trace("FR-011-AC-14")]
+#[test]
+fn a_backup_kept_where_its_key_is_backed_up_is_reported() {
+    // `backup-key.md` is the backup of KEY-001, kept at AST-012.
+    let kept =
+        |links: &[(&str, &str)]| strict("kept", |spec| add_links(&spec.join("backup.md"), links));
+    let key = ("unlocked_by", "KEY-001");
+    for links in [
+        &[key, ("kept_at", "AST-012")][..],
+        &[key, ("kept_at", "AST-011"), ("kept_at", "AST-012")],
+    ] {
+        let run = kept(links);
+        assert!(!run.success);
+        run.assert_only(&[("backup.md", "backup-beside-its-key")]);
+        assert!(run.findings[0].starts_with("warning:"));
+        for named in ["BKP-002", "AST-012"] {
+            assert!(run.findings[0].contains(named), "{}", run.findings[0]);
+        }
+    }
+    // A backup that does not say where it is or which key it needs shares nothing.
+    for links in [
+        &[key, ("kept_at", "AST-011")][..],
+        &[key],
+        &[("kept_at", "AST-012")],
+    ] {
+        kept(links).assert_clean();
+    }
+    strict("key-place-not-stated", |spec| {
+        replace(
+            &spec.join("backup-key.md"),
+            "\n  - {type: kept_at, target: \"ix://example-org/example-kb/AST-012\"}",
+            "",
+        );
+        add_links(&spec.join("backup.md"), &[key, ("kept_at", "AST-012")]);
+    })
+    .assert_clean();
+}

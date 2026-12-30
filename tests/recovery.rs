@@ -898,6 +898,49 @@ fn a_critical_system_without_an_owner_backup_or_passed_drill_is_reported() {
     );
 }
 
+#[trace("FR-011-AC-13")]
+#[test]
+fn a_critical_system_that_is_not_there_yet_owes_no_drill() {
+    let critical = "criticality: critical";
+    let without = |lifecycle: &str, documents: &[&str], owner: bool| {
+        reported("lifecycle", |spec| {
+            for document in documents {
+                remove(spec, document);
+            }
+            let asset = spec.join("asset.md");
+            replace(&asset, critical, &format!("{critical}{lifecycle}"));
+            if !owner {
+                replace(&asset, OWNER_ROW, "");
+            }
+        })
+    };
+    for state in ["\nlifecycle: proposed", "\nlifecycle: planned"] {
+        assert_eq!(without(state, &["drill.md"], true), [""; 0], "{state}");
+        // It still owes an owner and a backup.
+        assert_eq!(
+            without(state, &["drill.md", "backup.md"], false),
+            [
+                "critical-system-without-owner",
+                "critical-system-without-backup"
+            ],
+            "{state}"
+        );
+    }
+    for state in [
+        "",
+        "\nlifecycle: only-in-code",
+        "\nlifecycle: in-use",
+        "\nlifecycle: retiring",
+        "\nlifecycle: retired",
+    ] {
+        assert_eq!(
+            without(state, &["drill.md"], true),
+            ["critical-system-without-passed-drill"],
+            "{state}"
+        );
+    }
+}
+
 #[trace("FR-011-AC-4")]
 #[test]
 fn a_passed_drill_over_its_target_is_reported() {

@@ -22,7 +22,8 @@ relationships:
        of a key is never the backup of the system that uses the key.
      - Optional frontmatter relationships: unlocked_by names the encryption_key
        that "## Key" states; kept_at names the governed_asset the backup is
-       stored on. -->
+       stored on. A backup kept where the backup of its key is kept is
+       reported. -->
 # [BKP-001] OrderDatabaseBackup
 
 Snapshots of the order database, kept away from the system they protect.

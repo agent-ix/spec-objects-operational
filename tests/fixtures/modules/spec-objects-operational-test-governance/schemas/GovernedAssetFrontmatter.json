@@ -5,6 +5,7 @@
   "properties": {
     "object": { "const": "governed_asset" },
     "asset_kind": { "type": "string" },
-    "criticality": { "enum": ["low", "medium", "high", "critical"] }
+    "criticality": { "enum": ["low", "medium", "high", "critical"] },
+    "lifecycle": { "enum": ["proposed", "planned", "only-in-code", "in-use", "retiring", "retired"] }
   }
 }

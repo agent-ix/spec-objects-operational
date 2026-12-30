@@ -129,9 +129,11 @@ traceability:
     to: [backup]
     direction: incoming
     check: critical-system-without-backup
+  # A system that is not there yet has nothing to restore.
   - name: critical-system-has-passed-drill
     from: governed_asset
     where: {field: criticality, values: [critical]}
+    unless: {field: lifecycle, values: [proposed, planned]}
     edges: [drills]
     to: [recovery_drill]
     to_where: {field: result, values: [passed]}
@@ -287,6 +289,16 @@ traceability:
     link: {edges: [follows], direction: outgoing, to: [runbook]}
     lists: {section: Restore Order, item_column: System}
     check: drill-of-another-system
+  # Losing the place would lose the key too, and then no copy could be read.
+  - name: backup-is-kept-apart-from-its-key
+    from: [backup]
+    subject: {edges: [kept_at], direction: outgoing, to: [governed_asset]}
+    link:
+    - {edges: [unlocked_by], direction: outgoing, to: [encryption_key]}
+    - {edges: [backs_up], direction: incoming, to: [backup]}
+    reaches: {edges: [kept_at], direction: outgoing, to: [governed_asset]}
+    rule: different
+    check: backup-beside-its-key
 object_types:
 - name: configuration
   roles: [configurable]

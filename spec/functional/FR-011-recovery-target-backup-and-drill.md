@@ -85,7 +85,8 @@ never a pass.
 |---|---|---|
 | `critical-system-without-owner` | a `critical` system has no `owned_by_unit` unit or team | warning |
 | `critical-system-without-backup` | a `critical` system has no backup | warning |
-| `critical-system-without-passed-drill` | a `critical` system has no passed drill whose validity covers the evaluation date | warning |
+| `critical-system-without-passed-drill` | a `critical` system has no passed drill whose validity covers the evaluation date, unless its `lifecycle` is `proposed` or `planned` | warning |
+| `backup-beside-its-key` | a backup is `kept_at` an asset at which a backup of the key it is `unlocked_by` is kept too | warning |
 | `drill-over-target` | a passed drill's measured downtime or data loss exceeds its target's | error |
 | `drill-valid-too-long` | `validity_interval.end` is later than `ended`, or than `validity_interval.start`, plus the target's `test_interval_days` | error |
 | `drill-clock-order` | `started` is later than `ended`, or `ended` is later than `validity_interval.start` | error |
@@ -93,9 +94,17 @@ never a pass.
 | `restore-order` | a restore order does not put a system after each one it depends on or runs on, omits one, or lists a system twice or an unknown one | error |
 | `cyclic-depends_on`, `cyclic-runs_on` | the `depends_on` links, or the `runs_on` links, form a cycle | engine default |
 
+A system that is `proposed` or `planned` is not there yet, so there is nothing to
+restore; it still owes an owner and a backup. A system that states another
+`lifecycle`, or none, owes all three.
+
+`backup-beside-its-key` compares links. A backup that does not name the key or
+the place, and a backup of the key that does not name the place, are not
+reported, and the text of `## Location` is not compared.
+
 A warning still fails `quire validate --strict`. The checks need an engine with
-`field_limits`, `row_order`, `link_agreement` and `to_require`; an engine
-without them refuses the declarations.
+`field_limits`, `row_order`, `link_agreement` with `rule`, `to_require` and
+`unless`; an engine without them refuses the declarations.
 
 One query from a system returns its target, its backup with the latest passed
 check, its runbook, its owner and its latest drill.
@@ -116,3 +125,5 @@ check, its runbook, its owner and its latest drill.
 | FR-011-AC-10 | A drill may omit `restored_release_commit`; when supplied, its full lowercase SHA-1 or SHA-256 commit id is preserved in extraction, and blank, shortened or non-commit values are refused. | Test |
 | FR-011-AC-11 | A backup of an `encryption_key` validates, as does a backup that names the key it needs and the asset it is stored on; one whose `unlocked_by` names a system or whose `kept_at` names a key is refused. | Test |
 | FR-011-AC-12 | A critical system whose key has a backup and which has none itself is reported, and a drill of the system that restored from the backup of the key is reported. | Test |
+| FR-011-AC-13 | A `proposed` or `planned` critical system without a drill is not reported, and is reported without an owner or a backup; a critical system with another `lifecycle`, or none, and no drill is reported. | Test |
+| FR-011-AC-14 | A backup kept at the asset where the backup of its key is kept is reported, naming that backup and the asset; one kept elsewhere, and one where either place or the key is not named, is not. | Test |
