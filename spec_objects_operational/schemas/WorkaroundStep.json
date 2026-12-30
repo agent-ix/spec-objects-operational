@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WorkaroundStep.json",
+  "type": "object",
+  "properties": {
+    "process": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "order": {
+      "type": "string",
+      "pattern": "^[1-9]\\d*$"
+    },
+    "step": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "role": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    }
+  },
+  "required": [
+    "process",
+    "order",
+    "step",
+    "role"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One step of a manual workaround and the role that does it."
+}

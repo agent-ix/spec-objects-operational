@@ -97,6 +97,7 @@ edge_types:
   step_owned_by: {description: "The actor accountable for a recovery step.", category: governance}
   step_stand_in_by: {description: "The stand-in actor for a recovery step.", category: governance}
   authorized_to_start: {description: "The actor authorized to start a recovery plan.", category: governance}
+  continues: {description: "The process a recovery plan keeps going while its systems are down.", category: traceability}
   assesses_outage_for: {description: "The governed system whose outage impacts are assessed.", category: traceability}
   assessed_by: {description: "The actor who assessed outage impacts.", category: governance}
   supported_by: {description: "The outage-cost assessment that informs a recovery target.", category: traceability}
@@ -490,6 +491,7 @@ object_types:
     step_stand_in_by: [principal, position, team, organizational_unit]
     authorized_to_start: [principal, position, team, organizational_unit]
     approved_by: [principal, position, team, organizational_unit]
+    continues: [process]
   data_schema:
     schema: schemas/Runbook.json
   body_extraction:
@@ -524,6 +526,47 @@ object_types:
           required: false
           assert:
             columns: [Approved By, Approved Version, Approved At]
+            min_rows: 1
+        # FR-017: how each critical process goes on until its systems are back.
+        manual_workarounds:
+          from: table_row
+          under_section: Manual Workarounds
+          multiple: true
+          required: false
+          assert:
+            columns: [Process, Workaround, Lasts Minutes, Last Tried, Result]
+            min_rows: 1
+        workaround_steps:
+          from: table_row
+          under_section: Workaround Steps
+          multiple: true
+          required: false
+          assert:
+            columns: [Process, Order, Step, Role]
+            min_rows: 1
+        work_sites:
+          from: table_row
+          under_section: Work Sites
+          multiple: true
+          required: false
+          assert:
+            columns: [Process, If Closed, Work From]
+            min_rows: 1
+        minimum_staff:
+          from: table_row
+          under_section: Minimum Staff
+          multiple: true
+          required: false
+          assert:
+            columns: [Process, Role, People]
+            min_rows: 1
+        contacts:
+          from: table_row
+          under_section: Contacts
+          multiple: true
+          required: false
+          assert:
+            columns: [Process, Contact, Reason, List Kept At]
             min_rows: 1
         steps:
           from: section_body

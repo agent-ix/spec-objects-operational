@@ -23,3 +23,4 @@ description: "Index of artifacts in this directory."
 * [FR-014: Plan a cut-over and its way back](./FR-014-plan-a-cutover-and-its-way-back.md)
 * [FR-015: Name the running system that a target, deployment or setting is for](./FR-015-name-the-running-system.md)
 * [FR-016: Say who gets an alert and what it is about](./FR-016-say-who-gets-an-alert.md)
+* [FR-017: Record how the work goes on until the systems are back](./FR-017-continuity-parts-of-a-recovery-plan.md)

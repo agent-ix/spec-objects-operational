@@ -301,6 +301,87 @@ model RecoveryAuthorization {
   ...Record<never>;
 }
 
+/** What the last try of a manual workaround showed (FR-017). */
+enum WorkaroundResult {
+  passed,
+  failed,
+  not_tried: "not-tried",
+}
+
+/** The date of the last try, or `never`. */
+@pattern("^(never|\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01]))$")
+scalar LastTried extends string;
+
+/** A positive number of people, authored in table cells. */
+@pattern("^[1-9]\\d*$")
+scalar PositivePeopleText extends string;
+
+/**
+ * How one process goes on by hand while its systems are down. `never` stands
+ * with `not-tried` only, and a date with the result of that try.
+ */
+@extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{ properties: #{ last_tried: #{ `const`: "never" } }, required: #["last_tried"] },
+      `then`: #{ properties: #{ result: #{ `const`: "not-tried" } } },
+      `else`: #{ properties: #{ result: #{ `enum`: #["passed", "failed"] } } }
+    },
+  ]
+)
+model ManualWorkaround {
+  process: SemanticId;
+  workaround: LineText;
+  lasts_minutes: PositiveMinutesText;
+  last_tried: LastTried;
+  result: WorkaroundResult;
+  ...Record<never>;
+}
+
+/** One step of a manual workaround and the role that does it. */
+model WorkaroundStep {
+  process: SemanticId;
+
+  @pattern("^[1-9]\\d*$")
+  order: string;
+
+  step: LineText;
+  role: SemanticId;
+  ...Record<never>;
+}
+
+/** Where the people of a process work when a site is closed. */
+model WorkSite {
+  process: SemanticId;
+  if_closed: LineText;
+  work_from: LineText;
+  ...Record<never>;
+}
+
+/** The fewest people of one role that a process needs. */
+model MinimumStaff {
+  process: SemanticId;
+  role: SemanticId;
+  people: PositivePeopleText;
+  ...Record<never>;
+}
+
+/**
+ * Who to contact for a process, and where that list is kept.
+ *
+ * Reader rule JSON Schema cannot express (FR-017): `list_kept_at` that is the
+ * address of a governed asset says that the list is on that system; any other
+ * line is a place outside the systems.
+ */
+model ContinuityContact {
+  process: SemanticId;
+  contact: LineText;
+  reason: LineText;
+  list_kept_at: LineText;
+  ...Record<never>;
+}
+
 /** An approval is tied to one explicitly named plan version. */
 model RecoveryPlanApproval {
   approved_by: SemanticId;
@@ -503,6 +584,11 @@ model Alert {
           #{ required: #["recovery_steps"] },
           #{ required: #["recovery_authorization"] },
           #{ required: #["approval"] },
+          #{ required: #["manual_workarounds"] },
+          #{ required: #["workaround_steps"] },
+          #{ required: #["work_sites"] },
+          #{ required: #["minimum_staff"] },
+          #{ required: #["contacts"] },
         ]
       },
       `then`: #{ required: #["plan_form"], properties: #{ plan_form: #{ `enum`: #["recovery_plan", "recovery_draft"] } } }
@@ -511,7 +597,13 @@ model Alert {
       `if`: #{ required: #["approval"] },
       `then`: #{ required: #["plan_form"], properties: #{ plan_form: #{ `const`: "recovery_plan" } } }
     },
-    #{ dependentRequired: #{ approval: #["version"] } },
+    #{
+      dependentRequired: #{
+        approval: #["version"],
+        manual_workarounds: #["workaround_steps"],
+        workaround_steps: #["manual_workarounds"],
+      }
+    },
   ]
 )
 model Runbook {
@@ -541,6 +633,22 @@ model Runbook {
   @minItems(1)
   @maxItems(1)
   approval?: RecoveryPlanApproval[];
+
+  /** Optional continuity parts of a plan (FR-017), one group per process. */
+  @minItems(1)
+  manual_workarounds?: ManualWorkaround[];
+
+  @minItems(1)
+  workaround_steps?: WorkaroundStep[];
+
+  @minItems(1)
+  work_sites?: WorkSite[];
+
+  @minItems(1)
+  minimum_staff?: MinimumStaff[];
+
+  @minItems(1)
+  contacts?: ContinuityContact[];
   remediates?: SemanticId[];
   clauses?: ClauseRef[];
   ...Record<never>;

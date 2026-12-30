@@ -56,6 +56,42 @@
       "maxItems": 1,
       "description": "Absent on a draft. Readers must match this version to `version`."
     },
+    "manual_workarounds": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/ManualWorkaround.json"
+      },
+      "minItems": 1,
+      "description": "Optional continuity parts of a plan (FR-017), one group per process."
+    },
+    "workaround_steps": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WorkaroundStep.json"
+      },
+      "minItems": 1
+    },
+    "work_sites": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WorkSite.json"
+      },
+      "minItems": 1
+    },
+    "minimum_staff": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/MinimumStaff.json"
+      },
+      "minItems": 1
+    },
+    "contacts": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/ContinuityContact.json"
+      },
+      "minItems": 1
+    },
     "remediates": {
       "type": "array",
       "items": {
@@ -90,6 +126,31 @@
           {
             "required": [
               "approval"
+            ]
+          },
+          {
+            "required": [
+              "manual_workarounds"
+            ]
+          },
+          {
+            "required": [
+              "workaround_steps"
+            ]
+          },
+          {
+            "required": [
+              "work_sites"
+            ]
+          },
+          {
+            "required": [
+              "minimum_staff"
+            ]
+          },
+          {
+            "required": [
+              "contacts"
             ]
           }
         ]
@@ -129,6 +190,12 @@
       "dependentRequired": {
         "approval": [
           "version"
+        ],
+        "manual_workarounds": [
+          "workaround_steps"
+        ],
+        "workaround_steps": [
+          "manual_workarounds"
         ]
       }
     }

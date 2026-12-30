@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WorkaroundResult.json",
+  "type": "string",
+  "enum": [
+    "passed",
+    "failed",
+    "not-tried"
+  ],
+  "description": "What the last try of a manual workaround showed (FR-017)."
+}

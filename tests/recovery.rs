@@ -106,7 +106,12 @@ fn the_recovery_corpus_passes_strict_validation_with_no_finding() {
 fn shipped_recovery_templates_validate_with_their_synthetic_links() {
     let copied = scratch("recovery-template-corpus");
     copy_tree(&corpus(), &copied);
-    for name in ["recovery_plan.md", "recovery_draft.md", "outage_cost.md"] {
+    for name in [
+        "recovery_plan.md",
+        "recovery_plan_continuity.md",
+        "recovery_draft.md",
+        "outage_cost.md",
+    ] {
         fs::copy(
             root().join("spec_objects_operational/templates").join(name),
             copied.join("spec").join(name),
@@ -323,6 +328,191 @@ fn a_complete_recovery_plan_still_requires_every_link() {
             "",
         ),
     ]);
+}
+
+const CONTINUITY: [&str; 5] = [
+    "manual_workarounds",
+    "workaround_steps",
+    "work_sites",
+    "minimum_staff",
+    "contacts",
+];
+
+/// The text of `document` from `## <heading>` up to the next section.
+fn section(document: &str, heading: &str) -> String {
+    let text = fs::read_to_string(corpus().join("spec").join(document)).expect("fixture");
+    let start = text.find(&format!("## {heading}\n")).expect("section");
+    let end = text[start + 3..]
+        .find("\n## ")
+        .map_or(text.len(), |end| start + 3 + end + 1);
+    text[start..end].to_string()
+}
+
+#[trace("FR-017-AC-1")]
+#[test]
+fn a_plan_states_how_a_process_goes_on_by_hand() {
+    let plan = record("continuity_plan.md");
+    let process = "ix://example-org/example-kb/PROC-001";
+    let role = "ix://example-org/example-kb/POS-001";
+    assert_eq!(
+        plan["manual_workarounds"],
+        json!([{
+            "process": process, "workaround": "Take orders on paper forms",
+            "lasts_minutes": "480", "last_tried": "2026-11-12", "result": "passed"
+        }])
+    );
+    assert_eq!(
+        plan["workaround_steps"][1],
+        json!({
+            "process": process, "order": "2", "role": role,
+            "step": "Enter the forms once the system is back."
+        })
+    );
+    assert_eq!(
+        plan["work_sites"],
+        json!([{
+            "process": process, "if_closed": "Main office",
+            "work_from": "The warehouse office"
+        }])
+    );
+    assert_eq!(
+        plan["minimum_staff"],
+        json!([{ "process": process, "role": role, "people": "2" }])
+    );
+    assert_eq!(
+        plan["contacts"][1],
+        json!({
+            "process": process, "contact": "Carrier",
+            "reason": "Is told that labels are written by hand",
+            "list_kept_at": "ix://example-org/example-kb/AST-001"
+        })
+    );
+}
+
+#[trace("FR-017-AC-2")]
+#[test]
+fn runbooks_plans_and_drafts_without_continuity_parts_stay_as_they_were() {
+    for document in ["runbook.md", "recovery_plan.md", "recovery_draft.md"] {
+        let found = record(document);
+        for key in CONTINUITY {
+            assert!(found.get(key).is_none(), "{document}: {key}");
+        }
+    }
+}
+
+#[trace("FR-017-AC-3")]
+#[test]
+fn each_continuity_part_stands_alone_but_a_workaround_needs_its_steps() {
+    let doc = "continuity_plan.md";
+    let headings = [
+        "Manual Workarounds",
+        "Workaround Steps",
+        "Work Sites",
+        "Minimum Staff",
+        "Contacts",
+    ];
+    let parts = headings.map(|heading| section(doc, heading));
+    for (index, heading) in headings.iter().enumerate() {
+        let run = changed("one-part", |spec| {
+            for (other, part) in parts.iter().enumerate() {
+                if other != index {
+                    replace(&spec.join(doc), part, "");
+                }
+            }
+        });
+        let alone = index > 1;
+        assert_eq!(run.success, alone, "{heading}: {}", run.findings.join("\n"));
+        assert_eq!(run.findings.is_empty(), alone, "{heading}");
+    }
+}
+
+#[trace("FR-017-AC-4")]
+#[test]
+fn a_continuity_value_that_says_nothing_is_refused() {
+    let doc = "continuity_plan.md";
+    let process = "ix://example-org/example-kb/PROC-001";
+    let tried = "| 480 | 2026-11-12 | passed |";
+    let refused: Vec<(&str, String, String)> = [
+        ("no-duration", "| 0 | 2026-11-12 | passed |"),
+        ("part-duration", "| 1.5 | 2026-11-12 | passed |"),
+        ("text-duration", "| a day | 2026-11-12 | passed |"),
+        ("tried-not-tried", "| 480 | 2026-11-12 | not-tried |"),
+        ("never-passed", "| 480 | never | passed |"),
+        ("unknown-result", "| 480 | 2026-11-12 | fine |"),
+        ("month-13", "| 480 | 2026-13-12 | passed |"),
+        ("empty-date", "| 480 | | passed |"),
+    ]
+    .map(|(label, to)| (label, tried.to_string(), to.to_string()))
+    .into_iter()
+    .chain([
+        (
+            "nobody",
+            "POS-001 | 2 |".to_string(),
+            "POS-001 | 0 |".to_string(),
+        ),
+        (
+            "role-by-name",
+            "| ix://example-org/example-kb/POS-001 | 2 |".to_string(),
+            "| The order clerk | 2 |".to_string(),
+        ),
+        (
+            "process-by-name",
+            format!("| {process} | Main office |"),
+            "| Orders | Main office |".to_string(),
+        ),
+        (
+            "no-list",
+            "| Printed list in the warehouse office |".to_string(),
+            "| |".to_string(),
+        ),
+        (
+            "no-step",
+            "| 1 | Hand out the numbered paper forms. |".to_string(),
+            "| 1 | |".to_string(),
+        ),
+    ])
+    .collect();
+    let cases: Vec<(&str, &str, &str, &str)> = refused
+        .iter()
+        .map(|(label, from, to)| (*label, doc, from.as_str(), to.as_str()))
+        .collect();
+    assert_each_refused(&cases);
+    assert_each_accepted(&[
+        ("never-tried", doc, tried, "| 480 | never | not-tried |"),
+        (
+            "tried-and-failed",
+            doc,
+            tried,
+            "| 480 | 2026-11-12 | failed |",
+        ),
+    ]);
+}
+
+#[trace("FR-017-AC-5")]
+#[test]
+fn an_ordinary_runbook_has_no_continuity_parts() {
+    let contacts = section("continuity_plan.md", "Contacts");
+    let run = changed("ordinary-runbook-contacts", |spec| {
+        let runbook = spec.join("runbook.md");
+        let text = fs::read_to_string(&runbook).expect("runbook");
+        fs::write(&runbook, format!("{text}\n{contacts}")).expect("runbook");
+    });
+    assert!(
+        !run.success && run.findings.iter().any(|line| line.contains("runbook.md")),
+        "{}",
+        run.findings.join("\n")
+    );
+}
+
+#[trace("FR-017-AC-6")]
+#[test]
+fn a_plan_continues_processes_only() {
+    assert_each_refused(&[(
+        "continues-a-system",
+        "continuity_plan.md",
+        "{type: continues, target: \"ix://example-org/example-kb/PROC-001\"}",
+        "{type: continues, target: \"ix://example-org/example-kb/AST-001\"}",
+    )]);
 }
 
 #[trace("FR-013-AC-2")]

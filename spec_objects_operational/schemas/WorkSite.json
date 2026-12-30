@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WorkSite.json",
+  "type": "object",
+  "properties": {
+    "process": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "if_closed": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "work_from": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    }
+  },
+  "required": [
+    "process",
+    "if_closed",
+    "work_from"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Where the people of a process work when a site is closed."
+}

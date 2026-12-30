@@ -49,7 +49,12 @@ fn every_template_validates_with_no_error() {
         // the synthetic governed assets and actors they name.
         if matches!(
             template.file_name().and_then(|name| name.to_str()),
-            Some("recovery_plan.md" | "recovery_draft.md" | "outage_cost.md")
+            Some(
+                "recovery_plan.md"
+                    | "recovery_plan_continuity.md"
+                    | "recovery_draft.md"
+                    | "outage_cost.md"
+            )
         ) {
             continue;
         }

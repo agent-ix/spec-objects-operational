@@ -51,6 +51,8 @@ object_types:
     yield_pattern:
       match:
         properties: {from: section_body, after_heading: Properties, required: true}
+# `process` is a type of the business module, which the governance module loads.
+- name: process
 - name: position
 - name: team
   allowed_links:

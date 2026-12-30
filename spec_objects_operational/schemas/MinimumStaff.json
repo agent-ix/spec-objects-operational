@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/MinimumStaff.json",
+  "type": "object",
+  "properties": {
+    "process": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "role": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "people": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PositivePeopleText.json"
+    }
+  },
+  "required": [
+    "process",
+    "role",
+    "people"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The fewest people of one role that a process needs."
+}
