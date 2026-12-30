@@ -38,6 +38,13 @@ The pilot stage of the move from the old ledger service to the new one.
 
 `Head of Finance Operations`
 
+## Left In Place
+
+| Part | Runs | Usable Alone | Unfinished |
+|---|---|---|---|
+| New ledger for the pilot accounts | yes | yes | |
+| Nightly copy back to the old ledger | yes | no | Copies balances only, no postings |
+
 ## Invariants
 
 ### ClosedStageWasDecided

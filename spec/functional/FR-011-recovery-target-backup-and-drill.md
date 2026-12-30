@@ -28,9 +28,15 @@ whole number of minutes or days. A link of the three types is a frontmatter
   `target_for` and whoever set it with `set_by`.
 - A `backup` states `interval_minutes`, `retention_days`, and where it is kept
   (`## Location`), the key it needs (`## Key`) and where that key is held
-  (`## Key Held At`). It names one system with `backs_up`. Its last check is
+  (`## Key Held At`). It names what it is a backup of with `backs_up`: one
+  system, or one `encryption_key` of the security module. Its last check is
   `checked_on` with `check_result` (`passed` or `failed`); the two are stated
   together or not at all.
+- A `backup` may name the `encryption_key` it needs with `unlocked_by`, beside
+  the text of `## Key`, and the `governed_asset` it is stored on with `kept_at`,
+  beside the text of `## Location`.
+- The backup of a key SHALL NOT count as the backup of a system that uses the
+  key: `critical-system-without-backup` asks for a `backs_up` link to the system.
 - A `recovery_drill` states `record_source` (`exercise` or `imported`),
   `environment`, `started` and `ended` in UTC with seconds, `result` (`passed` or
   `failed`), `measured_downtime_minutes`, `measured_data_loss_minutes` and
@@ -58,13 +64,16 @@ whole number of minutes or days. A link of the three types is a frontmatter
 The module SHALL load without the governance module, which declares
 `governed_asset`, `principal`, `organizational_unit` and `team`. It declares no
 `depends_on` on it, so a corpus that uses only the other types validates without
-an error. The recovery links and checks take effect when governance 0.2.1 or later
+an error. A link to an `encryption_key` is optional and takes effect when the
+security module is loaded. The recovery links and checks take effect when governance 0.2.1 or later
 is loaded with this module; an earlier version has no `criticality` and refuses
 the `depends_on` and `runs_on` rows. Quire cannot state a version for a module
 that may be absent, so this minimum is not enforced at load. Without governance,
-bundle validation warns that the recovery checks match nothing, and `--strict`
+bundle validation warns that the recovery checks match nothing and that no alert
+names a recipient ([FR-016](./FR-016-say-who-gets-an-alert.md)), and `--strict`
 fails on those warnings unless it is given
-`--severity trace:undeclared-relation-vocabulary=off`. Quoin's default module
+`--severity trace:undeclared-relation-vocabulary=off` and
+`--severity trace:alert-without-recipient=off`. Quoin's default module
 set has this module without governance, so the default set needs governance
 before this module is released.
 
@@ -103,5 +112,7 @@ check, its runbook, its owner and its latest drill.
 | FR-011-AC-6 | A drill whose validity ends later than `ended` plus the test interval is reported; one ending on that date is not. | Test |
 | FR-011-AC-7 | One query from a system returns the five answers, and states which of them is missing. | Test |
 | FR-011-AC-8 | A drill that ends after `validity_interval.start` is reported, so a drill that has not happened is not in effect. | Test |
-| FR-011-AC-9 | The module loads without the governance module, and a corpus of the other types has no error. Under `--strict` its only findings are the recovery checks matching nothing, and none with those warnings off. With governance 0.2.1 or later the example corpus passes strict validation and the recovery checks fire. | Test |
+| FR-011-AC-9 | The module loads without the governance module, and a corpus of the other types has no error. Under `--strict` its only findings are the checks matching nothing and the alerts without a recipient, and none with those warnings off. With governance 0.2.1 or later the example corpus passes strict validation and the recovery checks fire. | Test |
 | FR-011-AC-10 | A drill may omit `restored_release_commit`; when supplied, its full lowercase SHA-1 or SHA-256 commit id is preserved in extraction, and blank, shortened or non-commit values are refused. | Test |
+| FR-011-AC-11 | A backup of an `encryption_key` validates, as does a backup that names the key it needs and the asset it is stored on; one whose `unlocked_by` names a system or whose `kept_at` names a key is refused. | Test |
+| FR-011-AC-12 | A critical system whose key has a backup and which has none itself is reported, and a drill of the system that restored from the backup of the key is reported. | Test |

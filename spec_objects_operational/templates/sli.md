@@ -7,6 +7,9 @@ object: sli
 <!-- sli authoring template (spec-objects-operational). Fill the query with
      the real measurement. Contract (manifest body_extraction):
      - Frontmatter MUST carry id, title, type: sli, object: sli.
+     - Optional frontmatter relationship `measures` names what is measured: a type of
+       another module with a role for it, such as an API endpoint, or a
+       governed_asset that runs. A repository or a dataset does not run.
      - "## Properties" (H2): the typed measurement. Header exactly
        `Field | Type | Multiplicity | Constraints`. Sli.json requires at
        least one MEASURED field — a `Type` cell with a trailing bracketed

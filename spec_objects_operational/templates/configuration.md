@@ -9,6 +9,9 @@ object: configuration
      - Frontmatter MUST carry id, title, type: configuration, AND
        object: configuration (the `object:` key is what makes Quire run the
        semantic layer on the document).
+     - Optional frontmatter relationship `configures` names what is configured: a type of
+       another module with a role for it, such as an API endpoint, or a
+       governed_asset that runs. A repository or a dataset does not run.
      - "## Properties" (H2): the typed declaration. Header exactly
        `Field | Type | Multiplicity | Constraints`, one row per parameter.
        Configuration.json admits ZERO identity rows: a parameter set is keyed

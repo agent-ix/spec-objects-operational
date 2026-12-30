@@ -7,6 +7,8 @@ description: 'Test-only stand-in for the governance types the recovery records l
 # Only what the recovery tests read: a system with its criticality, its
 # dependencies and owner as `## Relationships` rows, a unit and a person. It
 # requires what the real types require: `asset_kind` and a Properties table.
+# `encryption_key` is a type of the security module, which the governance module
+# depends on.
 # The `semantic` block is what makes Quire read those rows as links.
 semantic:
   contract_version: 1.0.0
@@ -51,8 +53,15 @@ object_types:
         properties: {from: section_body, after_heading: Properties, required: true}
 - name: position
 - name: team
+  allowed_links:
+    owned_by_unit: [organizational_unit]
 - name: principal
   body_extraction:
     yield_pattern:
       match:
         properties: {from: section_body, after_heading: Properties, required: true}
+- name: encryption_key
+  body_extraction:
+    yield_pattern:
+      match:
+        algorithm: {from: frontmatter_field, path: [algorithm], required: true}

@@ -1231,7 +1231,16 @@ fn a_cycle_of_system_dependencies_is_reported() {
 #[trace("FR-011-AC-9")]
 #[test]
 fn the_module_loads_without_the_governance_module() {
-    let dir = fixtures().join("valid");
+    // Without that module there is no record of a person for an alert to name.
+    let dir = scratch("without-governance");
+    copy_tree(&fixtures().join("valid"), &dir);
+    let spec = dir.join("spec");
+    remove(&spec, "principal.md");
+    let recipient = "\nrelationships:\n  - {type: escalates_to, target: \"ix://example-org/example-kb/PRN-001\"}";
+    let alerts = ["alert.md", "alert-without-invariants.md"];
+    for alert in alerts {
+        replace(&spec.join(alert), recipient, "");
+    }
     let run = |flags: &[&str]| {
         let output = Command::new(quire())
             .args(["validate", "--okf"])
@@ -1252,20 +1261,33 @@ fn the_module_loads_without_the_governance_module() {
     };
     let (success, _, text) = run(&[]);
     assert!(success, "{text}");
-    // Under `--strict` the only findings are the recovery checks matching nothing.
+    // Under `--strict` the only findings are the checks matching nothing and one
+    // on each alert, which nobody gets.
     let (_, findings, text) = run(&["--strict"]);
-    let other: Vec<&String> = findings
+    let (unmatched, other): (Vec<&String>, Vec<&String>) = findings
         .iter()
-        .filter(|line| !line.ends_with("[undeclared-relation-vocabulary]"))
-        .collect();
-    assert!(!findings.is_empty() && other.is_empty(), "{text}");
-    // The documented setting for a repository that keeps no recovery records.
+        .partition(|line| line.ends_with("[undeclared-relation-vocabulary]"));
+    assert!(!unmatched.is_empty(), "{text}");
+    assert_eq!(other.len(), alerts.len(), "{text}");
+    for alert in alerts {
+        assert!(
+            other
+                .iter()
+                .any(|line| line.contains(&format!("/{alert}: "))
+                    && line.ends_with("[alert-without-recipient]")),
+            "{alert}: {text}"
+        );
+    }
+    // The documented settings for a repository without the governance records.
     let (success, findings, text) = run(&[
         "--strict",
         "--severity",
         "trace:undeclared-relation-vocabulary=off",
+        "--severity",
+        "trace:alert-without-recipient=off",
     ]);
     assert!(success && findings.is_empty(), "{text}");
+    let _ = fs::remove_dir_all(&dir);
 }
 
 #[trace("FR-011-AC-9")]

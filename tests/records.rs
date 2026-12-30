@@ -754,7 +754,7 @@ fn the_slo_kernel_frontmatter_pair_rides_beside_the_typed_record() {
     );
 }
 
-#[trace("FR-008-AC-1", "FR-008-AC-4")]
+#[trace("FR-008-AC-1", "FR-008-AC-4", "FR-008-AC-8")]
 #[test]
 fn move_and_retirement_records_extract_their_values() {
     let closed = record("spec/stage_gate.md");
@@ -766,6 +766,16 @@ fn move_and_retirement_records_extract_their_values() {
     let open = record("spec/stage_gate-open.md");
     assert_eq!(open["record"]["stage_status"], "open");
     assert!(open["record"].get("gate_evidence").is_none(), "{open}");
+    assert_eq!(
+        closed["record"]["left_in_place"],
+        json!([
+            { "part": "New ledger for the pilot accounts", "runs": "yes",
+              "usable_alone": "yes" },
+            { "part": "Nightly copy back to the old ledger", "runs": "yes",
+              "usable_alone": "no", "unfinished": "Copies balances only, no postings" }
+        ])
+    );
+    assert!(open["record"].get("left_in_place").is_none(), "{open}");
     assert_eq!(
         record("spec/cutover.md")["record"]["rollback_point"],
         "Old ledger snapshot LGR-SNAP-0321, taken at 2026-03-21 01:00 UTC"

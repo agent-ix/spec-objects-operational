@@ -8,6 +8,9 @@ object: deployment
      (manifest body_extraction):
      - Frontmatter MUST carry id, title, type: deployment,
        object: deployment.
+     - Optional frontmatter relationship `deploys` names what is deployed: a type of
+       another module with a role for it, such as an API endpoint, or a
+       governed_asset that runs. A repository or a dataset does not run.
      - "## Properties" (H2): the typed declaration. Header exactly
        `Field | Type | Multiplicity | Constraints`. Deployment.json requires
        at least one `identity` row — the release identity. The declaration

@@ -3,6 +3,8 @@ id: ALR-001
 title: "ArtifactStoreBurnRate"
 type: alert
 object: alert
+relationships:
+  - {type: escalates_to, target: "ix://example-org/example-kb/PRN-001"}
 ---
 <!-- alert authoring template (spec-objects-operational). Contract (manifest
      body_extraction):

@@ -5,6 +5,12 @@ description: 'Test-only stand-in for types of other modules that this module lin
 roles:
   assessable:
     description: "A record that a control, policy, risk, incident or exception can be about."
+  deployable:
+    description: "A runtime component that is deployed."
+  measurable:
+    description: "A target whose health/value is measured."
+  configurable:
+    description: "A target driven by configuration."
 object_types:
 - name: initiative
 - name: test_system
@@ -12,3 +18,6 @@ object_types:
 - name: test_risk
   allowed_links:
     references: [assessable]
+# Stands in for an API endpoint, a queue or a port.
+- name: test_endpoint
+  roles: [deployable, measurable, configurable]

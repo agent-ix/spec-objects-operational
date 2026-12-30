@@ -42,7 +42,7 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "A backup of one system: where it is, the key it needs and its last check.",
+  "description": "A backup of one system or of one encryption key: where it is, the key it needs\nand its last check.",
   "allOf": [
     {
       "dependentRequired": {

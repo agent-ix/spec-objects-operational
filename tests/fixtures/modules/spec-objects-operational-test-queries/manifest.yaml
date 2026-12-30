@@ -1,0 +1,34 @@
+manifest_version: 1.0.0
+name: spec-objects-operational-test-queries
+version: 0.1.0
+description: 'Test-only path query over the links of a system in operation. Never packed.'
+# Only the test asks this query. Declared by the module itself, these families
+# would have to be named in every path policy of the modules loaded with it.
+semantic:
+  contract_version: 1.0.0
+  package: example-org/system-questions
+  exports: []
+  targets: [json-schema, markdown]
+edge_types:
+  measures: {description: "SLI/SLO/KPI measures a target.", category: governance}
+  constrains: {description: "Imposes a constraint on the target.", category: traceability}
+  deploys: {description: "Deployment deploys a runtime component.", category: governance}
+  configures: {description: "Configuration configures a target.", category: governance}
+traceability:
+  path_families:
+    example-org/system-questions:measured_by: {verb: measures, from_types: [sli], to_types: [governed_asset], declarations: [frontmatter], edge_fields: {}}
+    example-org/system-questions:constrained_by: {verb: constrains, from_types: [slo], to_types: [governed_asset], declarations: [frontmatter], edge_fields: {}}
+    example-org/system-questions:deployed_by: {verb: deploys, from_types: [deployment], to_types: [governed_asset], declarations: [frontmatter], edge_fields: {}}
+    example-org/system-questions:configured_by: {verb: configures, from_types: [configuration], to_types: [governed_asset], declarations: [frontmatter], edge_fields: {}}
+    example-org/system-questions:backed_up_by: {verb: backs_up, from_types: [backup], to_types: [governed_asset], declarations: [frontmatter], edge_fields: {}}
+    example-org/system-questions:recovery_target: {verb: target_for, from_types: [recovery_target], to_types: [governed_asset], declarations: [frontmatter], edge_fields: {}}
+  path_policies:
+  - id: system-in-operation
+    version: "1"
+    families:
+      example-org/system-questions:measured_by: &followed {directions: [reverse], minimum_confidence: declared}
+      example-org/system-questions:constrained_by: *followed
+      example-org/system-questions:deployed_by: *followed
+      example-org/system-questions:configured_by: *followed
+      example-org/system-questions:backed_up_by: *followed
+      example-org/system-questions:recovery_target: *followed

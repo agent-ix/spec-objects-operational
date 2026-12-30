@@ -306,6 +306,7 @@ fn valid_corpus_passes_strict_validation() {
     "FR-008-AC-4",
     "FR-008-AC-5",
     "FR-008-AC-7",
+    "FR-008-AC-8",
     "FR-009-AC-1",
     "FR-014-AC-2",
     "FR-014-AC-3",
