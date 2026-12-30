@@ -25,3 +25,4 @@ description: "Index of artifacts in this directory."
 * [FR-016: Say who gets an alert and what it is about](./FR-016-say-who-gets-an-alert.md)
 * [FR-017: Record how the work goes on until the systems are back](./FR-017-continuity-parts-of-a-recovery-plan.md)
 * [FR-018: Say beforehand who does what in an incident, and keep the exercises](./FR-018-incident-plan-and-exercise.md)
+* [FR-019: Say where a recovery plan and a backup key are kept](./FR-019-where-a-recovery-plan-is-kept.md)

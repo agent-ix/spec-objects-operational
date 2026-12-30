@@ -56,6 +56,14 @@
       "maxItems": 1,
       "description": "Absent on a draft. Readers must match this version to `version`."
     },
+    "plan_copies": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PlanCopy.json"
+      },
+      "minItems": 1,
+      "description": "Where the copies of the plan are kept (FR-019)."
+    },
     "manual_workarounds": {
       "type": "array",
       "items": {
@@ -126,6 +134,11 @@
           {
             "required": [
               "approval"
+            ]
+          },
+          {
+            "required": [
+              "plan_copies"
             ]
           },
           {

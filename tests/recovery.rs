@@ -235,7 +235,7 @@ fn recovery_plan_and_outage_cost_extract_their_contract_fields() {
             "order": "1",
             "system": "ix://example-org/example-kb/AST-001",
             "owner": "ix://example-org/example-kb/PRN-001",
-            "stand_in": "ix://example-org/example-kb/PRN-001",
+            "stand_in": "ix://example-org/example-kb/POS-001",
             "expected_minutes": "45",
             "check": "Confirm the service health check passes."
         })
@@ -320,7 +320,7 @@ fn a_complete_recovery_plan_still_requires_every_link() {
         (
             "complete-plan-missing-stand-in-link",
             "recovery_plan.md",
-            "  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/POS-001\"}\n",
             "",
         ),
         (
@@ -650,6 +650,51 @@ fn an_exercise_cannot_read_as_passed_while_a_step_failed() {
     );
 }
 
+#[trace("FR-019-AC-1", "FR-019-AC-2")]
+#[test]
+fn a_plan_says_where_its_copies_and_the_backup_key_are() {
+    let copy = |copy: &str, kept: &str| json!({ "copy": copy, "kept_at": kept });
+    assert_eq!(
+        record("recovery_plan.md")["plan_copies"],
+        json!([
+            copy("Printed", "The safe in the main office"),
+            copy("File", "ix://example-org/example-kb/AST-001"),
+        ])
+    );
+    assert!(record("runbook.md").get("plan_copies").is_none());
+    let doc = "recovery_plan.md";
+    assert_each_accepted(&[
+        ("no-copies", doc, &section(doc, "Plan Copies"), ""),
+        (
+            "key-on-a-system",
+            "backup.md",
+            &section("backup.md", "Key Held At"),
+            "## Key Held At\n\n`ix://example-org/example-kb/AST-002`\n",
+        ),
+    ]);
+    assert_each_refused(&[
+        (
+            "copy-nowhere",
+            doc,
+            "| Printed | The safe in the main office |",
+            "| Printed | |",
+        ),
+        (
+            "copies-without-place",
+            doc,
+            "| Copy | Kept At |",
+            "| Copy | Note |",
+        ),
+    ]);
+    let copies = section(doc, "Plan Copies");
+    let ordinary = changed("ordinary-runbook-copies", |spec| {
+        let runbook = spec.join("runbook.md");
+        let text = fs::read_to_string(&runbook).expect("runbook");
+        fs::write(&runbook, format!("{text}\n{copies}")).expect("runbook");
+    });
+    assert!(!ordinary.success, "only a plan has copies");
+}
+
 #[trace("FR-013-AC-2")]
 #[test]
 fn the_legacy_runbook_without_recovery_plan_fields_still_extracts() {
@@ -707,7 +752,7 @@ fn required_outage_horizons_and_relationships_and_amount_pairs_are_enforced() {
         (
             "recovery-plan-requires-graph-links",
             "recovery_plan.md",
-            "relationships:\n  - {type: plans_for, target: \"ix://example-org/example-kb/RTG-001\"}\n  - {type: recovery_step_for, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: step_owned_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: authorized_to_start, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: approved_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "relationships:\n  - {type: plans_for, target: \"ix://example-org/example-kb/RTG-001\"}\n  - {type: recovery_step_for, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: step_owned_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/POS-001\"}\n  - {type: authorized_to_start, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: approved_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
             "",
         ),
         (
@@ -737,7 +782,7 @@ fn required_outage_horizons_and_relationships_and_amount_pairs_are_enforced() {
         (
             "recovery-plan-missing-stand-in-link",
             "recovery_plan.md",
-            "  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/POS-001\"}\n",
             "",
         ),
         (

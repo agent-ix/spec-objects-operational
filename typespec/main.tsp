@@ -382,6 +382,19 @@ model ContinuityContact {
   ...Record<never>;
 }
 
+/**
+ * One copy of a recovery plan and where it is kept (FR-019).
+ *
+ * Reader rule JSON Schema cannot express: `kept_at` that is the address of a
+ * governed asset says that the copy is on that system; any other line is a
+ * place outside the systems.
+ */
+model PlanCopy {
+  copy: LineText;
+  kept_at: LineText;
+  ...Record<never>;
+}
+
 /** An approval is tied to one explicitly named plan version. */
 model RecoveryPlanApproval {
   approved_by: SemanticId;
@@ -584,6 +597,7 @@ model Alert {
           #{ required: #["recovery_steps"] },
           #{ required: #["recovery_authorization"] },
           #{ required: #["approval"] },
+          #{ required: #["plan_copies"] },
           #{ required: #["manual_workarounds"] },
           #{ required: #["workaround_steps"] },
           #{ required: #["work_sites"] },
@@ -633,6 +647,10 @@ model Runbook {
   @minItems(1)
   @maxItems(1)
   approval?: RecoveryPlanApproval[];
+
+  /** Where the copies of the plan are kept (FR-019). */
+  @minItems(1)
+  plan_copies?: PlanCopy[];
 
   /** Optional continuity parts of a plan (FR-017), one group per process. */
   @minItems(1)

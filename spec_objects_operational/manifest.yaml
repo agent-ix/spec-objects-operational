@@ -538,6 +538,15 @@ object_types:
           assert:
             columns: [Approved By, Approved Version, Approved At]
             min_rows: 1
+        # FR-019: where people find the plan while its systems are down.
+        plan_copies:
+          from: table_row
+          under_section: Plan Copies
+          multiple: true
+          required: false
+          assert:
+            columns: [Copy, Kept At]
+            min_rows: 1
         # FR-017: how each critical process goes on until its systems are back.
         manual_workarounds:
           from: table_row
