@@ -1,0 +1,14 @@
+manifest_version: 1.0.0
+name: spec-objects-operational-test-links
+version: 0.1.0
+description: 'Test-only stand-in for types of other modules that this module links to or that link to it. Never packed.'
+roles:
+  assessable:
+    description: "A record that a control, policy, risk, incident or exception can be about."
+object_types:
+- name: initiative
+- name: test_system
+  roles: [assessable]
+- name: test_risk
+  allowed_links:
+    references: [assessable]

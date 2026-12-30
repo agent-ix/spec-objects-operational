@@ -54,7 +54,12 @@ a relationship.
   is required.
 - Each type may `references` a `migration` or a `deployment`; a `cutover` may
   also reference a `rollback` or a `stage_gate`, and a `rollback` a `cutover`.
-  The module declares no new verb and no new module dependency.
+  A `stage_gate` may also reference the `initiative` whose stage it closes, a
+  type of the enterprise module. The module loads without that module.
+- A `cutover`, a `rollback` and a `retirement` may also reference the record they
+  are about ([FR-009](./FR-009-name-the-record-a-record-is-about.md)), and a
+  `cutover` and a `rollback` may name the plan they followed
+  ([FR-014](./FR-014-plan-a-cutover-and-its-way-back.md)).
 - The module SHALL NOT decide whether a criterion should have been met, whether
   an approver had authority, or whether the evidence is sufficient.
 
@@ -68,6 +73,7 @@ a relationship.
 | FR-008-AC-4 | A rollback without proof, or with a mode outside its vocabulary, is refused; a rehearsal validates. | Test |
 | FR-008-AC-5 | A retirement without access removed, or with a data row naming no rule, is refused. | Test |
 | FR-008-AC-6 | A document of each of the nine declaration types carrying a section such as `## Rollback`, `## Rollout`, `## Evidence` or `## Depends On` validates under strict Quire validation. | Test |
+| FR-008-AC-7 | A stage gate that references an initiative validates; one that references a type outside its list is refused. | Test |
 
 ## Dependencies
 

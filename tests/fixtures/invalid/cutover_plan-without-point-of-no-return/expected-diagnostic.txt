@@ -1,0 +1,1 @@
+semantic.record-invalid: declaration record fails the resolved data schema at point_of_no_return: "point_of_no_return" is a required property

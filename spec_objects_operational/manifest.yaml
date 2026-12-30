@@ -1,7 +1,7 @@
 manifest_version: 1.0.0
 name: spec-objects-operational
 version: 0.3.0
-description: 'Filament Module: tier-2 operational ObjectTypes (configuration, migration, sli, slo, alert, runbook, incident, deployment, maintenance_plan, stage_gate, cutover, rollback, retirement, recovery_target, backup, recovery_drill, outage_cost)'
+description: 'Filament Module: tier-2 operational ObjectTypes (configuration, migration, sli, slo, alert, runbook, incident, deployment, maintenance_plan, stage_gate, cutover_plan, cutover, rollback, retirement, recovery_target, backup, recovery_drill, outage_cost)'
 # FR-011: recovery records link a system (`governed_asset`), its owner and the
 # people who act, all declared by the governance module (0.2.1 or later). There
 # is no `depends_on`: this module loads without it, for its other types.
@@ -19,6 +19,7 @@ semantic:
   - deployment
   - maintenance_plan
   - stage_gate
+  - cutover_plan
   - cutover
   - rollback
   - retirement
@@ -37,6 +38,11 @@ nav:
     label: Operational
     icon: Activity
     order: 53
+# FR-009: the one role this module links by. Another module puts it on its types
+# whose records an incident, a retirement or a move can be about.
+roles:
+  assessable:
+    description: "A record that a control, policy, risk, incident or exception can be about."
 archetypes: []
 grammars: []
 artifact_types: []
@@ -80,7 +86,7 @@ edge_types:
   set_by: {description: "Who set a recovery target.", category: governance}
   backs_up: {description: "The system a backup holds.", category: traceability}
   drills: {description: "The system a recovery drill restored.", category: traceability}
-  follows: {description: "The runbook a recovery drill followed.", category: traceability}
+  follows: {description: "The runbook a recovery drill followed, or the plan a cut-over or rollback followed.", category: traceability}
   restores_from: {description: "The backup a recovery drill restored from.", category: traceability}
   measured_against: {description: "The recovery target a drill was measured against.", category: traceability}
   performed_by: {description: "Who ran a recovery drill.", category: governance}
@@ -489,7 +495,7 @@ object_types:
     correlates: [alert]
     breaches: [slo]
     triggers: [runbook]
-    references: [deployment, hazard, soup_record, vulnerability]
+    references: [deployment, hazard, soup_record, vulnerability, assessable]
   data_schema:
     schema: schemas/Incident.json
   record_validation:
@@ -721,7 +727,7 @@ object_types:
           required: false
 - name: stage_gate
   allowed_links:
-    references: [migration, deployment]
+    references: [migration, deployment, initiative]
   data_schema:
     schema: schemas/StageGate.json
   body_extraction:
@@ -737,9 +743,33 @@ object_types:
         decision: {from: section_body, after_heading: Decision, required: false}
         approver: {from: section_body, after_heading: Approver, required: false}
         invariants: {from: section_body, after_heading: Invariants, required: false}
+# FR-014: what is planned. It is never a performed switch or return: those are
+# a `cutover` and a `rollback`, which name the plan they followed.
+- name: cutover_plan
+  roles: [assessable]
+  allowed_links:
+    references: [migration, deployment, stage_gate, runbook, assessable]
+  data_schema:
+    schema: schemas/CutoverPlan.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        planned_date: {from: section_body, after_heading: Planned Date, required: false}
+        state_before: {from: section_body, after_heading: State Before, required: true}
+        state_after: {from: section_body, after_heading: State After, required: true}
+        switch_steps: {from: section_body, after_heading: Switch Steps, required: false}
+        return_point: {from: section_body, after_heading: Return Point, required: true}
+        way_back_steps: {from: section_body, after_heading: Way Back Steps, required: true}
+        point_of_no_return: {from: section_body, after_heading: Point Of No Return, required: true}
+        new_system_writes: {from: section_body, after_heading: New System Writes, required: true}
+        invariants: {from: section_body, after_heading: Invariants, required: false}
 - name: cutover
   allowed_links:
-    references: [migration, deployment, rollback, stage_gate]
+    references: [migration, deployment, rollback, stage_gate, assessable]
+    follows: [cutover_plan]
   data_schema:
     schema: schemas/Cutover.json
   body_extraction:
@@ -757,7 +787,8 @@ object_types:
         invariants: {from: section_body, after_heading: Invariants, required: false}
 - name: rollback
   allowed_links:
-    references: [migration, deployment, cutover]
+    references: [migration, deployment, cutover, assessable]
+    follows: [cutover_plan]
   data_schema:
     schema: schemas/Rollback.json
   body_extraction:
@@ -775,7 +806,7 @@ object_types:
         invariants: {from: section_body, after_heading: Invariants, required: false}
 - name: retirement
   allowed_links:
-    references: [migration, deployment]
+    references: [migration, deployment, assessable]
   data_schema:
     schema: schemas/Retirement.json
   body_extraction:

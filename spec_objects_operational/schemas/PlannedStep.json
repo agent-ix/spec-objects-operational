@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PlannedStep.json",
+  "type": "object",
+  "properties": {
+    "order": {
+      "type": "string",
+      "pattern": "^[1-9]\\d*$"
+    },
+    "step": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    }
+  },
+  "required": [
+    "order",
+    "step"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One row of a plan's `## Switch Steps` or `## Way Back Steps` table. Rows with\na lower `order` are done first."
+}

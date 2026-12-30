@@ -1,0 +1,1 @@
+semantic.record-invalid: declaration record fails the resolved data schema at new_system_writes: "new_system_writes" is a required property

@@ -804,6 +804,49 @@ model StageGate {
   ...Record<never>;
 }
 
+/**
+ * One row of a plan's `## Switch Steps` or `## Way Back Steps` table. Rows with
+ * a lower `order` are done first.
+ */
+model PlannedStep {
+  @pattern("^[1-9]\\d*$")
+  order: string;
+
+  step: RecordText;
+  ...Record<never>;
+}
+
+/**
+ * A switch that is still ahead and the way back from it. It holds no approver,
+ * decision or proof: the switch and the return, once done or rehearsed, are a
+ * `Cutover` and a `Rollback` that name this plan.
+ */
+model CutoverPlan {
+  planned_date?: RecordDate;
+  state_before: RecordText;
+  state_after: RecordText;
+
+  @minItems(1)
+  switch_steps?: PlannedStep[];
+
+  /** The snapshot, version or state the way back returns to. */
+  return_point: RecordText;
+
+  @minItems(1)
+  way_back_steps: PlannedStep[];
+
+  /** The last moment or event at which the way back still works. */
+  point_of_no_return: RecordText;
+
+  /** What will happen to the writes made on the new system. */
+  new_system_writes: RecordText;
+
+  @minItems(1)
+  clauses?: ClauseRef[];
+
+  ...Record<never>;
+}
+
 /** A dated switch from one state to another, with the point to return to. */
 model Cutover {
   date: RecordDate;
