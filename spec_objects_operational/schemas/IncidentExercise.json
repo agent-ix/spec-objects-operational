@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IncidentExercise.json",
+  "type": "object",
+  "properties": {
+    "record_source": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillRecordSource.json"
+    },
+    "started": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateTime.json"
+    },
+    "ended": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateTime.json"
+    },
+    "result": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PassFail.json"
+    },
+    "scenario": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json",
+      "description": "What was played, in one line."
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillStep.json"
+      },
+      "minItems": 1
+    },
+    "corrective_actions": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/CorrectiveAction.json"
+      },
+      "minItems": 1
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ClauseRef.json"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "record_source",
+    "started",
+    "ended",
+    "result",
+    "scenario",
+    "steps"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One exercise of an incident plan. A passed exercise has every step passed; a\nfailed one states its corrective actions. A later exercise is a new record.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "passed"
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "then": {
+        "properties": {
+          "steps": {
+            "items": {
+              "properties": {
+                "result": {
+                  "const": "passed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "failed"
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "then": {
+        "required": [
+          "corrective_actions"
+        ]
+      }
+    }
+  ]
+}

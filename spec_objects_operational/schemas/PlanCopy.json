@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PlanCopy.json",
+  "type": "object",
+  "properties": {
+    "copy": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "kept_at": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    }
+  },
+  "required": [
+    "copy",
+    "kept_at"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One copy of a recovery plan and where it is kept (FR-019).\n\nReader rule JSON Schema cannot express: `kept_at` that is the address of a\ngoverned asset says that the copy is on that system; any other line is a\nplace outside the systems."
+}

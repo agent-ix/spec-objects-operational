@@ -106,7 +106,14 @@ fn the_recovery_corpus_passes_strict_validation_with_no_finding() {
 fn shipped_recovery_templates_validate_with_their_synthetic_links() {
     let copied = scratch("recovery-template-corpus");
     copy_tree(&corpus(), &copied);
-    for name in ["recovery_plan.md", "recovery_draft.md", "outage_cost.md"] {
+    for name in [
+        "recovery_plan.md",
+        "recovery_plan_continuity.md",
+        "recovery_draft.md",
+        "outage_cost.md",
+        "incident_plan.md",
+        "incident_exercise.md",
+    ] {
         fs::copy(
             root().join("spec_objects_operational/templates").join(name),
             copied.join("spec").join(name),
@@ -228,7 +235,7 @@ fn recovery_plan_and_outage_cost_extract_their_contract_fields() {
             "order": "1",
             "system": "ix://example-org/example-kb/AST-001",
             "owner": "ix://example-org/example-kb/PRN-001",
-            "stand_in": "ix://example-org/example-kb/PRN-001",
+            "stand_in": "ix://example-org/example-kb/POS-001",
             "expected_minutes": "45",
             "check": "Confirm the service health check passes."
         })
@@ -313,7 +320,7 @@ fn a_complete_recovery_plan_still_requires_every_link() {
         (
             "complete-plan-missing-stand-in-link",
             "recovery_plan.md",
-            "  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/POS-001\"}\n",
             "",
         ),
         (
@@ -323,6 +330,369 @@ fn a_complete_recovery_plan_still_requires_every_link() {
             "",
         ),
     ]);
+}
+
+const CONTINUITY: [&str; 5] = [
+    "manual_workarounds",
+    "workaround_steps",
+    "work_sites",
+    "minimum_staff",
+    "contacts",
+];
+
+/// The text of `document` from `## <heading>` up to the next section.
+fn section(document: &str, heading: &str) -> String {
+    let text = fs::read_to_string(corpus().join("spec").join(document)).expect("fixture");
+    let start = text.find(&format!("## {heading}\n")).expect("section");
+    let end = text[start + 3..]
+        .find("\n## ")
+        .map_or(text.len(), |end| start + 3 + end + 1);
+    text[start..end].to_string()
+}
+
+#[trace("FR-017-AC-1")]
+#[test]
+fn a_plan_states_how_a_process_goes_on_by_hand() {
+    let plan = record("continuity_plan.md");
+    let process = "ix://example-org/example-kb/PROC-001";
+    let role = "ix://example-org/example-kb/POS-001";
+    assert_eq!(
+        plan["manual_workarounds"],
+        json!([{
+            "process": process, "workaround": "Take orders on paper forms",
+            "lasts_minutes": "480", "last_tried": "2026-11-12", "result": "passed"
+        }])
+    );
+    assert_eq!(
+        plan["workaround_steps"][1],
+        json!({
+            "process": process, "order": "2", "role": role,
+            "step": "Enter the forms once the system is back."
+        })
+    );
+    assert_eq!(
+        plan["work_sites"],
+        json!([{
+            "process": process, "if_closed": "Main office",
+            "work_from": "The warehouse office"
+        }])
+    );
+    assert_eq!(
+        plan["minimum_staff"],
+        json!([{ "process": process, "role": role, "people": "2" }])
+    );
+    assert_eq!(
+        plan["contacts"][1],
+        json!({
+            "process": process, "contact": "Carrier",
+            "reason": "Is told that labels are written by hand",
+            "list_kept_at": "ix://example-org/example-kb/AST-001"
+        })
+    );
+}
+
+#[trace("FR-017-AC-2")]
+#[test]
+fn runbooks_plans_and_drafts_without_continuity_parts_stay_as_they_were() {
+    for document in ["runbook.md", "recovery_plan.md", "recovery_draft.md"] {
+        let found = record(document);
+        for key in CONTINUITY {
+            assert!(found.get(key).is_none(), "{document}: {key}");
+        }
+    }
+}
+
+#[trace("FR-017-AC-3")]
+#[test]
+fn each_continuity_part_stands_alone_but_a_workaround_needs_its_steps() {
+    let doc = "continuity_plan.md";
+    let headings = [
+        "Manual Workarounds",
+        "Workaround Steps",
+        "Work Sites",
+        "Minimum Staff",
+        "Contacts",
+    ];
+    let parts = headings.map(|heading| section(doc, heading));
+    for (index, heading) in headings.iter().enumerate() {
+        let run = changed("one-part", |spec| {
+            for (other, part) in parts.iter().enumerate() {
+                if other != index {
+                    replace(&spec.join(doc), part, "");
+                }
+            }
+        });
+        let alone = index > 1;
+        assert_eq!(run.success, alone, "{heading}: {}", run.findings.join("\n"));
+        assert_eq!(run.findings.is_empty(), alone, "{heading}");
+    }
+}
+
+#[trace("FR-017-AC-4")]
+#[test]
+fn a_continuity_value_that_says_nothing_is_refused() {
+    let doc = "continuity_plan.md";
+    let process = "ix://example-org/example-kb/PROC-001";
+    let tried = "| 480 | 2026-11-12 | passed |";
+    let refused: Vec<(&str, String, String)> = [
+        ("no-duration", "| 0 | 2026-11-12 | passed |"),
+        ("part-duration", "| 1.5 | 2026-11-12 | passed |"),
+        ("text-duration", "| a day | 2026-11-12 | passed |"),
+        ("tried-not-tried", "| 480 | 2026-11-12 | not-tried |"),
+        ("never-passed", "| 480 | never | passed |"),
+        ("unknown-result", "| 480 | 2026-11-12 | fine |"),
+        ("month-13", "| 480 | 2026-13-12 | passed |"),
+        ("empty-date", "| 480 | | passed |"),
+    ]
+    .map(|(label, to)| (label, tried.to_string(), to.to_string()))
+    .into_iter()
+    .chain([
+        (
+            "nobody",
+            "POS-001 | 2 |".to_string(),
+            "POS-001 | 0 |".to_string(),
+        ),
+        (
+            "role-by-name",
+            "| ix://example-org/example-kb/POS-001 | 2 |".to_string(),
+            "| The order clerk | 2 |".to_string(),
+        ),
+        (
+            "process-by-name",
+            format!("| {process} | Main office |"),
+            "| Orders | Main office |".to_string(),
+        ),
+        (
+            "no-list",
+            "| Printed list in the warehouse office |".to_string(),
+            "| |".to_string(),
+        ),
+        (
+            "no-step",
+            "| 1 | Hand out the numbered paper forms. |".to_string(),
+            "| 1 | |".to_string(),
+        ),
+    ])
+    .collect();
+    let cases: Vec<(&str, &str, &str, &str)> = refused
+        .iter()
+        .map(|(label, from, to)| (*label, doc, from.as_str(), to.as_str()))
+        .collect();
+    assert_each_refused(&cases);
+    assert_each_accepted(&[
+        ("never-tried", doc, tried, "| 480 | never | not-tried |"),
+        (
+            "tried-and-failed",
+            doc,
+            tried,
+            "| 480 | 2026-11-12 | failed |",
+        ),
+    ]);
+}
+
+#[trace("FR-017-AC-5")]
+#[test]
+fn an_ordinary_runbook_has_no_continuity_parts() {
+    let contacts = section("continuity_plan.md", "Contacts");
+    let run = changed("ordinary-runbook-contacts", |spec| {
+        let runbook = spec.join("runbook.md");
+        let text = fs::read_to_string(&runbook).expect("runbook");
+        fs::write(&runbook, format!("{text}\n{contacts}")).expect("runbook");
+    });
+    assert!(
+        !run.success && run.findings.iter().any(|line| line.contains("runbook.md")),
+        "{}",
+        run.findings.join("\n")
+    );
+}
+
+#[trace("FR-017-AC-6")]
+#[test]
+fn a_plan_continues_processes_only() {
+    assert_each_refused(&[(
+        "continues-a-system",
+        "continuity_plan.md",
+        "{type: continues, target: \"ix://example-org/example-kb/PROC-001\"}",
+        "{type: continues, target: \"ix://example-org/example-kb/AST-001\"}",
+    )]);
+}
+
+#[trace("FR-018-AC-1")]
+#[test]
+fn an_incident_plan_and_its_exercise_extract_their_rows() {
+    let plan = record("incident_plan.md");
+    let (person, role) = (
+        "ix://example-org/example-kb/PRN-001",
+        "ix://example-org/example-kb/POS-001",
+    );
+    assert_eq!(plan["version"], "1.0");
+    assert_eq!(
+        plan["duties"][0],
+        json!({"duty": "declare", "role": role, "stand_in": person})
+    );
+    assert_eq!(plan["duties"].as_array().map(Vec::len), Some(4));
+    assert_eq!(
+        plan["reporting_regimes"],
+        json!([{
+            "regime": "nis2-significant-incident",
+            "applies_because": "The example organization runs an essential service."
+        }])
+    );
+    let exercise = record("incident_exercise.md");
+    assert_eq!(exercise["result"], "failed");
+    assert_eq!(exercise["steps"][2]["result"], "failed");
+    assert_eq!(
+        exercise["corrective_actions"][0]["reference"],
+        json!("TASK-31")
+    );
+    assert!(
+        exercise["scenario"]
+            .as_str()
+            .is_some_and(|text| text.starts_with("The example system stops"))
+    );
+}
+
+#[trace("FR-018-AC-2")]
+#[test]
+fn an_incident_plan_says_who_for_which_system_and_no_deadline() {
+    let doc = "incident_plan.md";
+    assert_each_refused(&[
+        (
+            "plan-for-no-system",
+            doc,
+            "  - {type: responds_for, target: \"ix://example-org/example-kb/AST-001\"}\n",
+            "",
+        ),
+        (
+            "plan-without-hand-over",
+            doc,
+            "  - {type: hands_over_to, target: \"ix://example-org/example-kb/RUN-REC-001\"}\n",
+            "",
+        ),
+        ("unknown-duty", doc, "| declare |", "| shout |"),
+        (
+            "role-by-name",
+            doc,
+            "| declare | ix://example-org/example-kb/POS-001 |",
+            "| declare | the clerk |",
+        ),
+        (
+            "stand-in-by-name",
+            doc,
+            "| ix://example-org/example-kb/PRN-001 |\n| decide",
+            "| somebody |\n| decide",
+        ),
+        (
+            "deadline-typed-again",
+            doc,
+            "| Regime | Applies Because |\n|---|---|\n| nis2-significant-incident |",
+            "| Regime | Due | Applies Because |\n|---|---|---|\n| nis2-significant-incident | 24 hours |",
+        ),
+    ]);
+    assert_each_accepted(&[
+        (
+            "nobody-stands-in",
+            doc,
+            "| ix://example-org/example-kb/PRN-001 |\n| decide",
+            "| none |\n| decide",
+        ),
+        ("no-regime", doc, &section(doc, "Reporting Regimes"), ""),
+    ]);
+}
+
+#[trace("FR-018-AC-3")]
+#[test]
+fn an_exercise_cannot_read_as_passed_while_a_step_failed() {
+    let doc = "incident_exercise.md";
+    assert_each_refused(&[
+        (
+            "passed-with-a-failed-step",
+            doc,
+            "result: failed",
+            "result: passed",
+        ),
+        (
+            "failed-without-an-action",
+            doc,
+            &section(doc, "Corrective Actions"),
+            "",
+        ),
+        (
+            "ends-before-it-starts",
+            doc,
+            "ended: 2026-12-03T10:30:00Z",
+            "ended: 2026-12-03T08:30:00Z",
+        ),
+        (
+            "nobody-took-part",
+            doc,
+            "  - {type: took_part, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: took_part, target: \"ix://example-org/example-kb/POS-001\"}\n",
+            "",
+        ),
+        (
+            "no-scenario",
+            doc,
+            "scenario: \"The example system stops at nine on a working day, and a customer reports it first\"
+",
+            "",
+        ),
+    ]);
+    let passed = changed("every-step-passed", |spec| {
+        let exercise = spec.join(doc);
+        replace(&exercise, "result: failed", "result: passed");
+        replace(&exercise, "| failed |", "| passed |");
+        replace(&exercise, &section(doc, "Corrective Actions"), "");
+    });
+    assert!(
+        passed.success && passed.findings.is_empty(),
+        "{}",
+        passed.findings.join("\n")
+    );
+}
+
+#[trace("FR-019-AC-1", "FR-019-AC-2")]
+#[test]
+fn a_plan_says_where_its_copies_and_the_backup_key_are() {
+    let copy = |copy: &str, kept: &str| json!({ "copy": copy, "kept_at": kept });
+    assert_eq!(
+        record("recovery_plan.md")["plan_copies"],
+        json!([
+            copy("Printed", "The safe in the main office"),
+            copy("File", "ix://example-org/example-kb/AST-001"),
+        ])
+    );
+    assert!(record("runbook.md").get("plan_copies").is_none());
+    let doc = "recovery_plan.md";
+    assert_each_accepted(&[
+        ("no-copies", doc, &section(doc, "Plan Copies"), ""),
+        (
+            "key-on-a-system",
+            "backup.md",
+            &section("backup.md", "Key Held At"),
+            "## Key Held At\n\n`ix://example-org/example-kb/AST-002`\n",
+        ),
+    ]);
+    assert_each_refused(&[
+        (
+            "copy-nowhere",
+            doc,
+            "| Printed | The safe in the main office |",
+            "| Printed | |",
+        ),
+        (
+            "copies-without-place",
+            doc,
+            "| Copy | Kept At |",
+            "| Copy | Note |",
+        ),
+    ]);
+    let copies = section(doc, "Plan Copies");
+    let ordinary = changed("ordinary-runbook-copies", |spec| {
+        let runbook = spec.join("runbook.md");
+        let text = fs::read_to_string(&runbook).expect("runbook");
+        fs::write(&runbook, format!("{text}\n{copies}")).expect("runbook");
+    });
+    assert!(!ordinary.success, "only a plan has copies");
 }
 
 #[trace("FR-013-AC-2")]
@@ -382,7 +752,7 @@ fn required_outage_horizons_and_relationships_and_amount_pairs_are_enforced() {
         (
             "recovery-plan-requires-graph-links",
             "recovery_plan.md",
-            "relationships:\n  - {type: plans_for, target: \"ix://example-org/example-kb/RTG-001\"}\n  - {type: recovery_step_for, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: step_owned_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: authorized_to_start, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: approved_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "relationships:\n  - {type: plans_for, target: \"ix://example-org/example-kb/RTG-001\"}\n  - {type: recovery_step_for, target: \"ix://example-org/example-kb/AST-001\"}\n  - {type: step_owned_by, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/POS-001\"}\n  - {type: authorized_to_start, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: approved_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
             "",
         ),
         (
@@ -412,7 +782,7 @@ fn required_outage_horizons_and_relationships_and_amount_pairs_are_enforced() {
         (
             "recovery-plan-missing-stand-in-link",
             "recovery_plan.md",
-            "  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/PRN-001\"}\n",
+            "  - {type: step_stand_in_by, target: \"ix://example-org/example-kb/POS-001\"}\n",
             "",
         ),
         (

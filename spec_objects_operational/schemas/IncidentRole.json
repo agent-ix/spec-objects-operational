@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IncidentRole.json",
+  "type": "object",
+  "properties": {
+    "duty": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IncidentDuty.json"
+    },
+    "role": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "stand_in": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/StandInAddress.json"
+    }
+  },
+  "required": [
+    "duty",
+    "role",
+    "stand_in"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One duty, the role that has it and the role that stands in."
+}

@@ -10,7 +10,8 @@ version: "draft-1"
      schemas. Missing plans_for, recovery_step_for, step_owned_by,
      step_stand_in_by and authorized_to_start links remain missing; a reader
      must not guess them. This form is not a complete recovery plan and is
-     never counted as one. -->
+     never counted as one. The `ix://` addresses are examples: write those of
+     your own records, since validation refuses an address that names none. -->
 # [RUN-DRAFT-001] ExampleSystemRecoveryDraft
 
 ## Steps

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/ContinuityContact.json",
+  "type": "object",
+  "properties": {
+    "process": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "contact": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "reason": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "list_kept_at": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    }
+  },
+  "required": [
+    "process",
+    "contact",
+    "reason",
+    "list_kept_at"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Who to contact for a process, and where that list is kept.\n\nReader rule JSON Schema cannot express (FR-017): `list_kept_at` that is the\naddress of a governed asset says that the list is on that system; any other\nline is a place outside the systems."
+}

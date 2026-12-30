@@ -320,7 +320,6 @@ fn one_query_from_a_system_returns_what_runs_it() {
 fn an_alert_names_who_gets_it_and_what_it_is_about() {
     for recipient in ["PRN-001", "POS-001", "TEAM-001", "UNT-001"] {
         strict(recipient, |spec| {
-            write_stub(spec, "POS-001", "position");
             let alert = spec.join("alert.md");
             replace(
                 &alert,

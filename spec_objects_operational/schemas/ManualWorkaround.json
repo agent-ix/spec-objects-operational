@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/ManualWorkaround.json",
+  "type": "object",
+  "properties": {
+    "process": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "workaround": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "lasts_minutes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PositiveMinutesText.json"
+    },
+    "last_tried": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LastTried.json"
+    },
+    "result": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/WorkaroundResult.json"
+    }
+  },
+  "required": [
+    "process",
+    "workaround",
+    "lasts_minutes",
+    "last_tried",
+    "result"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "How one process goes on by hand while its systems are down. `never` stands\nwith `not-tried` only, and a date with the result of that try.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "last_tried": {
+            "const": "never"
+          }
+        },
+        "required": [
+          "last_tried"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "const": "not-tried"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "result": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

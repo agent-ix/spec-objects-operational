@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IncidentDuty.json",
+  "type": "string",
+  "enum": [
+    "declare",
+    "decide",
+    "tell-customers",
+    "tell-authorities",
+    "tell-suppliers",
+    "tell-staff"
+  ],
+  "description": "What somebody has to do when an incident happens."
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/StandInAddress.json",
+  "type": "string",
+  "pattern": "^(none|ix://[^\\s|]+)$",
+  "description": "The address of a record, or `none` when nobody stands in."
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IncidentExerciseFrontmatter.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "incident_exercise"
+    },
+    "object": {
+      "type": "string",
+      "const": "incident_exercise"
+    },
+    "record_source": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/DrillRecordSource.json"
+    },
+    "started": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateTime.json"
+    },
+    "ended": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/UtcDateTime.json"
+    },
+    "result": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PassFail.json"
+    },
+    "scenario": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/AuthoredLink.json"
+      },
+      "description": "Exactly one `exercises` and at least one `took_part`.",
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "exercises"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "took_part"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "object",
+    "record_source",
+    "started",
+    "ended",
+    "result",
+    "scenario",
+    "relationships"
+  ],
+  "description": "Frontmatter Quire reads for an incident exercise before extraction."
+}

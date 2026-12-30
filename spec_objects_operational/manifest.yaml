@@ -27,6 +27,8 @@ semantic:
   - backup
   - recovery_drill
   - outage_cost
+  - incident_plan
+  - incident_exercise
   imports: {}
   targets: [json-schema, markdown]
   mappings: [typed-table, sysml-fence, ocl-clause, record-sections, relationships, located-relationships]
@@ -97,6 +99,11 @@ edge_types:
   step_owned_by: {description: "The actor accountable for a recovery step.", category: governance}
   step_stand_in_by: {description: "The stand-in actor for a recovery step.", category: governance}
   authorized_to_start: {description: "The actor authorized to start a recovery plan.", category: governance}
+  continues: {description: "The process a recovery plan keeps going while its systems are down.", category: traceability}
+  responds_for: {description: "The system an incident plan is for.", category: traceability}
+  hands_over_to: {description: "The recovery plan an incident plan hands over to.", category: traceability}
+  exercises: {description: "The incident plan an exercise tried.", category: traceability}
+  took_part: {description: "Who took part in an exercise.", category: governance}
   assesses_outage_for: {description: "The governed system whose outage impacts are assessed.", category: traceability}
   assessed_by: {description: "The actor who assessed outage impacts.", category: governance}
   supported_by: {description: "The outage-cost assessment that informs a recovery target.", category: traceability}
@@ -260,6 +267,11 @@ traceability:
     field: ended
     at_most: {time: validity_interval.start}
     check: drill-clock-order
+  - name: exercise-starts-before-it-ends
+    from: [incident_exercise]
+    field: started
+    at_most: {time: ended}
+    check: exercise-clock-order
   row_order:
   - name: restore-order-follows-dependencies
     from: [runbook]
@@ -490,6 +502,7 @@ object_types:
     step_stand_in_by: [principal, position, team, organizational_unit]
     authorized_to_start: [principal, position, team, organizational_unit]
     approved_by: [principal, position, team, organizational_unit]
+    continues: [process]
   data_schema:
     schema: schemas/Runbook.json
   body_extraction:
@@ -524,6 +537,56 @@ object_types:
           required: false
           assert:
             columns: [Approved By, Approved Version, Approved At]
+            min_rows: 1
+        # FR-019: where people find the plan while its systems are down.
+        plan_copies:
+          from: table_row
+          under_section: Plan Copies
+          multiple: true
+          required: false
+          assert:
+            columns: [Copy, Kept At]
+            min_rows: 1
+        # FR-017: how each critical process goes on until its systems are back.
+        manual_workarounds:
+          from: table_row
+          under_section: Manual Workarounds
+          multiple: true
+          required: false
+          assert:
+            columns: [Process, Workaround, Lasts Minutes, Last Tried, Result]
+            min_rows: 1
+        workaround_steps:
+          from: table_row
+          under_section: Workaround Steps
+          multiple: true
+          required: false
+          assert:
+            columns: [Process, Order, Step, Role]
+            min_rows: 1
+        work_sites:
+          from: table_row
+          under_section: Work Sites
+          multiple: true
+          required: false
+          assert:
+            columns: [Process, If Closed, Work From]
+            min_rows: 1
+        minimum_staff:
+          from: table_row
+          under_section: Minimum Staff
+          multiple: true
+          required: false
+          assert:
+            columns: [Process, Role, People]
+            min_rows: 1
+        contacts:
+          from: table_row
+          under_section: Contacts
+          multiple: true
+          required: false
+          assert:
+            columns: [Process, Contact, Reason, List Kept At]
             min_rows: 1
         steps:
           from: section_body
@@ -969,6 +1032,60 @@ object_types:
         measured_data_loss_minutes: {from: frontmatter_field, path: [measured_data_loss_minutes], required: true}
         validity_interval: {from: frontmatter_field, path: [validity_interval], required: true}
         restored_release_commit: {from: frontmatter_field, path: [restored_release_commit], required: false}
+        steps: {from: section_body, after_heading: Steps, required: true}
+        corrective_actions: {from: section_body, after_heading: Corrective Actions, required: false}
+        invariants: {from: section_body, after_heading: Invariants, required: false}
+
+# FR-018: who does what when an incident happens, and an exercise that tried it.
+- name: incident_plan
+  frontmatter_schema_ref: schemas/IncidentPlanFrontmatter.json
+  allowed_links:
+    responds_for: [governed_asset]
+    hands_over_to: [runbook]
+  data_schema:
+    schema: schemas/IncidentPlan.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        version: {from: frontmatter_field, path: [version], required: false}
+        duties:
+          from: table_row
+          under_section: Duties
+          multiple: true
+          required: true
+          assert:
+            columns: [Duty, Role, Stand-in]
+            min_rows: 1
+        reporting_regimes:
+          from: table_row
+          under_section: Reporting Regimes
+          multiple: true
+          required: false
+          assert:
+            columns: [Regime, Applies Because]
+            min_rows: 1
+        invariants: {from: section_body, after_heading: Invariants, required: false}
+- name: incident_exercise
+  frontmatter_schema_ref: schemas/IncidentExerciseFrontmatter.json
+  allowed_links:
+    exercises: [incident_plan]
+    took_part: [principal, position, team, organizational_unit]
+  data_schema:
+    schema: schemas/IncidentExercise.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id004
+        title: *id005
+        type: *id006
+        record_source: {from: frontmatter_field, path: [record_source], required: true}
+        started: {from: frontmatter_field, path: [started], required: true}
+        ended: {from: frontmatter_field, path: [ended], required: true}
+        result: {from: frontmatter_field, path: [result], required: true}
+        scenario: {from: frontmatter_field, path: [scenario], required: true}
         steps: {from: section_body, after_heading: Steps, required: true}
         corrective_actions: {from: section_body, after_heading: Corrective Actions, required: false}
         invariants: {from: section_body, after_heading: Invariants, required: false}

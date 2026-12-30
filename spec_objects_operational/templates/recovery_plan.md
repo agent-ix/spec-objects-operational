@@ -9,7 +9,7 @@ relationships:
   - {type: plans_for, target: "ix://example-org/example-kb/RTG-001"}
   - {type: recovery_step_for, target: "ix://example-org/example-kb/AST-001"}
   - {type: step_owned_by, target: "ix://example-org/example-kb/PRN-001"}
-  - {type: step_stand_in_by, target: "ix://example-org/example-kb/PRN-001"}
+  - {type: step_stand_in_by, target: "ix://example-org/example-kb/POS-001"}
   - {type: authorized_to_start, target: "ix://example-org/example-kb/PRN-001"}
   - {type: approved_by, target: "ix://example-org/example-kb/PRN-001"}
 ---
@@ -32,7 +32,14 @@ relationships:
 
 | Order | System | Owner | Stand-in | Expected Minutes | Check |
 |---|---|---|---|---:|---|
-| 1 | ix://example-org/example-kb/AST-001 | ix://example-org/example-kb/PRN-001 | ix://example-org/example-kb/PRN-001 | 45 | Confirm the service health check passes. |
+| 1 | ix://example-org/example-kb/AST-001 | ix://example-org/example-kb/PRN-001 | ix://example-org/example-kb/POS-001 | 45 | Confirm the service health check passes. |
+
+## Plan Copies
+
+| Copy | Kept At |
+|---|---|
+| Printed | The safe in the main office |
+| File | ix://example-org/example-kb/AST-001 |
 
 ## Recovery Authorization
 
