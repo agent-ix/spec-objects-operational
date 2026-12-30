@@ -35,7 +35,7 @@ fn every_template_validates_with_no_error() {
         .collect();
     templates.sort();
     let exported = exports();
-    assert_eq!(exported.len(), 18, "{exported:?}");
+    assert_eq!(exported.len(), 20, "{exported:?}");
     for name in &exported {
         assert!(
             dir.join(format!("{name}.md")).is_file(),
@@ -54,6 +54,8 @@ fn every_template_validates_with_no_error() {
                     | "recovery_plan_continuity.md"
                     | "recovery_draft.md"
                     | "outage_cost.md"
+                    | "incident_plan.md"
+                    | "incident_exercise.md"
             )
         ) {
             continue;

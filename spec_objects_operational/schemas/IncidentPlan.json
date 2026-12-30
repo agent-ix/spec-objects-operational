@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IncidentPlan.json",
+  "type": "object",
+  "properties": {
+    "version": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PlanVersion.json"
+    },
+    "duties": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IncidentRole.json"
+      },
+      "minItems": 1
+    },
+    "reporting_regimes": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IncidentRegime.json"
+      },
+      "minItems": 1
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ClauseRef.json"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "duties"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Who does what when an incident happens, decided beforehand (FR-018)."
+}

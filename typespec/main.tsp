@@ -1262,6 +1262,139 @@ model RecoveryDrill {
   ...Record<never>;
 }
 
+/** What somebody has to do when an incident happens. */
+enum IncidentDuty {
+  declare,
+  decide,
+  `tell-customers`,
+  `tell-authorities`,
+  `tell-suppliers`,
+  `tell-staff`,
+}
+
+/** The address of a record, or `none` when nobody stands in. */
+@pattern("^(none|ix://[^\\s|]+)$")
+scalar StandInAddress extends string;
+
+/** One duty, the role that has it and the role that stands in. */
+model IncidentRole {
+  duty: IncidentDuty;
+  role: SemanticId;
+  stand_in: StandInAddress;
+  ...Record<never>;
+}
+
+/**
+ * A reporting regime that can apply. `regime` is the key that a clause pack
+ * gives it, or `none`. The pack holds the stages, recipients and deadlines, and
+ * the plan repeats none of them.
+ */
+model IncidentRegime {
+  regime: LineText;
+  applies_because: LineText;
+  ...Record<never>;
+}
+
+/** Who does what when an incident happens, decided beforehand (FR-018). */
+model IncidentPlan {
+  version?: PlanVersion;
+
+  @minItems(1)
+  duties: IncidentRole[];
+
+  @minItems(1)
+  reporting_regimes?: IncidentRegime[];
+
+  @minItems(1)
+  clauses?: ClauseRef[];
+
+  ...Record<never>;
+}
+
+/**
+ * One exercise of an incident plan. A passed exercise has every step passed; a
+ * failed one states its corrective actions. A later exercise is a new record.
+ */
+@extension(
+  "allOf",
+  #[
+    #{
+      `if`: #{ properties: #{ result: #{ `const`: "passed" } }, required: #["result"] },
+      `then`: #{
+        properties: #{
+          steps: #{ items: #{ properties: #{ result: #{ `const`: "passed" } } } },
+        },
+      },
+    },
+    #{
+      `if`: #{ properties: #{ result: #{ `const`: "failed" } }, required: #["result"] },
+      `then`: #{ required: #["corrective_actions"] },
+    }
+  ]
+)
+model IncidentExercise {
+  record_source: DrillRecordSource;
+  started: UtcDateTime;
+  ended: UtcDateTime;
+  result: PassFail;
+
+  /** What was played, in one line. */
+  scenario: LineText;
+
+  @minItems(1)
+  steps: DrillStep[];
+
+  @minItems(1)
+  corrective_actions?: CorrectiveAction[];
+
+  @minItems(1)
+  clauses?: ClauseRef[];
+
+  ...Record<never>;
+}
+
+/** Frontmatter Quire reads for an incident plan before extraction. */
+model IncidentPlanFrontmatter {
+  type?: "incident_plan";
+  object: "incident_plan";
+  version?: PlanVersion;
+
+  /** At least one `responds_for` and one `hands_over_to`. */
+  @extension(
+    "allOf",
+    #[
+      #{ contains: #{ properties: #{ `type`: #{ `const`: "responds_for" } }, required: #["type"] } },
+      #{ contains: #{ properties: #{ `type`: #{ `const`: "hands_over_to" } }, required: #["type"] } }
+    ]
+  )
+  relationships: AuthoredLink[];
+}
+
+/** Frontmatter Quire reads for an incident exercise before extraction. */
+model IncidentExerciseFrontmatter {
+  type?: "incident_exercise";
+  object: "incident_exercise";
+  record_source: DrillRecordSource;
+  started: UtcDateTime;
+  ended: UtcDateTime;
+  result: PassFail;
+  scenario: LineText;
+
+  /** Exactly one `exercises` and at least one `took_part`. */
+  @extension(
+    "allOf",
+    #[
+      #{
+        contains: #{ properties: #{ `type`: #{ `const`: "exercises" } }, required: #["type"] },
+        minContains: 1,
+        maxContains: 1,
+      },
+      #{ contains: #{ properties: #{ `type`: #{ `const`: "took_part" } }, required: #["type"] } }
+    ]
+  )
+  relationships: AuthoredLink[];
+}
+
 /** Frontmatter Quire reads for a recovery target before extraction. */
 model RecoveryTargetFrontmatter {
   type?: "recovery_target";

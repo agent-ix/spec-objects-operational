@@ -111,6 +111,8 @@ fn shipped_recovery_templates_validate_with_their_synthetic_links() {
         "recovery_plan_continuity.md",
         "recovery_draft.md",
         "outage_cost.md",
+        "incident_plan.md",
+        "incident_exercise.md",
     ] {
         fs::copy(
             root().join("spec_objects_operational/templates").join(name),
@@ -513,6 +515,139 @@ fn a_plan_continues_processes_only() {
         "{type: continues, target: \"ix://example-org/example-kb/PROC-001\"}",
         "{type: continues, target: \"ix://example-org/example-kb/AST-001\"}",
     )]);
+}
+
+#[trace("FR-018-AC-1")]
+#[test]
+fn an_incident_plan_and_its_exercise_extract_their_rows() {
+    let plan = record("incident_plan.md");
+    let (person, role) = (
+        "ix://example-org/example-kb/PRN-001",
+        "ix://example-org/example-kb/POS-001",
+    );
+    assert_eq!(plan["version"], "1.0");
+    assert_eq!(
+        plan["duties"][0],
+        json!({"duty": "declare", "role": role, "stand_in": person})
+    );
+    assert_eq!(plan["duties"].as_array().map(Vec::len), Some(4));
+    assert_eq!(
+        plan["reporting_regimes"],
+        json!([{
+            "regime": "nis2-significant-incident",
+            "applies_because": "The example organization runs an essential service."
+        }])
+    );
+    let exercise = record("incident_exercise.md");
+    assert_eq!(exercise["result"], "failed");
+    assert_eq!(exercise["steps"][2]["result"], "failed");
+    assert_eq!(
+        exercise["corrective_actions"][0]["reference"],
+        json!("TASK-31")
+    );
+    assert!(
+        exercise["scenario"]
+            .as_str()
+            .is_some_and(|text| text.starts_with("The example system stops"))
+    );
+}
+
+#[trace("FR-018-AC-2")]
+#[test]
+fn an_incident_plan_says_who_for_which_system_and_no_deadline() {
+    let doc = "incident_plan.md";
+    assert_each_refused(&[
+        (
+            "plan-for-no-system",
+            doc,
+            "  - {type: responds_for, target: \"ix://example-org/example-kb/AST-001\"}\n",
+            "",
+        ),
+        (
+            "plan-without-hand-over",
+            doc,
+            "  - {type: hands_over_to, target: \"ix://example-org/example-kb/RUN-REC-001\"}\n",
+            "",
+        ),
+        ("unknown-duty", doc, "| declare |", "| shout |"),
+        (
+            "role-by-name",
+            doc,
+            "| declare | ix://example-org/example-kb/POS-001 |",
+            "| declare | the clerk |",
+        ),
+        (
+            "stand-in-by-name",
+            doc,
+            "| ix://example-org/example-kb/PRN-001 |\n| decide",
+            "| somebody |\n| decide",
+        ),
+        (
+            "deadline-typed-again",
+            doc,
+            "| Regime | Applies Because |\n|---|---|\n| nis2-significant-incident |",
+            "| Regime | Due | Applies Because |\n|---|---|---|\n| nis2-significant-incident | 24 hours |",
+        ),
+    ]);
+    assert_each_accepted(&[
+        (
+            "nobody-stands-in",
+            doc,
+            "| ix://example-org/example-kb/PRN-001 |\n| decide",
+            "| none |\n| decide",
+        ),
+        ("no-regime", doc, &section(doc, "Reporting Regimes"), ""),
+    ]);
+}
+
+#[trace("FR-018-AC-3")]
+#[test]
+fn an_exercise_cannot_read_as_passed_while_a_step_failed() {
+    let doc = "incident_exercise.md";
+    assert_each_refused(&[
+        (
+            "passed-with-a-failed-step",
+            doc,
+            "result: failed",
+            "result: passed",
+        ),
+        (
+            "failed-without-an-action",
+            doc,
+            &section(doc, "Corrective Actions"),
+            "",
+        ),
+        (
+            "ends-before-it-starts",
+            doc,
+            "ended: 2026-12-03T10:30:00Z",
+            "ended: 2026-12-03T08:30:00Z",
+        ),
+        (
+            "nobody-took-part",
+            doc,
+            "  - {type: took_part, target: \"ix://example-org/example-kb/PRN-001\"}\n  - {type: took_part, target: \"ix://example-org/example-kb/POS-001\"}\n",
+            "",
+        ),
+        (
+            "no-scenario",
+            doc,
+            "scenario: \"The example system stops at nine on a working day, and a customer reports it first\"
+",
+            "",
+        ),
+    ]);
+    let passed = changed("every-step-passed", |spec| {
+        let exercise = spec.join(doc);
+        replace(&exercise, "result: failed", "result: passed");
+        replace(&exercise, "| failed |", "| passed |");
+        replace(&exercise, &section(doc, "Corrective Actions"), "");
+    });
+    assert!(
+        passed.success && passed.findings.is_empty(),
+        "{}",
+        passed.findings.join("\n")
+    );
 }
 
 #[trace("FR-013-AC-2")]

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IncidentPlanFrontmatter.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "incident_plan"
+    },
+    "object": {
+      "type": "string",
+      "const": "incident_plan"
+    },
+    "version": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PlanVersion.json"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/AuthoredLink.json"
+      },
+      "description": "At least one `responds_for` and one `hands_over_to`.",
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "responds_for"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "type": {
+                "const": "hands_over_to"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "object",
+    "relationships"
+  ],
+  "description": "Frontmatter Quire reads for an incident plan before extraction."
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/IncidentRegime.json",
+  "type": "object",
+  "properties": {
+    "regime": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    },
+    "applies_because": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/LineText.json"
+    }
+  },
+  "required": [
+    "regime",
+    "applies_because"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A reporting regime that can apply. `regime` is the key that a clause pack\ngives it, or `none`. The pack holds the stages, recipients and deadlines, and\nthe plan repeats none of them."
+}
