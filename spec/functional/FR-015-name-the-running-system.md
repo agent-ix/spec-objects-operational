@@ -39,16 +39,17 @@ to come back. Only an asset that runs can be measured, deployed or set.
 - An asset runs when its `asset_kind` is `system`, `service`, `hardware`,
   `endpoint`, `environment` or `supplier-service`. A `repository` and a `dataset`
   do not run.
-- If one of the four records names governed assets and none of them runs, then the
-  module SHALL report the record as an error, naming each asset and its kind. An
-  asset with a kind outside the vocabulary does not run.
-- One asset that runs is enough: a record that names one asset that runs and one
-  that does not is not reported.
+- If one of the four records names a governed asset that does not run, then the
+  module SHALL report the record as an error, once for each such asset, naming the
+  asset and its kind. An asset with a kind outside the vocabulary does not run. An
+  asset that runs, named beside it, does not hide it.
 - A link to a type that carries the role, such as an API endpoint, a queue or a
   port, SHALL NOT be reported by the check.
 - The links are optional. A record with none is not reported.
 - The module loads without the governance module. The check then matches nothing,
   as those of FR-011 do.
+- The check needs an engine whose required relations have `every`; an engine
+  without it refuses the manifest.
 
 ## Acceptance Criteria
 
@@ -56,8 +57,9 @@ to come back. Only an asset that runs can be measured, deployed or set.
 |----|----------|--------------|
 | FR-015-AC-1 | An SLI, an SLO, a deployment and a configuration that name an asset of each kind that runs validate under strict Quire validation. | Test |
 | FR-015-AC-2 | Each of the four that names only a repository, a dataset or an asset of an unknown kind is refused, with and without `--strict`. | Test |
-| FR-015-AC-3 | Each of the four that names an endpoint declaration of another module validates, alone and beside a system; one that names a repository and no system beside the endpoint is refused. | Test |
+| FR-015-AC-3 | Each of the four that names an endpoint declaration of another module validates, alone and beside a system; one that names a repository beside the endpoint is refused. | Test |
 | FR-015-AC-4 | One path query from a system returns its SLI, SLO, deployment, configuration, backup and recovery target. | Test |
+| FR-015-AC-5 | Each of the four that names a system and a dataset is refused with one finding, on the record, that names the dataset and its kind and not the system. | Test |
 
 ## Dependencies
 

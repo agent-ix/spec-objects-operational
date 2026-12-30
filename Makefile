@@ -50,7 +50,7 @@ test:
 
 .PHONY: test-governance
 test-governance:
-	@test -d "$(MODULES_DIR)/spec-objects-governance" || { echo "set MODULES_DIR to a directory holding spec-objects-governance 0.2.1 or later and the modules it depends on"; exit 1; }
+	@test -d "$(MODULES_DIR)/spec-objects-governance" || { echo "set MODULES_DIR to a directory holding a spec-objects-governance later than 0.4.0 and the modules it depends on"; exit 1; }
 	MODULES_DIR="$(MODULES_DIR)" $(CARGO) test --locked --test recovery -- --include-ignored --test-threads=4
 
 .PHONY: lint

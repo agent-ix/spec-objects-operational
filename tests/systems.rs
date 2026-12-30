@@ -205,6 +205,24 @@ fn a_link_to_an_endpoint_is_as_before() {
     run.assert_only(&RECORDS.map(|(document, _)| (document, "asset-does-not-run")));
 }
 
+#[trace("FR-015-AC-5")]
+#[test]
+fn an_asset_that_runs_does_not_hide_one_that_does_not() {
+    for (document, verb) in RECORDS {
+        let run = validate(verb, &[], |spec| {
+            add_links(&spec.join(document), &[(verb, SYSTEM), (verb, DATASET)]);
+        });
+        assert!(!run.success, "{verb}");
+        run.assert_only(&[(document, "asset-does-not-run")]);
+        let finding = &run.findings[0];
+        assert!(
+            finding.contains(DATASET) && finding.contains("'dataset'"),
+            "{finding}"
+        );
+        assert!(!finding.contains(SYSTEM), "{finding}");
+    }
+}
+
 fn git(dir: &Path, args: &[&str]) -> String {
     let output = Command::new("git")
         .current_dir(dir)
@@ -447,6 +465,15 @@ fn a_backup_kept_where_its_key_is_backed_up_is_reported() {
             assert!(run.findings[0].contains(named), "{}", run.findings[0]);
         }
     }
+    // A second backup of the key, kept elsewhere, does not change that.
+    let run = strict("key-elsewhere-too", |spec| {
+        let second = spec.join("backup-key-elsewhere.md");
+        fs::copy(spec.join("backup-key.md"), &second).expect("copy");
+        replace(&second, "id: BKP-002", "id: BKP-003");
+        replace(&second, "example-kb/AST-012", "example-kb/AST-011");
+        add_links(&spec.join("backup.md"), &[key, ("kept_at", "AST-012")]);
+    });
+    run.assert_only(&[("backup.md", "backup-beside-its-key")]);
     // A backup that does not say where it is or which key it needs shares nothing.
     for links in [
         &[key, ("kept_at", "AST-011")][..],

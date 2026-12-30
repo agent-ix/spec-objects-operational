@@ -85,11 +85,11 @@ whose type carries the role `assessable`. A cut-over and a rollback name the pla
 they carried out with `follows`.
 
 An SLI, an SLO, a deployment and a configuration can name the system they are
-for: a `governed_asset` of the governance module that runs. A repository and a
-dataset do not run, and a record that names no other asset is refused. An alert
-names who gets it with `escalates_to` and the system it is about with
-`references`. A backup can name the encryption key it needs with `unlocked_by`
-and the asset it is stored on with `kept_at`.
+for: a `governed_asset` of the governance module that runs. A repository or a
+dataset does not run and is refused. An alert names who gets it with
+`escalates_to` and the system it is about with `references`. A backup can name
+the encryption key it needs with `unlocked_by` and the asset it is stored on with
+`kept_at`.
 
 The npm package ships only the manifest, schemas, templates, README and
 LICENSE; `scripts/stage-npm.mjs` stages them at pack time.
@@ -116,13 +116,17 @@ quire extract SLO-001.md --module ./spec_objects_operational
 ```
 
 The recovery types link to records of the governance module. The module loads
-without it; the recovery links and checks take effect when
-`spec-objects-governance` 0.2.1 or later is passed with another `--module`, along
-with the modules it depends on.
+without it; the recovery links and checks take effect when a release of
+`@agent-ix/spec-objects-governance` after 0.4.0 is passed with another
+`--module`, along with the modules it depends on. The first release after 0.4.0
+declares the `lifecycle` by which a `proposed` or `planned` system owes no
+recovery drill. With 0.4.0 the rest works, but it refuses `proposed`, and when no
+system states a `lifecycle`, Quire warns that the exemption matches nothing,
+which `--strict` fails.
 
-Without it, `quire validate --okf --strict` fails on warnings that these
-checks match nothing and that an alert has no recipient. A repository that keeps
-no recovery records and names no recipients turns those warnings off:
+Without the governance module, `quire validate --okf --strict` fails on warnings
+that these checks match nothing and that an alert has no recipient. A repository
+that keeps no recovery records and names no recipients turns those warnings off:
 
 ```bash
 quire validate --okf --strict --repo <org/repo>=<dir> \

@@ -65,8 +65,13 @@ The module SHALL load without the governance module, which declares
 `governed_asset`, `principal`, `organizational_unit` and `team`. It declares no
 `depends_on` on it, so a corpus that uses only the other types validates without
 an error. A link to an `encryption_key` is optional and takes effect when the
-security module is loaded. The recovery links and checks take effect when governance 0.2.1 or later
-is loaded with this module; an earlier version has no `criticality` and refuses
+security module is loaded. The recovery links and checks take effect when the
+first release of the npm package `@agent-ix/spec-objects-governance` after 0.4.0,
+or a later one, is loaded with this module: it declares the `criticality` and the
+`lifecycle` that the checks read, `proposed` included. With 0.4.0 the other checks
+work. It refuses `proposed`, `planned` exempts a system that states it, and when
+no system states a `lifecycle`, Quire warns that the exemption matches nothing,
+which `--strict` fails. A release before 0.4.0 has no `criticality` and refuses
 the `depends_on` and `runs_on` rows. Quire cannot state a version for a module
 that may be absent, so this minimum is not enforced at load. Without governance,
 bundle validation warns that the recovery checks match nothing and that no alert
@@ -100,7 +105,8 @@ restore; it still owes an owner and a backup. A system that states another
 
 `backup-beside-its-key` compares links. A backup that does not name the key or
 the place, and a backup of the key that does not name the place, are not
-reported, and the text of `## Location` is not compared.
+reported, and the text of `## Location` is not compared. A backup of the key at
+the same place is reported also when the key has another backup elsewhere.
 
 A warning still fails `quire validate --strict`. The checks need an engine with
 `field_limits`, `row_order`, `link_agreement` with `rule`, `to_require` and
@@ -121,9 +127,9 @@ check, its runbook, its owner and its latest drill.
 | FR-011-AC-6 | A drill whose validity ends later than `ended` plus the test interval is reported; one ending on that date is not. | Test |
 | FR-011-AC-7 | One query from a system returns the five answers, and states which of them is missing. | Test |
 | FR-011-AC-8 | A drill that ends after `validity_interval.start` is reported, so a drill that has not happened is not in effect. | Test |
-| FR-011-AC-9 | The module loads without the governance module, and a corpus of the other types has no error. Under `--strict` its only findings are the checks matching nothing and the alerts without a recipient, and none with those warnings off. With governance 0.2.1 or later the example corpus passes strict validation and the recovery checks fire. | Test |
+| FR-011-AC-9 | The module loads without the governance module, and a corpus of the other types has no error. Under `--strict` its only findings are the checks matching nothing and the alerts without a recipient, and none with those warnings off. With a release of governance after 0.4.0 the example corpus passes strict validation and the recovery checks fire. | Test |
 | FR-011-AC-10 | A drill may omit `restored_release_commit`; when supplied, its full lowercase SHA-1 or SHA-256 commit id is preserved in extraction, and blank, shortened or non-commit values are refused. | Test |
 | FR-011-AC-11 | A backup of an `encryption_key` validates, as does a backup that names the key it needs and the asset it is stored on; one whose `unlocked_by` names a system or whose `kept_at` names a key is refused. | Test |
 | FR-011-AC-12 | A critical system whose key has a backup and which has none itself is reported, and a drill of the system that restored from the backup of the key is reported. | Test |
 | FR-011-AC-13 | A `proposed` or `planned` critical system without a drill is not reported, and is reported without an owner or a backup; a critical system with another `lifecycle`, or none, and no drill is reported. | Test |
-| FR-011-AC-14 | A backup kept at the asset where the backup of its key is kept is reported, naming that backup and the asset; one kept elsewhere, and one where either place or the key is not named, is not. | Test |
+| FR-011-AC-14 | A backup kept at the asset where the backup of its key is kept is reported, naming that backup and the asset; so is one whose key has a second backup elsewhere. One kept elsewhere, and one where either place or the key is not named, is not. | Test |

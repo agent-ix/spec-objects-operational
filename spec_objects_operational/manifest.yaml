@@ -3,8 +3,9 @@ name: spec-objects-operational
 version: 0.3.0
 description: 'Filament Module: tier-2 operational ObjectTypes (configuration, migration, sli, slo, alert, runbook, incident, deployment, maintenance_plan, stage_gate, cutover_plan, cutover, rollback, retirement, recovery_target, backup, recovery_drill, outage_cost)'
 # FR-011: recovery records link a system (`governed_asset`), its owner and the
-# people who act, all declared by the governance module (0.2.1 or later). There
-# is no `depends_on`: this module loads without it, for its other types.
+# people who act, all declared by the governance module: the npm package
+# after 0.4.0, for the `lifecycle` read here. There is no `depends_on`: this
+# module loads without it, for its other types.
 semantic:
   contract_version: 1.0.0
   package: agent-ix/spec-objects-operational
@@ -129,7 +130,10 @@ traceability:
     to: [backup]
     direction: incoming
     check: critical-system-without-backup
-  # A system that is not there yet has nothing to restore.
+  # A system that is not there yet has nothing to restore. The governance
+  # package 0.4.0 does not declare `lifecycle` as frontmatter of a
+  # `governed_asset`: Quire then warns that `unless` exempts nothing when no asset
+  # states one.
   - name: critical-system-has-passed-drill
     from: governed_asset
     where: {field: criticality, values: [critical]}
@@ -177,15 +181,16 @@ traceability:
     direction: outgoing
     check: recovery-plan-link-missing
   # FR-015. A link to an API endpoint, a queue or a port has no governed asset at
-  # its end, so `when_any` leaves it out. `to` is open, because Quire reports each
-  # link to a kind outside it, which such a link beside one to a system would be.
+  # its end, so `to` does not count it, and `when_any` asks nothing of a record
+  # that names no governed asset.
   - name: measured-asset-runs
     from: sli
     when_any:
     - {verb: measures, direction: outgoing, other: [governed_asset]}
     edges: [measures]
-    to: []
+    to: [governed_asset]
     to_where: &running {field: asset_kind, values: [system, service, hardware, endpoint, environment, supplier-service]}
+    every: true
     direction: outgoing
     check: asset-does-not-run
   - name: constrained-asset-runs
@@ -193,8 +198,9 @@ traceability:
     when_any:
     - {verb: constrains, direction: outgoing, other: [governed_asset]}
     edges: [constrains]
-    to: []
+    to: [governed_asset]
     to_where: *running
+    every: true
     direction: outgoing
     check: asset-does-not-run
   - name: deployed-asset-runs
@@ -202,8 +208,9 @@ traceability:
     when_any:
     - {verb: deploys, direction: outgoing, other: [governed_asset]}
     edges: [deploys]
-    to: []
+    to: [governed_asset]
     to_where: *running
+    every: true
     direction: outgoing
     check: asset-does-not-run
   - name: configured-asset-runs
@@ -211,11 +218,13 @@ traceability:
     when_any:
     - {verb: configures, direction: outgoing, other: [governed_asset]}
     edges: [configures]
-    to: []
+    to: [governed_asset]
     to_where: *running
+    every: true
     direction: outgoing
     check: asset-does-not-run
-  # FR-016. `to` is open for the same reason: an alert may also name its incident.
+  # FR-016. `to` is open, because Quire reports each link to a kind outside it, and
+  # an alert may also name its incident.
   - name: alert-has-recipient
     from: alert
     edges: [escalates_to]
@@ -289,7 +298,8 @@ traceability:
     link: {edges: [follows], direction: outgoing, to: [runbook]}
     lists: {section: Restore Order, item_column: System}
     check: drill-of-another-system
-  # Losing the place would lose the key too, and then no copy could be read.
+  # Losing the place would lose the backup and that copy of its key together. A
+  # backup of the key that is kept elsewhere does not change the finding.
   - name: backup-is-kept-apart-from-its-key
     from: [backup]
     subject: {edges: [kept_at], direction: outgoing, to: [governed_asset]}
