@@ -30,9 +30,9 @@ security_critical: false
 ## Purpose
 
 This document specifies the requirements for `spec-objects-operational`, a
-Filament Module that contributes seventeen tier-2 ObjectTypes for runtime
+Filament Module that contributes eighteen tier-2 ObjectTypes for runtime
 operational concerns (configuration, migration, SLI, SLO, alert, runbook,
-incident, deployment, maintenance plan, stage gate, cut-over, rollback,
+incident, deployment, maintenance plan, stage gate, cut-over plan, cut-over, rollback,
 retirement, recovery target, backup, recovery drill, outage cost). Operational specs need extractable graph entities for
 what a system is configured to do, what it promises, how it is remediated, and
 what actually happened; this module ships those ObjectTypes (with their
@@ -112,7 +112,7 @@ one authoritative definition of what the module activates against
 ### System Description
 
 `spec-objects-operational` is a data-only npm package that publishes a Filament
-Module manifest declaring seventeen tier-2 ObjectTypes for operational modelling,
+Module manifest declaring eighteen tier-2 ObjectTypes for operational modelling,
 with JSON Schemas emitted from TypeSpec on `@agent-ix/semantic-core` and
 authoring templates. It ships no runtime code. The
 manifest is activated against `filament-core-service` over its HTTP API, which
@@ -133,7 +133,8 @@ through the maintainer's story of declaring those types against semantic-core
 (`usecase/`) to the functional requirements (`functional/`): FR-001 activates
 the manifest against `filament-core`; FR-002 emits the schemas; FR-003 declares
 the semantic contract in the manifest; FR-004 fixes each type's role-distinct
-schema; FR-005 makes the templates executable fixtures; FR-006 keeps a declaration key optional where its source section is. Integration tests in `integration/` verify
+schema; FR-005 makes the templates executable fixtures; FR-006 keeps a declaration key optional where its source section is;
+FR-009 lets a record name the record it is about; FR-014 plans a cut-over and its way back. Integration tests in `integration/` verify
 the activation and Quoin-install boundaries; the third external boundary, the
 Quire engine (loader, extraction, record surface), has no IT artifact of its
 own — the FR-003 and FR-005 test harness is this module's Quire contract test,

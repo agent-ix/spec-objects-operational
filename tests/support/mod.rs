@@ -105,10 +105,16 @@ pub struct Outcome {
 }
 
 pub fn validate(corpus: &Path) -> Outcome {
+    validate_with(corpus, &[])
+}
+
+/// `validate` with further arguments, such as another `--module`.
+pub fn validate_with(corpus: &Path, more: &[&str]) -> Outcome {
     let mut command = Command::new(quire());
     command
         .args(["validate", "--okf", "--strict"])
-        .args(module_args());
+        .args(module_args())
+        .args(more);
     for (repo, dir) in members() {
         command
             .arg("--repo")

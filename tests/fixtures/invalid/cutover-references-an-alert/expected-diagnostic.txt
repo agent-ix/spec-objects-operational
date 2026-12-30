@@ -1,0 +1,2 @@
+authored edge 'references' from 'CUT-001'
+does not satisfy the forward target list ["migration", "deployment", "rollback", "stage_gate", "assessable"] [disallowed-edge-target]

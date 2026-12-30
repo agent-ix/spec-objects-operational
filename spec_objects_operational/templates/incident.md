@@ -20,6 +20,8 @@ object: incident
        `ocl` fence.
      - "## Timeline" (H2) is REQUIRED; its body is extracted as `timeline`.
      - Timeline entries are timestamped (UTC), factual, and ordered.
+     - Optional frontmatter references name the record of the system that
+       failed.
      - "## Notices" (H2) is optional: one row per notice, with the exact
        legacy header `Recipient | Kind | Due | Sent | Reference` or the
        reporting-clock header `Recipient | Kind | Stage | Due | Sent |

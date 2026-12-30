@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/CutoverPlan.json",
+  "type": "object",
+  "properties": {
+    "planned_date": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordDate.json"
+    },
+    "state_before": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "state_after": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json"
+    },
+    "switch_steps": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PlannedStep.json"
+      },
+      "minItems": 1
+    },
+    "return_point": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json",
+      "description": "The snapshot, version or state the way back returns to."
+    },
+    "way_back_steps": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/PlannedStep.json"
+      },
+      "minItems": 1
+    },
+    "point_of_no_return": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json",
+      "description": "The last moment or event at which the way back still works."
+    },
+    "new_system_writes": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-operational/RecordText.json",
+      "description": "What will happen to the writes made on the new system."
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ClauseRef.json"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "state_before",
+    "state_after",
+    "return_point",
+    "way_back_steps",
+    "point_of_no_return",
+    "new_system_writes"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A switch that is still ahead and the way back from it. It holds no approver,\ndecision or proof: the switch and the return, once done or rehearsed, are a\n`Cutover` and a `Rollback` that name this plan."
+}

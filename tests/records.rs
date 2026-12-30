@@ -32,7 +32,7 @@ const KERNEL_SCALARS: [&str; 11] = [
 ];
 
 /// Every operational declaration in the valid corpus, with its object type.
-const DECLARATIONS: [(&str, &str); 26] = [
+const DECLARATIONS: [(&str, &str); 28] = [
     ("spec/configuration.md", "configuration"),
     ("spec/configuration-sysml.md", "configuration"),
     ("spec/configuration-without-properties.md", "configuration"),
@@ -56,6 +56,8 @@ const DECLARATIONS: [(&str, &str); 26] = [
     ("spec/incident-reporting-clock-v1.md", "incident"),
     ("spec/stage_gate.md", "stage_gate"),
     ("spec/stage_gate-open.md", "stage_gate"),
+    ("spec/cutover_plan.md", "cutover_plan"),
+    ("spec/cutover_plan-required-only.md", "cutover_plan"),
     ("spec/cutover.md", "cutover"),
     ("spec/rollback.md", "rollback"),
     ("spec/retirement.md", "retirement"),
@@ -489,6 +491,55 @@ fn fenced_examples_do_not_satisfy_incident_table_sections() {
     }
 }
 
+#[trace("FR-014-AC-1")]
+#[test]
+fn a_cutover_plan_extracts_its_way_back() {
+    let full = &record("spec/cutover_plan.md")["record"];
+    assert_eq!(full["planned_date"], "2026-03-21");
+    assert_eq!(
+        full["way_back_steps"][1],
+        json!({ "order": "2", "step": "Replay the new postings into the old ledger" })
+    );
+    assert_eq!(
+        full["point_of_no_return"],
+        "The first month-end close on the new ledger"
+    );
+    let short = &record("spec/cutover_plan-required-only.md")["record"];
+    for key in ["planned_date", "switch_steps"] {
+        assert!(short.get(key).is_none(), "{short}");
+    }
+    assert_eq!(
+        short["return_point"],
+        "Old ledger snapshot taken when postings stop"
+    );
+}
+
+#[trace("FR-014-AC-5")]
+#[test]
+fn a_cutover_plan_holds_nothing_that_was_done() {
+    let dir = scratch("cutover-plan-other-sections");
+    copy_tree(&fixtures().join("valid"), &dir);
+    let path = dir.join("spec/cutover_plan.md");
+    let mut text = fs::read_to_string(&path).expect("plan fixture");
+    for (heading, value) in [
+        ("Approver", "Head of Finance Operations"),
+        ("Decision", "go"),
+        ("Mode", "executed"),
+        ("Proof", "Balance comparison"),
+    ] {
+        text.push_str(&format!("\n## {heading}\n\n`{value}`\n"));
+    }
+    fs::write(&path, text).expect("write plan");
+    let outcome = validate(&dir);
+    let findings = corpus_findings(&outcome.lines, &dir);
+    let semantic = extract_semantic(&dir, "spec/cutover_plan.md");
+    let _ = fs::remove_dir_all(&dir);
+    assert_eq!(findings, [""; 0]);
+    for key in ["approver", "decision", "mode", "proof"] {
+        assert!(semantic["record"].get(key).is_none(), "{semantic}");
+    }
+}
+
 #[trace("FR-007-AC-4")]
 #[test]
 fn incident_can_reference_a_vulnerability() {
@@ -540,8 +591,8 @@ fn incident_can_reference_a_vulnerability() {
     let denied_module = scratch("incident-vulnerability-reference-disallowed");
     copy_tree(&root().join("spec_objects_operational"), &denied_module);
     let changed_manifest = original_manifest.replacen(
-        "    references: [deployment, hazard, soup_record, vulnerability]",
-        "    references: [deployment, hazard, soup_record]",
+        "    references: [deployment, hazard, soup_record, vulnerability, assessable]",
+        "    references: [deployment, hazard, soup_record, assessable]",
         1,
     );
     assert_ne!(
@@ -588,6 +639,7 @@ fn expected_state(object_type: &str, kind: &str) -> &'static str {
                 | "runbook"
                 | "maintenance_plan"
                 | "stage_gate"
+                | "cutover_plan"
                 | "cutover"
                 | "rollback"
                 | "retirement"
@@ -606,7 +658,7 @@ fn expected_state(object_type: &str, kind: &str) -> &'static str {
 #[test]
 fn availability_states_match_each_type() {
     for (document, object_type) in DECLARATIONS {
-        if document.contains("-without-") {
+        if document.contains("-without-") || document.contains("-required-only") {
             continue;
         }
         let availability = &record(document)["availability"];
